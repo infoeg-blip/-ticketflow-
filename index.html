@@ -305,6 +305,34 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
   background-repeat:no-repeat;background-position:right 9px center;background-size:11px;}
 textarea.inp{height:auto;min-height:92px;padding:9px 10px;line-height:1.55;resize:vertical;}
 
+/* con el proveedor */
+.pchat{display:flex;flex-direction:column;gap:7px;margin:12px 0 10px;}
+.pmsj{max-width:82%;width:fit-content;padding:7px 11px;border-radius:11px;background:var(--surface-3);}
+.pmsj.mio{align-self:flex-end;background:var(--accent-soft);}
+.pmsj p{margin:0;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;}
+.pmsj time{font-size:11px;color:var(--text-2);}
+.pfotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.pfoto{width:84px;height:84px;border-radius:9px;overflow:hidden;background:var(--surface-3);font-size:11px;color:var(--text-3);}
+.pfoto img{width:100%;height:100%;object-fit:cover;display:block;}
+.pfila{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;}
+.ppedido{white-space:pre-wrap;font-size:13px;line-height:1.5;margin:12px 0 0;}
+.phint{font-size:12px;color:var(--text-2);line-height:1.5;margin:8px 0 0;}
+.pcheck{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:10px;cursor:pointer;}
+.pcheck input{margin:2px 0 0;}
+.psubir{position:relative;overflow:hidden;}
+.psubir input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.psubir:focus-within{outline:2px solid var(--accent);outline-offset:2px;}
+a.btn{text-decoration:none;}
+#verFoto{position:fixed;inset:0;z-index:220;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;cursor:zoom-out;}
+#verFoto.on{display:flex;} #verFoto img{max-width:96%;max-height:96%;}
+.ufila{display:flex;width:100%;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;}
+.ufila:hover{background:var(--hover);}
+.ufila b{font-weight:600;display:block;} .ufila span{color:var(--text-2);font-size:12px;}
+.ufila .ur{margin-left:auto;flex:none;} .ufila.off{opacity:.55;}
+.uedif{max-height:170px;overflow-y:auto;border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;}
+.uedif label{display:flex;gap:8px;font-size:13px;padding:3px 0;text-transform:none;letter-spacing:0;font-weight:400;color:var(--text);margin:0;cursor:pointer;}
+.uerr{color:var(--alert);font-size:12.5px;min-height:18px;margin:0 0 10px;}
+
 /* click-to-edit fields */
 .ghost{
   width:100%;border:1px solid transparent;background:transparent;border-radius:7px;
@@ -631,6 +659,7 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
       <button data-act="backup">Guardar una copia de seguridad</button>
       <button data-act="restore">Restaurar desde una copia…</button>
       <hr>
+      <button data-act="usuarios" id="menuUsuarios" hidden>Usuarios…</button>
       <button data-act="logout">Cerrar sesi&oacute;n</button>
       <hr>
       <button data-act="reset" class="danger">Volver a los datos de ejemplo</button>
@@ -723,6 +752,28 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
     <button class="btn primary" id="mSave" title="Ctrl + Enter">Guardar</button>
   </div>
 </div>
+
+<div class="modal" id="usuarios" aria-hidden="true" role="dialog" aria-labelledby="uTitulo">
+  <div class="modal-head"><h2 id="uTitulo">Usuarios</h2><p id="uLead"></p></div>
+  <div class="modal-body" id="uBody"></div>
+  <div class="modal-foot" id="uFoot"></div>
+</div>
+<div class="modal" id="etapa" aria-hidden="true" role="dialog" aria-labelledby="eTitulo">
+  <div class="modal-head"><h2 id="eTitulo">Cerrar etapa y abrir otra</h2><p id="eLead"></p></div>
+  <div class="modal-body">
+    <div class="fld"><label for="eResultado">C&oacute;mo termin&oacute; esta etapa</label><textarea class="inp" id="eResultado" placeholder="ej. Se destap&oacute; y se pas&oacute; una c&aacute;mara. El problema es de AySA."></textarea></div>
+    <div class="fld"><label for="eNuevo">T&iacute;tulo de la etapa nueva</label><input class="inp" id="eNuevo" autocomplete="off"></div>
+    <div class="grid2">
+      <div class="fld"><label for="eQuien">Qui&eacute;n sigue</label><input class="inp" id="eQuien" list="provList" placeholder="ej. AySA" autocomplete="off"></div>
+      <div class="fld"><label for="ePri">Prioridad</label><select class="inp" id="ePri"></select></div>
+    </div>
+    <div class="fld"><label for="eAccion">Pr&oacute;xima acci&oacute;n</label><input class="inp" id="eAccion" placeholder="ej. Hacer el reclamo en AySA y anotar el n&uacute;mero" autocomplete="off"></div>
+    <div class="fld"><label for="eFaltan">Etapas que quedan despu&eacute;s</label><input class="inp" id="eFaltan" placeholder="Si ya se sabe. ej. Pintura" autocomplete="off"></div>
+    <p class="uerr" id="eErr" role="alert"></p>
+  </div>
+  <div class="modal-foot"><button class="btn" id="eCancelar">Cancelar</button><div style="flex:1"></div><button class="btn primary" id="eOk">Cerrar y abrir el nuevo</button></div>
+</div>
+<div id="verFoto"><img alt="Foto ampliada"></div>
 
 <div class="toast" id="toast"></div>
 
@@ -872,7 +923,8 @@ async function flush(){
             d = await api("guardar", {ticket:item.t, forzar:true});
             toast("Se guardaron tus cambios, encima de los de "+(info.por||"el otro usuario"));
           }
-          stamp = d.stamp || stamp;
+          /* si entre medio alguien mas toco algo, no se adelanta el sello: asi el proximo latido lo trae */
+          if(!d.stampAntes || d.stampAntes===stamp) stamp = d.stamp || stamp;
           /* si se creo offline con id provisional, el servidor asigna el definitivo */
           if(d.id && d.id !== id){
             const local = tickets.find(x=>x.id===id);
@@ -991,7 +1043,7 @@ window.addEventListener("pagehide", function(){
 const CAMPOS = {status:"Estado", priority:"Prioridad", assignee:"A cargo de",
   category:"Categoría", customer:"Reclamante", location:"Unidad", description:"Descripción",
   email:"Email", phone:"Teléfono", canal:"Cómo llegó", proveedor:"Proveedor",
-  proxima_accion:"Próxima acción"};
+  proxima_accion:"Próxima acción", etapas:"Etapas que siguen"};
 
 function mostrarConflicto(mio, servidor, por){
   return new Promise(function(resolve){
@@ -1007,7 +1059,7 @@ function mostrarConflicto(mio, servidor, por){
         + '<span class="mine">'+esc(a||"(vacío)")+'</span> &nbsp;vs&nbsp; '
         + '<span class="theirs">'+esc(b||"(vacío)")+'</span></div>';
     });
-    const nMio = (mio.notes||[]).length, nSrv = (servidor.notes||[]).length;
+    const nMio = notasInternas(mio).length, nSrv = notasInternas(servidor).length;
     if(nMio !== nSrv){
       filas += '<div><span class="k">Notas</span>: '
         + '<span class="mine">'+nMio+'</span> &nbsp;vs&nbsp; <span class="theirs">'+nSrv+'</span></div>';
@@ -1034,6 +1086,7 @@ async function pull(){
   stamp = d.stamp;
   if(d.edificios && d.edificios.length) edificiosSrv = d.edificios;
   if(d.usuarios) usuarios = d.usuarios;
+  proveedores = d.proveedores || null;
   notifOK = Object.prototype.hasOwnProperty.call(d, "notificaciones");
   notifs = d.notificaciones || [];
   tickets = (d.tickets||[]).map(migrate);
@@ -1041,7 +1094,7 @@ async function pull(){
 
 function editando(){
   const a = document.activeElement;
-  return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest("#detailInner, #modal"));
+  return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest("#detailInner, #modal, #usuarios, #etapa"));
 }
 
 
@@ -1073,6 +1126,7 @@ async function doLogin(){
     localStorage.setItem(TOKEN_KEY, d.token);
     localStorage.setItem(USER_KEY, JSON.stringify(d.user));
     me = d.user;
+    if(me.rol === "proveedor"){ location.replace("proveedor.html"); return; }
     hideGate();
     await arrancarApp();
   }catch(e){
@@ -1591,12 +1645,14 @@ function renderList(){
       + '<span class="when">'+fmtShort(t.submitted)+'</span></div>'
       + '<div class="tit">'+esc(tituloDe(t))+'</div>'
       + '<div class="snip">'+esc(t.description||"Sin descripción.")+'</div>'
+      + (t.vinculado ? '<div class="accion">Sigue de '+esc(t.vinculado)+'</div>' : '')
+      + (t.prov_enviado && t.status!=="resolved" ? '<div class="accion">'+esc(t.proveedor)+': '+esc(provResumen(t))+'</div>' : '')
       + (t.proxima_accion && t.status!=="resolved" ? '<div class="accion">Próxima acción: '+esc(t.proxima_accion)+'</div>' : '')
       + '<div class="item-foot">'+staHTML(t.status)+priHTML(t.priority)
       + (late?'<span class="late">'+LATE_SVG+ageLabel(ageDays(t.submitted))+'</span>':'')
       + '<span class="cat">'+esc(catLabel(t.category))+'</span>'
       + (t.customer?'<span class="who">'+esc(t.customer)+'</span>':'')
-      + ((t.notes||[]).length?'<span class="dotnote" title="Tiene notas"></span>':'')
+      + (notasInternas(t).length?'<span class="dotnote" title="Tiene notas"></span>':'')
       + '</div></button>';
   }).join("") : '<div class="empty-list">Ningún ticket coincide con esta vista.</div>';
 }
@@ -1610,7 +1666,11 @@ const NOTIF_LBL = {
   nota:      "coment\u00f3",
   estado:    "cambi\u00f3 el estado",
   prioridad: "cambi\u00f3 la prioridad",
-  asignado:  "cambi\u00f3 el responsable"
+  asignado:  "cambi\u00f3 el responsable",
+  prov_nota:   "te escribi\u00f3",
+  prov_estado: "avis\u00f3 c\u00f3mo viene",
+  prov_visita: "puso fecha de visita",
+  prov_foto:   "subi\u00f3 una foto"
 };
 function yoHandle(){ return String((me && me.usuario) || "").trim().toLowerCase(); }
 function nombreDe(handle){
@@ -1816,8 +1876,10 @@ function renderDetail(){
     + '<div class="fact"><div class="k">'+(t.status==="resolved"?"Estado":"Abierto hace")+'</div>'
     + '<div class="v'+(late?" warn":"")+'">'+(t.status==="resolved"?"Resuelto":ageLabel(a))+'</div></div>'
     + '<div class="fact"><div class="k">Última actualización</div><div class="v">'+fmtDate(lastUpdate(t))+'</div></div>'
-    + '<div class="fact"><div class="k">Notas</div><div class="v">'+((t.notes||[]).length)+'</div></div>'
+    + '<div class="fact"><div class="k">Notas</div><div class="v">'+(notasInternas(t).length)+'</div></div>'
     + '</div></div></div>';
+
+  h += panelRecorrido(t);
 
   /* contact */
   h += '<div class="panel"><div class="panel-h">Contacto del reclamante</div><div class="panel-b">'
@@ -1852,6 +1914,8 @@ function renderDetail(){
     + CANALES.map(c=>'<option'+(t.canal===c?" selected":"")+'>'+c+'</option>').join("")
     + '</select></div>'
     + '</div><div class="fld" style="margin-top:12px"><label>Próxima acción</label><input class="inp" data-f="proxima_accion" value="'+esc(t.proxima_accion||"")+'" placeholder="Qué hay que hacer ahora"></div>'
+    + '<div class="fld" style="margin-top:12px"><label>Etapas que siguen</label><input class="inp" data-f="etapas" value="'+esc(t.etapas||"")+'" placeholder="Separadas por coma: Albañilería, Pintura"></div>'
+    + (esOficina()?'<div class="pfila"><button class="btn" id="etapaBtn">'+(t.status==="resolved"?"Abrir una etapa nueva":"Cerrar etapa y abrir otra")+'</button></div>':'')
     + '</div></div>';
 
   /* description */
@@ -1860,8 +1924,10 @@ function renderDetail(){
     + '<textarea class="ghost" data-f="description" placeholder="Describí el reclamo…">'+esc(t.description||"")+'</textarea>'
     + '</div></div>';
 
+  h += panelProveedor(t);
+
   /* notes */
-  const notes = (t.notes||[]).slice().sort((x,y)=> x.at<y.at?-1:1);
+  const notes = notasInternas(t).sort((x,y)=> x.at<y.at?-1:1);
   h += '<div class="panel"><div class="panel-h">Notas de seguimiento</div>';
   h += notes.length
     ? notes.map(n=>'<div class="note"><div class="rail"><i></i><u></u></div><div class="bd">'
@@ -1869,7 +1935,7 @@ function renderDetail(){
         + '<p>'+resaltarMenciones(n.text)+'</p></div></div>').join("")
     : '<div class="note-empty">Todavía no hay notas.</div>';
   h += '<div class="addnote"><div class="arroba-wrap">'
-    + '<textarea class="inp" id="noteBox" placeholder="Qu\u00e9 pas\u00f3, con qui\u00e9n hablaste, qu\u00e9 sigue\u2026 Escrib\u00ed @ para avisarle a alguien." style="min-height:64px"></textarea>'
+    + '<textarea class="inp" id="noteBox" placeholder="Qu\u00e9 pas\u00f3, con qui\u00e9n hablaste, qu\u00e9 sigue\u2026 Escrib\u00ed @ para avisarle a alguien." style="min-height:64px">'+esc(notaAMedias[t.id]||"")+'</textarea>'
     + '<div class="arroba" id="arrobaMenu"></div></div>'
     + '<button class="btn" id="addNote" style="margin-top:8px">Agregar nota</button></div>';
   h += '</div>';
@@ -1893,7 +1959,17 @@ function wireDetail(t){
   $$("#detailInner [data-f]").forEach(function(el){
     el.addEventListener("change", function(){
       const k = el.dataset.f;
+      if(k==="proveedor" && t.prov_enviado && claveNombre(el.value) !== claveNombre(t.proveedor)){
+        if(!confirm(t.proveedor+" ya tiene este reclamo. Si cambiás el proveedor deja de verlo. ¿Seguimos?")){ el.value = t.proveedor; return; }
+        t.proveedor = el.value.trim();
+        /* el servidor mira esto para saber que se lo sacamos a proposito */
+        t.prov_quitado = t.prov_enviado;
+        t.prov_enviado = t.prov_pedido = t.prov_estado = t.prov_visita = ""; t.prov_contacto = false;
+        pushTicket(t); renderList(); setTimeout(renderDetail, 0);
+        toast("Guardado"); return;
+      }
       t[k] = el.value.trim();
+      if(k==="proveedor" || k==="etapas") setTimeout(renderDetail, 0);
       pushTicket(t);
       renderSide(); renderList();
       if(k==="titulo"){
@@ -1918,6 +1994,8 @@ function wireDetail(t){
   /* dropdowns: these change how the ticket is filed, so redraw everything */
   $$("#detailInner [data-s]").forEach(function(el){
     el.addEventListener("change", function(){
+      if(el.dataset.s==="status" && el.value==="resolved" && etapasPend(t).length
+         && !confirm("Falta: "+etapasPend(t).join(", ")+". Para seguir con eso usá Cerrar etapa y abrir otra. ¿Lo cerramos igual?")){ el.value = t.status; return; }
       t[el.dataset.s] = el.value;
       if(el.dataset.s === "status"){
         if(el.value === "resolved"){ if(!t.resolvedAt) t.resolvedAt = todayISO(); }
@@ -1928,6 +2006,10 @@ function wireDetail(t){
     });
   });
   armarArroba($("#noteBox"), $("#arrobaMenu"));
+  $("#noteBox").addEventListener("input", function(){ notaAMedias[t.id] = this.value; });
+  bindProveedor(t);
+  if($("#etapaBtn")) $("#etapaBtn").addEventListener("click", ()=>abrirEtapa(t));
+  $$("#detailInner [data-etapa]").forEach(b=>b.addEventListener("click", ()=>select(b.dataset.etapa)));
   const menOk = $("#menOk");
   if(menOk) menOk.addEventListener("click", function(){ descartarMencion(t.id); });
 
@@ -1943,6 +2025,7 @@ function wireDetail(t){
     if(!txt){ box.focus(); return; }
     t.notes = t.notes || [];
     t.notes.push({at:new Date().toISOString(), text:txt, by:(me&&me.nombre)||""});
+    delete notaAMedias[t.id];
     pushTicket(t); renderList(); renderDetail();
     const arrobados = mencionesEn(txt);
     const aOtros = arrobados.filter(hh => hh !== yoHandle());
@@ -1959,6 +2042,372 @@ function wireDetail(t){
     ui.selected = null; pushDelete(idBorrado); refresh(); toast("Ticket eliminado");
   });
 }
+
+/* ================= etapas =================
+   Un problema puede pasar de manos: se destapa, y despues le toca a AySA. Cada
+   etapa es un reclamo con su propio responsable, y quedan enganchados.         */
+/* Todas las etapas de un mismo problema, de la primera a la ultima. El servidor
+   guarda en cada una cual es la anterior; el resto sale de ahi. */
+function etapasDe(t){
+  const ids = {}, todas = []; ids[t.id] = 1;
+  for(let sigo=true; sigo;){
+    sigo = false;
+    tickets.forEach(function(x){
+      if(!ids[x.id] && (ids[x.vinculado] || tickets.some(y=>ids[y.id] && y.vinculado===x.id))){ ids[x.id] = 1; sigo = true; }
+    });
+  }
+  tickets.forEach(x=>{ if(ids[x.id]) todas.push(x); });
+  const num = x => parseInt(String(x.id).replace(/\D/g,""),10)||0;
+  return todas.sort((a,b)=>num(a)-num(b));
+}
+const etapasPend = t => String(t.etapas||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+function panelRecorrido(t){
+  const e = etapasDe(t), faltan = [].concat.apply([], e.map(etapasPend));
+  if(e.length+faltan.length<2) return "";
+  return '<div class="panel"><div class="panel-h">Recorrido</div><div class="panel-b" style="padding-top:4px;padding-bottom:6px">'
+    + e.map(function(x,i){
+        const fin = x.status==="resolved" ? "Cerrado el "+fmtShort(x.resolvedAt||x.submitted) : sta(x.status).label;
+        return '<button class="ufila" data-etapa="'+esc(x.id)+'"'+(x.id===t.id?' aria-current="true"':'')+'><div><b>'+(i+1)+'. '+esc(tituloDe(x))+(x.id===t.id?' (este)':'')+'</b><span>'
+          + esc(x.id)+' · desde el '+fmtShort(x.submitted)+(x.proveedor?' · '+esc(x.proveedor):'')+'</span></div><span class="ur">'+fin+'</span></button>';
+      }).join("")
+    + faltan.map((x,i)=>'<div class="ufila off" style="cursor:default"><div><b>'+(e.length+i+1)+'. '+esc(x)+'</b></div><span class="ur">Falta</span></div>').join("")+'</div></div>';
+}
+
+let etapaDe = null, etapaCid = "";
+function abrirEtapa(t){
+  if(etapaDe!==t.id){
+    /* si se cerro sin querer, al volver sigue lo escrito */
+    etapaDe = t.id; etapaCid = "TMP-"+Date.now()+"-"+Math.floor(Math.random()*1e6);
+    $("#eResultado").value = ""; const faltan = etapasPend(t), base = tituloDe(etapasDe(t)[0]);
+    $("#eNuevo").value = faltan.length ? base+": "+faltan[0] : tituloDe(t);
+    $("#eFaltan").value = faltan.slice(1).join(", "); $("#eQuien").value = ""; $("#eAccion").value = "";
+    $("#ePri").innerHTML = PRIORITIES.map(p=>'<option value="'+p.id+'"'+(t.priority===p.id?" selected":"")+'>'+p.label+'</option>').join("");
+  }
+  $("#eErr").textContent = "";
+  $("#eLead").textContent = t.id+" en "+(t.location||"sin unidad")+(t.status==="resolved"?" ya está cerrado.":" queda cerrado.")
+    + " El nuevo se abre con el mismo edificio, contacto y relato.";
+  $("#etapa").classList.add("on"); $("#etapa").setAttribute("aria-hidden","false"); $("#scrim").classList.add("on");
+  setTimeout(()=>$("#eResultado").focus(),60);
+}
+async function guardarEtapa(){
+  const b = $("#eOk"), id = etapaDe, res = $("#eResultado").value.trim();
+  if(!res){ $("#eErr").textContent = "Contá cómo terminó esta etapa."; $("#eResultado").focus(); return; }
+  b.disabled = true; $("#eErr").textContent = "";
+  try{
+    await esperarCola();
+    const d = await api("etapa_nueva", {id:id, cid:etapaCid, resultado:res, titulo:$("#eNuevo").value.trim(),
+      proveedor:$("#eQuien").value.trim(), priority:$("#ePri").value, proxima_accion:$("#eAccion").value.trim(), etapas:$("#eFaltan").value.trim()});
+    if(!d.stampAntes || d.stampAntes===stamp) stamp = d.stamp || stamp;
+    [d.cerrado, d.nuevo].forEach(function(x){
+      const i = tickets.findIndex(y=>y.id===x.id);
+      if(i>=0) tickets[i] = migrate(x); else tickets.push(migrate(x));
+    });
+    etapaDe = null; closeModal(); refreshAssigneeList(); renderSide(); select(d.nuevo.id);
+    toast("Se abrió "+d.nuevo.id+", vinculado a "+d.cerrado.id);
+  }catch(e){
+    if(e.message==="sesion"){ closeModal(); return; }
+    $("#eErr").textContent = e.message==="offline" ? "Sin conexión: no se guardó. Probá de nuevo." : e.message;
+  }finally{ b.disabled = false; }
+}
+$("#eCancelar").addEventListener("click", function(){ etapaDe = null; closeModal(); });
+$("#eOk").addEventListener("click", guardarEtapa);
+
+/* ================= con el proveedor =================
+   El proveedor entra por proveedor.html y ve solo lo que se le manda desde aca.
+   Estas acciones van directo al servidor, no por la cola: son mensajes a alguien
+   de afuera, y hay que saber en el momento si salieron.                        */
+const PROV_LBL = {aceptado:"Aceptado", en_curso:"En curso", terminado:"Dice que terminó", no_puede:"No puede tomarlo"};
+let proveedores = null;      /* los que tienen usuario; null = servidor sin actualizar */
+let notaAMedias = {}, provAMedias = {}, pedidoAMedias = {};
+let provCid = {};            /* llave del mensaje, para que un reintento no lo duplique */
+let editaPedido = null, provOcupado = false;
+const fotoCache = {};
+
+const esAdmin = () => !!me && String(me.rol).toLowerCase()==="admin";
+const esOficina = () => !!me && ["admin","operador"].indexOf(String(me.rol).toLowerCase())>=0;
+const claveNombre = n => String(n||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+const notasInternas = t => (t.notes||[]).filter(n=>!n.prov);
+const provUsuario = t => (proveedores||[]).find(p=>claveNombre(p.nombre)===claveNombre(t.proveedor));
+const linkProveedor = () => new URL("proveedor.html", location.href).href.split(/[?#]/)[0];
+
+function fmtVisita(v){ return v ? fmtShort(v.slice(0,10))+(v.length>10?", "+v.slice(11)+" hs":"") : ""; }
+function provResumen(t){
+  const e = PROV_LBL[t.prov_estado] || "sin respuesta";
+  return e + (t.prov_visita && t.prov_estado!=="terminado" && t.prov_estado!=="no_puede" ? ", visita "+fmtVisita(t.prov_visita) : "");
+}
+/* wa.me quiere el numero completo. Los celulares argentinos llevan 549. */
+function telWa(tel){
+  let n = String(tel||"").replace(/\D/g,"").replace(/^00/,"");
+  if(/^549\d{10}$/.test(n)) return n;
+  if(/^54\d{10}$/.test(n)) return "549"+n.slice(2);
+  n = n.replace(/^0/,"");
+  return /^\d{10}$/.test(n) ? "549"+n : "";
+}
+function textoWa(t){
+  const dias = daysBetween(t.prov_enviado, todayISO());
+  const donde = t.location+": "+tituloDe(t)+".";
+  return "Hola "+t.proveedor+", le escribimos del Estudio Giussani. "
+    + (!t.prov_estado && dias>=1 ? "Le recordamos que tiene un trabajo pendiente de respuesta en "
+       : (!t.prov_estado ? "Le asignamos un trabajo en " : "Tiene una novedad en el trabajo de "))
+    + donde + " Puede ver el detalle y respondernos acá: "+linkProveedor();
+}
+
+function panelProveedor(t){
+  const chat = (t.notes||[]).filter(n=>n.prov), fotos = t.fotos||[];
+  const cerrado = t.status==="resolved", puede = esOficina() && !cerrado;
+  const enviado = !!t.prov_enviado, form = puede && proveedores && (!enviado || editaPedido===t.id);
+  if(!form && !enviado && !chat.length && !fotos.length) return "";
+  let h = '<div class="panel" id="provPanel"><div class="panel-h">Con el proveedor</div><div class="panel-b">';
+
+  if(form && !proveedores.length){
+    h += '<div class="phint" style="margin:0">Para mandarle este reclamo a un contratista, primero tiene que tener usuario.</div>'
+      + (esAdmin()?'<div class="pfila"><button class="btn" id="pCrear">Crear usuario</button></div>':'');
+  }else if(form){
+    const b = pedidoAMedias[t.id] || {proveedor:(provUsuario(t)||{}).nombre||"", pedido:t.prov_pedido||"", contacto:!!t.prov_contacto};
+    const hayContacto = t.customer || t.phone;
+    h += '<div class="fld"><label for="pQuien">Proveedor</label><select class="inp" id="pQuien"><option value="">Elegí…</option>'
+      + proveedores.map(p=>'<option'+(claveNombre(p.nombre)===claveNombre(b.proveedor)?" selected":"")+'>'+esc(p.nombre)+'</option>').join("")+'</select></div>'
+      + '<div class="fld" style="margin-top:12px"><label for="pPedido">Qué tiene que hacer</label><textarea class="inp" id="pPedido" placeholder="ej. Revisar la pérdida del baño y pasar presupuesto.">'+esc(b.pedido)+'</textarea></div>'
+      + (hayContacto?'<label class="pcheck"><input type="checkbox" id="pContacto"'+(b.contacto?" checked":"")+'><span>Mostrarle el contacto del reclamante: '+esc([t.customer,t.phone].filter(Boolean).join(", "))+'</span></label>':'')
+      + '<p class="phint">Va a ver <b>'+esc(t.location||"Sin unidad")+'</b>, el título <b>'+esc(tituloDe(t))+'</b>, prioridad '+pri(t.priority).label.toLowerCase()
+      + ' y lo que escribas acá. No ve el texto del reclamo ni las notas internas.</p>'
+      + '<div class="pfila"><button class="btn primary" id="pEnviar">'+(enviado?"Guardar y avisarle":"Mandar al proveedor")+'</button>'
+      + (enviado?'<button class="btn" id="pCancelar">Cancelar</button>':'')+'</div>';
+  }else if(enviado){
+    const p = provUsuario(t), wa = p && telWa(p.telefono);
+    h += '<div class="factrow"><div class="fact"><div class="k">Proveedor</div><div class="v">'+esc(t.proveedor)+'</div></div>'
+      + '<div class="fact"><div class="k">Cómo viene</div><div class="v'+(!t.prov_estado||t.prov_estado==="no_puede"?" warn":"")+'">'+esc(PROV_LBL[t.prov_estado]||"Sin respuesta")+'</div></div>'
+      + '<div class="fact"><div class="k">Visita</div><div class="v">'+esc(fmtVisita(t.prov_visita)||"Sin fecha")+'</div></div>'
+      + '<div class="fact"><div class="k">Mandado</div><div class="v">'+fmtShort(t.prov_enviado)+'</div></div></div>'
+      + '<p class="ppedido">'+esc(t.prov_pedido)+'</p>'
+      + (t.prov_contacto?'<p class="phint">Ve el nombre y el teléfono del reclamante.</p>':'');
+    if(puede){
+      h += '<div class="pfila"><button class="btn" id="pEditar">'+(t.prov_estado==="terminado"||t.prov_estado==="no_puede"?"Volver a mandar":"Editar pedido")+'</button>'
+        + (wa?'<a class="btn" id="pWa" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+encodeURIComponent(textoWa(t))+'">Avisar por WhatsApp</a>':'')+'</div>'
+        + (p && !wa ? '<p class="phint">Para avisarle por WhatsApp, cargale el celular en Usuarios.</p>' : '')
+        + (!p && proveedores ? '<p class="phint">Este proveedor ya no tiene un usuario activo, así que no puede entrar a verlo.</p>' : '');
+    }
+  }
+
+  if(fotos.length) h += '<div class="pfotos">'+fotos.map(f=>'<button class="pfoto" data-foto="'+esc(f.id)+'" title="'+esc(f.by)+', '+fmtDate(f.at)+'">'
+      + (fotoCache[f.id]?'<img alt="Foto de '+esc(f.by)+'" src="'+fotoCache[f.id]+'">':'Cargando…')+'</button>').join("")+'</div>';
+  if(chat.length) h += '<div class="pchat">'+chat.slice().sort((a,b)=>a.at<b.at?-1:1).map(n=>'<div class="pmsj'+(n.de==="prov"?"":" mio")+'"><p>'+esc(n.text)+'</p><time>'
+      + esc(n.by)+' · '+fmtShort(n.at)+'</time></div>').join("")+'</div>';
+  if(puede && enviado && editaPedido!==t.id){
+    h += '<textarea class="inp" id="pTxt" aria-label="Mensaje al proveedor" placeholder="Escribile al proveedor. No es una nota interna: le llega." style="min-height:56px;margin-top:12px">'+esc(provAMedias[t.id]||"")+'</textarea>'
+      + '<div class="pfila"><button class="btn" id="pMandar">Mandar mensaje</button>'
+      + '<label class="btn psubir">Agregar fotos<input type="file" id="pFoto" accept="image/*" multiple></label></div>';
+  }
+  return h + '</div></div>';
+}
+
+function aplicarProv(d){
+  if(!d.stampAntes || d.stampAntes===stamp) stamp = d.stamp || stamp;
+  const i = tickets.findIndex(x=>x.id===d.ticket.id);
+  if(i>=0) tickets[i] = migrate(d.ticket);
+}
+function redibujarProv(id){ renderSide(); renderList(); if(ui.selected===id) renderDetail(); }
+function falloProv(e){
+  if(e.message!=="sesion") toast(e.message==="offline" ? "Sin conexión: no se mandó. Probá de nuevo." : e.message);
+}
+/* La cola guarda el reclamo entero: si quedara algo sin mandar, llegaria despues
+   y pisaria al proveedor recien elegido. Primero se vacia. */
+async function esperarCola(){
+  await flush();
+  for(let i=0; i<40 && (qSize()||syncing); i++){ await new Promise(r=>setTimeout(r,250)); if(!syncing && qSize()) await flush(); }
+  if(qSize()) throw new Error("Hay cambios sin guardar. Esperá a que diga Guardado y probá de nuevo.");
+}
+async function accionProv(t, accion, datos, listo){
+  if(provOcupado) return false;
+  provOcupado = true;
+  $$("#provPanel button").forEach(b=>{ b.disabled = true; });
+  let bien = false;
+  try{ await esperarCola(); aplicarProv(await api(accion, Object.assign({id:t.id}, datos))); bien = true; }
+  catch(e){ falloProv(e); }
+  provOcupado = false;
+  if(bien){ listo(); }
+  redibujarProv(t.id);
+  return bien;
+}
+
+function achicarFoto(file){
+  return new Promise(function(ok, mal){
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      const k = Math.min(1, 1600/Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth*k); c.height = Math.round(img.naturalHeight*k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      ok(c.toDataURL("image/jpeg", .8).split(",")[1]);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); mal(new Error("No pude abrir "+file.name)); };
+    img.src = url;
+  });
+}
+async function traerFoto(tid, fid){
+  let src = "";
+  try{
+    const d = await api("foto_ver", {ticket_id:tid, foto_id:fid});
+    if(/^image\/(jpeg|png)$/.test(d.mime)) src = fotoCache[fid] = "data:"+d.mime+";base64,"+d.datos;
+  }catch(e){}
+  const b = $('#provPanel [data-foto="'+fid+'"]');
+  if(!b) return;
+  if(!src){ b.textContent = "No cargó"; return; }
+  b.innerHTML = '<img alt="Foto del trabajo">'; b.firstChild.src = src;
+}
+
+function bindProveedor(t){
+  const caja = $("#provPanel");
+  if(!caja) return;
+  const on = (s, ev, f) => { const el = $("#provPanel "+s); if(el) el.addEventListener(ev, f); };
+  (t.fotos||[]).forEach(f=>{ if(!fotoCache[f.id]) traerFoto(t.id, f.id); });
+  caja.addEventListener("click", function(e){
+    const f = e.target.closest("[data-foto]");
+    if(f && fotoCache[f.dataset.foto]){ $("#verFoto img").src = fotoCache[f.dataset.foto]; $("#verFoto").classList.add("on"); }
+  });
+
+  const leer = () => ({proveedor:$("#pQuien").value, pedido:$("#pPedido").value, contacto:!!($("#pContacto")&&$("#pContacto").checked)});
+  const guardar = function(){ pedidoAMedias[t.id] = leer(); };
+  on("#pQuien","change",guardar); on("#pPedido","input",guardar); on("#pContacto","change",guardar);
+  on("#pCrear","click",()=>abrirUsuarios(true));
+  on("#pEditar","click",()=>{ editaPedido = t.id; renderDetail(); });
+  on("#pCancelar","click",()=>{ editaPedido = null; delete pedidoAMedias[t.id]; renderDetail(); });
+  on("#pEnviar","click",function(){
+    const d = leer(); d.pedido = d.pedido.trim();
+    if(!d.proveedor){ toast("Elegí el proveedor"); $("#pQuien").focus(); return; }
+    if(!d.pedido){ toast("Escribí qué tiene que hacer"); $("#pPedido").focus(); return; }
+    if(t.prov_enviado && claveNombre(d.proveedor)!==claveNombre(t.proveedor)
+       && !confirm(t.proveedor+" va a dejar de ver este reclamo. ¿Seguimos?")) return;
+    guardar();
+    accionProv(t, "prov_enviar", d, function(){
+      editaPedido = null; delete pedidoAMedias[t.id];
+      toast(d.proveedor+" ya lo ve en su pantalla");
+    });
+  });
+  on("#pTxt","input",function(){ provAMedias[t.id] = this.value; });
+  on("#pMandar","click",function(){
+    const txt = $("#pTxt").value.trim();
+    if(!txt){ $("#pTxt").focus(); return; }
+    if(!provCid[t.id] || provCid[t.id].txt!==txt) provCid[t.id] = {txt:txt, cid:Date.now()+"-"+Math.floor(Math.random()*1e6)};
+    accionProv(t, "prov_actualizar", {nota:txt, cid:provCid[t.id].cid}, function(){
+      delete provAMedias[t.id]; delete provCid[t.id]; toast("Mensaje mandado");
+    });
+  });
+  on("#pFoto","change",async function(){
+    const files = Array.prototype.slice.call(this.files);
+    if(!files.length || provOcupado) return;
+    provOcupado = true;
+    let n = 0, error = "";
+    for(const f of files){
+      toast("Subiendo "+(n+1)+" de "+files.length+"…");
+      try{
+        const datos = await achicarFoto(f);
+        aplicarProv(await api("foto_subir", {id:t.id, datos:datos, cid:Date.now()+"-"+Math.floor(Math.random()*1e6)}));
+        n++;
+      }catch(e){ if(e.message==="sesion"){ provOcupado=false; return; } error = e.message==="offline" ? "Sin conexión" : e.message; }
+    }
+    provOcupado = false; redibujarProv(t.id);
+    toast(error ? (files.length-n)+" sin subir: "+error : (n===1?"Foto mandada":n+" fotos mandadas"));
+  });
+}
+
+/* ================= usuarios ================= */
+const ROLES = [
+  {id:"proveedor",     label:"Proveedor",     dice:"Ve solo los reclamos que le mandes."},
+  {id:"mantenimiento", label:"Encargado",     dice:"Ve solo los reclamos de mantenimiento de sus edificios."},
+  {id:"operador",      label:"Oficina",       dice:"Ve y edita todos los reclamos."},
+  {id:"admin",         label:"Administrador", dice:"Ve todo, maneja usuarios y recibe lo que hacen los proveedores."},
+  {id:"lectura",       label:"Solo lectura",  dice:"Ve todos los reclamos, sin cambiar nada."}
+];
+let gente = [], genteEdif = [];
+
+async function abrirUsuarios(directo){
+  $("#usuarios").classList.add("on"); $("#usuarios").setAttribute("aria-hidden","false"); $("#scrim").classList.add("on");
+  $("#uTitulo").textContent = "Usuarios"; $("#uLead").textContent = ""; $("#uFoot").innerHTML = "";
+  $("#uBody").innerHTML = '<p class="phint">Cargando…</p>';
+  try{ recibirGente(await api("usuarios")); if(directo===true) formUsuario(null); else listaUsuarios(); }
+  catch(e){
+    if(e.message==="sesion"){ closeModal(); return; }
+    $("#uBody").innerHTML = '<p class="uerr">'+esc(e.message==="offline"?"Sin conexión con el servidor.":e.message)+'</p>';
+  }
+}
+function recibirGente(d){ gente = d.usuarios||[]; genteEdif = d.edificios||[]; }
+function listaUsuarios(){
+  $("#uTitulo").textContent = "Usuarios"; $("#uLead").textContent = "Quién entra a TicketFlow y qué ve.";
+  const orden = ROLES.map(r=>r.id);
+  $("#uBody").innerHTML = gente.slice().sort((a,b)=>(b.activo-a.activo)||(orden.indexOf(a.rol)-orden.indexOf(b.rol))||a.nombre.localeCompare(b.nombre)).map(function(u){
+    const r = ROLES.find(x=>x.id===u.rol);
+    return '<button class="ufila'+(u.activo?"":" off")+'" data-u="'+esc(u.usuario)+'"><div><b>'+esc(u.nombre)+'</b><span>'+esc(u.usuario)
+      + (u.rol==="mantenimiento"?' · '+esc(u.edificios||"sin edificio"):'')+'</span></div><span class="ur">'+esc(r?r.label:u.rol)+(u.activo?"":", sin acceso")+'</span></button>';
+  }).join("");
+  $("#uFoot").innerHTML = '<button class="btn" id="uCerrar">Cerrar</button><div style="flex:1"></div><button class="btn primary" id="uNuevo">Nuevo usuario</button>';
+  $("#uCerrar").addEventListener("click", closeModal);
+  $("#uNuevo").addEventListener("click", ()=>formUsuario(null));
+  $$("#uBody [data-u]").forEach(b=>b.addEventListener("click", ()=>formUsuario(gente.find(x=>x.usuario===b.dataset.u))));
+}
+function claveNueva(){
+  const abc = "abcdefghjkmnpqrstuvwxyz23456789", n = new Uint32Array(10);
+  crypto.getRandomValues(n);
+  return Array.from(n, x=>abc[x%abc.length]).join("");
+}
+function formUsuario(u){
+  const tiene = u ? String(u.edificios).split(",").map(claveNombre) : [];
+  $("#uTitulo").textContent = u ? u.nombre : "Nuevo usuario";
+  $("#uLead").textContent = u ? "Entra con: "+u.usuario : "";
+  $("#uBody").innerHTML = '<div class="fld"><label for="uRol">Tipo</label><select class="inp" id="uRol">'
+    + ROLES.map(r=>'<option value="'+r.id+'"'+((u?u.rol:"proveedor")===r.id?" selected":"")+'>'+r.label+'</option>').join("")+'</select><p class="phint" id="uDice"></p></div>'
+    + (u?'':'<div class="grid2"><div class="fld"><label for="uNombre">Nombre o empresa</label><input class="inp" id="uNombre" autocomplete="off"></div>'
+      + '<div class="fld"><label for="uUsuario">Usuario para entrar</label><input class="inp" id="uUsuario" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ej. plomeria.lopez"></div></div>')
+    + '<div class="fld" id="uCajaEdif"><label>Edificios que ve</label><div class="uedif">'
+    + genteEdif.map(e=>'<label><input type="checkbox" value="'+esc(e)+'"'+(tiene.indexOf(claveNombre(e))>=0?" checked":"")+'>'+esc(e)+'</label>').join("")+'</div></div>'
+    + '<div class="grid2"><div class="fld"><label for="uTel">Celular</label><input class="inp" id="uTel" autocomplete="off" placeholder="11 1234 5678" value="'+esc(u?u.telefono:"")+'"></div>'
+    + '<div class="fld"><label for="uClave">'+(u?"Cambiar la contraseña":"Contraseña")+'</label><div class="linkrow"><input class="inp" id="uClave" autocomplete="off" spellcheck="false" placeholder="'+(u?"Dejala vacía para no cambiarla":"8 caracteres o más")+'"><button class="btn" type="button" id="uGenerar">Generar</button></div></div></div>'
+    + (u?'<label class="pcheck" style="margin:0 0 13px"><input type="checkbox" id="uActivo"'+(u.activo?" checked":"")+'><span>Puede entrar</span></label>':'')
+    + '<p class="uerr" id="uErr" role="alert"></p>';
+  $("#uFoot").innerHTML = '<button class="btn" id="uVolver">Volver</button><div style="flex:1"></div><button class="btn primary" id="uGuardar">'+(u?"Guardar":"Crear usuario")+'</button>';
+  const pintar = function(){
+    const r = $("#uRol").value;
+    $("#uDice").textContent = ROLES.find(x=>x.id===r).dice;
+    $("#uCajaEdif").hidden = r!=="mantenimiento";
+  };
+  pintar();
+  $("#uRol").addEventListener("change", pintar);
+  $("#uVolver").addEventListener("click", listaUsuarios);
+  $("#uGenerar").addEventListener("click", ()=>{ $("#uClave").value = claveNueva(); });
+  $("#uGuardar").addEventListener("click", async function(){
+    const clave = $("#uClave").value, rol = $("#uRol").value;
+    const d = {nuevo:!u, usuario:u?u.usuario:$("#uUsuario").value.trim().toLowerCase(), nombre:u?u.nombre:$("#uNombre").value.trim(), rol:rol,
+      edificios:$$("#uCajaEdif input:checked").map(x=>x.value).join(", "), telefono:$("#uTel").value.trim(),
+      activo:u?$("#uActivo").checked:true, password:clave};
+    this.disabled = true; $("#uErr").textContent = "";
+    try{
+      recibirGente(await api("usuario_guardar", d));
+      try{ await pull(); refresh(); }catch(e){}
+      if(clave) usuarioListo(d); else{ listaUsuarios(); toast("Guardado"); }
+    }catch(e){
+      if(e.message==="sesion"){ closeModal(); return; }
+      $("#uErr").textContent = e.message==="offline" ? "Sin conexión: no se guardó." : e.message;
+      this.disabled = false;
+    }
+  });
+}
+/* La contraseña no se puede volver a ver: se muestra una vez, para pasarla. */
+function usuarioListo(d){
+  const pagina = {proveedor:"proveedor.html", mantenimiento:"movil.html"}[d.rol] || "index.html";
+  const link = new URL(pagina, location.href).href.split(/[?#]/)[0];
+  $("#uTitulo").textContent = d.nuevo ? "Usuario creado" : "Contraseña cambiada";
+  $("#uLead").textContent = "Pasale estos datos. La contraseña no se vuelve a mostrar.";
+  $("#uBody").innerHTML = '<dl class="contact" style="margin-bottom:13px"><dt>Página</dt><dd>'+esc(link)+'</dd><dt>Usuario</dt><dd>'+esc(d.usuario)+'</dd><dt>Contraseña</dt><dd>'+esc(d.password)+'</dd></dl>';
+  $("#uFoot").innerHTML = '<button class="btn" id="uCopiar">Copiar</button><div style="flex:1"></div><button class="btn primary" id="uOk">Listo</button>';
+  $("#uOk").addEventListener("click", listaUsuarios);
+  $("#uCopiar").addEventListener("click", function(){
+    navigator.clipboard.writeText("Página: "+link+"\nUsuario: "+d.usuario+"\nContraseña: "+d.password)
+      .then(()=>toast("Copiado"), ()=>toast("No se pudo copiar. Seleccionalo a mano."));
+  });
+}
+$("#verFoto").addEventListener("click", ()=>$("#verFoto").classList.remove("on"));
+
 
 /* ================= render: dashboard ================= */
 const STATUS_COLOR = {open:"var(--open)", progress:"var(--progress)", resolved:"var(--resolved)"};
@@ -2383,6 +2832,7 @@ function openModal(){
 }
 function closeModal(){
   $("#modal").classList.remove("on"); $("#modal").setAttribute("aria-hidden","true");
+  ["#usuarios","#etapa"].forEach(function(s){ $(s).classList.remove("on"); $(s).setAttribute("aria-hidden","true"); });
   $("#scrim").classList.remove("on");
 }
 function refreshAssigneeList(){
@@ -2719,6 +3169,7 @@ function bind(){
     if(act==="csv") exportCSV();
     if(act==="backup") backup();
     if(act==="restore") $("#fileIn").click();
+    if(act==="usuarios") abrirUsuarios();
     if(act==="logout") doLogout();
     if(act==="reset"){
       if(!confirm("¿Reemplazar todo por los tickets de ejemplo originales? Se pierde lo que hayas cargado.")) return;
@@ -2773,6 +3224,7 @@ $("#gate").addEventListener("keydown", function(e){ if(e.key==="Enter") doLogin(
 
 async function arrancarApp(){
   $("#whoami").textContent = (me && me.nombre) || "";
+  $("#menuUsuarios").hidden = !esAdmin();
   try{
     await pull();
   }catch(e){
@@ -2801,6 +3253,7 @@ async function arrancarApp(){
   try{ guardado = JSON.parse(localStorage.getItem(USER_KEY)||"null"); }catch(e){}
   if(localStorage.getItem(TOKEN_KEY) && guardado){
     me = guardado;
+    if(me.rol === "proveedor"){ location.replace("proveedor.html"); return; }
     hideGate();
     arrancarApp();
   }else{

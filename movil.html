@@ -276,6 +276,10 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
 .btn.wide{flex:1;}
 .btn:disabled{opacity:.5;}
 
+.etapa{display:block;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);min-height:44px;}
+.etapa:first-of-type{border-top:none;}
+.etapa b{display:block;font-size:14.5px;font-weight:600;} .etapa span{font-size:13px;color:var(--text-2);}
+
 /* ---------- login ---------- */
 #gate{
   position:fixed;inset:0;z-index:60;background:var(--bg);
@@ -796,7 +800,11 @@ const NOTIF_LBL = {
   nota:      "coment\u00f3",
   estado:    "cambi\u00f3 el estado",
   prioridad: "cambi\u00f3 la prioridad",
-  asignado:  "cambi\u00f3 el responsable"
+  asignado:  "cambi\u00f3 el responsable",
+  prov_nota:   "escribi\u00f3",
+  prov_estado: "avis\u00f3 c\u00f3mo viene",
+  prov_visita: "puso fecha de visita",
+  prov_foto:   "subi\u00f3 una foto"
 };
 function yoHandle(){ return String((yo && yo.usuario) || "").trim().toLowerCase(); }
 function nombreDe(h){ const u = usuarios.find(x => x.usuario === h); return (u && u.nombre) || h; }
@@ -989,6 +997,20 @@ function render(){
 /* ============================================================
    DETALLE
    ============================================================ */
+/* Todas las etapas de un mismo problema, de la primera a la ultima. El servidor
+   guarda en cada una cual es la anterior; el resto sale de ahi. */
+function etapasDe(t){
+  const ids = {}, todas = []; ids[t.id] = 1;
+  for(let sigo=true; sigo;){
+    sigo = false;
+    tickets.forEach(function(x){
+      if(!ids[x.id] && (ids[x.vinculado] || tickets.some(y=>ids[y.id] && y.vinculado===x.id))){ ids[x.id] = 1; sigo = true; }
+    });
+  }
+  tickets.forEach(x=>{ if(ids[x.id]) todas.push(x); });
+  const num = x => parseInt(String(x.id).replace(/\D/g,""),10)||0;
+  return todas.sort((a,b)=>num(a)-num(b));
+}
 function abrirDetalle(id, silencioso){
   const t = tickets.find(x=>x.id===id);
   if(!t){ cerrarDetalle(); return; }
@@ -996,7 +1018,7 @@ function abrirDetalle(id, silencioso){
 
   const d = dias(t.submitted);
   const tarde = atrasado(t);
-  const notas = (t.notes||[]).slice().sort((a,b)=> String(a.at)<String(b.at)?-1:1);
+  const notas = (t.notes||[]).filter(n=>!n.prov).sort((a,b)=> String(a.at)<String(b.at)?-1:1);
 
   let h = '';
   const misMenciones = mencionesPend().filter(n => n.ticket_id === t.id);
@@ -1013,7 +1035,16 @@ function abrirDetalle(id, silencioso){
      + '<div class="fact"><div class="k">Prioridad</div><div class="v">'+pri(t.priority).label+'</div></div>'
      + (t.assignee?'<div class="fact"><div class="k">A cargo de</div><div class="v">'+esc(t.assignee)+'</div></div>':'')
      + (t.proveedor?'<div class="fact"><div class="k">Proveedor</div><div class="v">'+esc(t.proveedor)+'</div></div>':'')
+     + (t.prov_visita && t.status!=="resolved"?'<div class="fact"><div class="k">Viene el</div><div class="v">'+esc(fmtFecha(t.prov_visita.slice(0,10))+(t.prov_visita.length>10?', '+t.prov_visita.slice(11)+' hs':''))+'</div></div>':'')
      + '</div></div>';
+
+  const etapas = etapasDe(t);
+  const faltan = etapas.map(x=>String(x.etapas||"").split(/[,;\n]/)).reduce((a,b)=>a.concat(b),[]).map(x=>x.trim()).filter(Boolean);
+  if(etapas.length+faltan.length>1){
+    h += '<div class="block"><h3>Recorrido</h3>' + etapas.map((x,i)=>'<button class="etapa" data-etapa="'+esc(x.id)+'"><b>'+(i+1)+'. '+esc(tituloDe(x))+(x.id===t.id?' (este)':'')+'</b>'
+      + '<span>'+esc(x.id)+' · '+est(x.status).label+(x.proveedor?' · '+esc(x.proveedor):'')+'</span></button>').join("")
+      + faltan.map((x,i)=>'<div class="etapa"><b>'+(etapas.length+i+1)+'. '+esc(x)+'</b><span>Falta</span></div>').join("") + '</div>';
+  }
 
   if(t.proxima_accion && t.status!=="resolved"){
     h += '<div class="block"><h3>Próxima acción</h3><div class="desc">'+esc(t.proxima_accion)+'</div></div>';
@@ -1063,6 +1094,7 @@ function abrirDetalle(id, silencioso){
   const vistos = notifs.filter(n => n.ticket_id === t.id && !n.leida).map(n => n.id);
   if(vistos.length) marcarLeidas(vistos);
 
+  $$("#dBody [data-etapa]").forEach(b=>b.addEventListener("click", function(){ if(b.dataset.etapa!==t.id) abrirDetalle(b.dataset.etapa); }));
   $$("#dBody .state").forEach(b=>{
     b.addEventListener("click", function(){
       const a = tickets.find(x=>x.id===ui.abierto);
@@ -1176,6 +1208,7 @@ async function entrar(){
     localStorage.setItem(TOKEN_KEY, d.token);
     localStorage.setItem(USER_KEY, JSON.stringify(d.user));
     yo = d.user;
+    if(yo.rol === "proveedor"){ location.replace("proveedor.html"); return; }
     ocultarGate();
     await arrancar();
   }catch(e){
@@ -1303,6 +1336,7 @@ tema(temaGuardado);
   try{ guardado = JSON.parse(localStorage.getItem(USER_KEY)||"null"); }catch(e){}
   if(localStorage.getItem(TOKEN_KEY) && guardado){
     yo = guardado;
+    if(yo.rol === "proveedor"){ location.replace("proveedor.html"); return; }
     ocultarGate();
     arrancar();
   }else{
