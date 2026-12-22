@@ -1669,7 +1669,7 @@ const NOTIF_LBL = {
   asignado:  "cambi\u00f3 el responsable",
   prov_nota:   "te escribi\u00f3",
   prov_estado: "avis\u00f3 c\u00f3mo viene",
-  prov_visita: "puso fecha de visita",
+  prov_visita: "avis\u00f3 por la visita",
   prov_foto:   "subi\u00f3 una foto"
 };
 function yoHandle(){ return String((me && me.usuario) || "").trim().toLowerCase(); }
@@ -2131,9 +2131,26 @@ const provUsuario = t => (proveedores||[]).find(p=>claveNombre(p.nombre)===clave
 const linkProveedor = () => new URL("proveedor.html", location.href).href.split(/[?#]/)[0];
 
 function fmtVisita(v){ return v ? fmtShort(v.slice(0,10))+(v.length>10?", "+v.slice(11)+" hs":"") : ""; }
+/* llego la fecha y el proveedor no dijo si fue */
+function visitaVencida(t){
+  if(!t.prov_visita || t.prov_fue) return false;
+  const d = new Date(), p = n => String(n).padStart(2,"0");
+  return t.prov_visita <= (d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())).slice(0, t.prov_visita.length);
+}
+function historialVisitas(t){
+  const v = t.visitas||[];
+  if(!v.some(x=>x.fue||x.cambio)) return "";
+  const n = v.filter(x=>x.cambio).length;
+  return '<p class="phint" style="margin-top:12px"><b>Visitas</b>'+(n?' · cambió la fecha '+(n===1?'una vez':n+' veces'):'')+'</p>'
+    + v.map(x=>'<p class="phint" style="margin-top:3px">'+esc(fmtVisita(x.cuando))+': '
+        + (x.cambio?'reprogramada':({si:"fue",otro:"fue en otro momento",no:"no fue"}[x.fue]||(x.cuando===t.prov_visita && !visitaVencida(t) ? "agendada" : "sin confirmar")))
+        + (x.motivo?'. '+esc(x.motivo):'')+'</p>').join("");
+}
 function provResumen(t){
   const e = PROV_LBL[t.prov_estado] || "sin respuesta";
-  return e + (t.prov_visita && t.prov_estado!=="terminado" && t.prov_estado!=="no_puede" ? ", visita "+fmtVisita(t.prov_visita) : "");
+  return e + (t.prov_visita && t.prov_estado!=="terminado" && t.prov_estado!=="no_puede"
+    ? (t.prov_fue==="no" ? ", no fue el "+fmtVisita(t.prov_visita)
+      : (t.prov_fue ? ", fue el "+fmtVisita(t.prov_visita) : (visitaVencida(t) ? ", sin confirmar si fue el " : ", visita ")+fmtVisita(t.prov_visita))) : "");
 }
 /* wa.me quiere el numero completo. Los celulares argentinos llevan 549. */
 function telWa(tel){
@@ -2170,20 +2187,23 @@ function panelProveedor(t){
       + '<div class="fld" style="margin-top:12px"><label for="pPedido">Qué tiene que hacer</label><textarea class="inp" id="pPedido" placeholder="ej. Revisar la pérdida del baño y pasar presupuesto.">'+esc(b.pedido)+'</textarea></div>'
       + (hayContacto?'<label class="pcheck"><input type="checkbox" id="pContacto"'+(b.contacto?" checked":"")+'><span>Mostrarle el contacto del reclamante: '+esc([t.customer,t.phone].filter(Boolean).join(", "))+'</span></label>':'')
       + '<p class="phint">Va a ver <b>'+esc(t.location||"Sin unidad")+'</b>, el título <b>'+esc(tituloDe(t))+'</b>, prioridad '+pri(t.priority).label.toLowerCase()
-      + ' y lo que escribas acá. No ve el texto del reclamo ni las notas internas.</p>'
+      + ' y lo que escribas acá. No ve el texto del reclamo ni las notas internas. Al mandarlo le llega un mail, si lo tiene cargado.</p>'
       + '<div class="pfila"><button class="btn primary" id="pEnviar">'+(enviado?"Guardar y avisarle":"Mandar al proveedor")+'</button>'
       + (enviado?'<button class="btn" id="pCancelar">Cancelar</button>':'')+'</div>';
   }else if(enviado){
     const p = provUsuario(t), wa = p && telWa(p.telefono);
     h += '<div class="factrow"><div class="fact"><div class="k">Proveedor</div><div class="v">'+esc(t.proveedor)+'</div></div>'
       + '<div class="fact"><div class="k">Cómo viene</div><div class="v'+(!t.prov_estado||t.prov_estado==="no_puede"?" warn":"")+'">'+esc(PROV_LBL[t.prov_estado]||"Sin respuesta")+'</div></div>'
-      + '<div class="fact"><div class="k">Visita</div><div class="v">'+esc(fmtVisita(t.prov_visita)||"Sin fecha")+'</div></div>'
+      + '<div class="fact"><div class="k">Visita</div><div class="v'+(visitaVencida(t)||t.prov_fue==="no"?" warn":"")+'">'+esc(fmtVisita(t.prov_visita)||"Sin fecha")
+      + (t.prov_visita ? ({si:", fue",otro:", fue en otro momento",no:", no fue"}[t.prov_fue] || (visitaVencida(t)?", sin confirmar":"")) : "")+'</div></div>'
       + '<div class="fact"><div class="k">Mandado</div><div class="v">'+fmtShort(t.prov_enviado)+'</div></div></div>'
       + '<p class="ppedido">'+esc(t.prov_pedido)+'</p>'
+      + (t.prov_estado==="no_puede"?'<p class="phint"><b>No tomó el trabajo.</b> El motivo está en los mensajes. Con "Volver a mandar" podés elegir otro proveedor.</p>':'')
+      + historialVisitas(t)
       + (t.prov_contacto?'<p class="phint">Ve el nombre y el teléfono del reclamante.</p>':'');
     if(puede){
       h += '<div class="pfila"><button class="btn" id="pEditar">'+(t.prov_estado==="terminado"||t.prov_estado==="no_puede"?"Volver a mandar":"Editar pedido")+'</button>'
-        + (wa?'<a class="btn" id="pWa" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+encodeURIComponent(textoWa(t))+'">Avisar por WhatsApp</a>':'')+'</div>'
+        + (wa?'<a class="btn'+(t.prov_estado?'':' primary')+'" id="pWa" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+encodeURIComponent(textoWa(t))+'">Avisar por WhatsApp</a>':'')+'</div>'
         + (p && !wa ? '<p class="phint">Para avisarle por WhatsApp, cargale el celular en Usuarios.</p>' : '')
         + (!p && proveedores ? '<p class="phint">Este proveedor ya no tiene un usuario activo, así que no puede entrar a verlo.</p>' : '');
     }
@@ -2222,10 +2242,11 @@ async function accionProv(t, accion, datos, listo){
   provOcupado = true;
   $$("#provPanel button").forEach(b=>{ b.disabled = true; });
   let bien = false;
-  try{ await esperarCola(); aplicarProv(await api(accion, Object.assign({id:t.id}, datos))); bien = true; }
+  let d = null;
+  try{ await esperarCola(); d = await api(accion, Object.assign({id:t.id}, datos)); aplicarProv(d); bien = true; }
   catch(e){ falloProv(e); }
   provOcupado = false;
-  if(bien){ listo(); }
+  if(bien){ listo(d); }
   redibujarProv(t.id);
   return bien;
 }
@@ -2280,9 +2301,10 @@ function bindProveedor(t){
     if(t.prov_enviado && claveNombre(d.proveedor)!==claveNombre(t.proveedor)
        && !confirm(t.proveedor+" va a dejar de ver este reclamo. ¿Seguimos?")) return;
     guardar();
-    accionProv(t, "prov_enviar", d, function(){
+    accionProv(t, "prov_enviar", d, function(res){
       editaPedido = null; delete pedidoAMedias[t.id];
-      toast(d.proveedor+" ya lo ve en su pantalla");
+      toast(d.proveedor+" ya lo ve en su pantalla. "+({enviado:"Le mandamos un mail.",
+        sin_mail:"No tiene mail cargado: avisale por WhatsApp.", fallo:"El mail no salió: avisale por WhatsApp."}[res.mail]||""));
     });
   });
   on("#pTxt","input",function(){ provAMedias[t.id] = this.value; });
@@ -2362,6 +2384,7 @@ function formUsuario(u){
     + '<div class="fld" id="uCajaEdif"><label>Edificios que ve</label><div class="uedif">'
     + genteEdif.map(e=>'<label><input type="checkbox" value="'+esc(e)+'"'+(tiene.indexOf(claveNombre(e))>=0?" checked":"")+'>'+esc(e)+'</label>').join("")+'</div></div>'
     + '<div class="grid2"><div class="fld"><label for="uTel">Celular</label><input class="inp" id="uTel" autocomplete="off" placeholder="11 1234 5678" value="'+esc(u?u.telefono:"")+'"></div>'
+    + '<div class="fld" id="uCajaMail"><label for="uMail">Mail</label><input class="inp" id="uMail" type="email" autocomplete="off" placeholder="Para avisarle de trabajos nuevos" value="'+esc(u?u.mail||"":"")+'"></div></div><div class="grid2">'
     + '<div class="fld"><label for="uClave">'+(u?"Cambiar la contraseña":"Contraseña")+'</label><div class="linkrow"><input class="inp" id="uClave" autocomplete="off" spellcheck="false" placeholder="'+(u?"Dejala vacía para no cambiarla":"8 caracteres o más")+'"><button class="btn" type="button" id="uGenerar">Generar</button></div></div></div>'
     + (u?'<label class="pcheck" style="margin:0 0 13px"><input type="checkbox" id="uActivo"'+(u.activo?" checked":"")+'><span>Puede entrar</span></label>':'')
     + '<p class="uerr" id="uErr" role="alert"></p>';
@@ -2370,6 +2393,7 @@ function formUsuario(u){
     const r = $("#uRol").value;
     $("#uDice").textContent = ROLES.find(x=>x.id===r).dice;
     $("#uCajaEdif").hidden = r!=="mantenimiento";
+    $("#uCajaMail").hidden = r!=="proveedor";
   };
   pintar();
   $("#uRol").addEventListener("change", pintar);
@@ -2378,7 +2402,7 @@ function formUsuario(u){
   $("#uGuardar").addEventListener("click", async function(){
     const clave = $("#uClave").value, rol = $("#uRol").value;
     const d = {nuevo:!u, usuario:u?u.usuario:$("#uUsuario").value.trim().toLowerCase(), nombre:u?u.nombre:$("#uNombre").value.trim(), rol:rol,
-      edificios:$$("#uCajaEdif input:checked").map(x=>x.value).join(", "), telefono:$("#uTel").value.trim(),
+      edificios:$$("#uCajaEdif input:checked").map(x=>x.value).join(", "), telefono:$("#uTel").value.trim(), mail:$("#uMail").value.trim(),
       activo:u?$("#uActivo").checked:true, password:clave};
     this.disabled = true; $("#uErr").textContent = "";
     try{

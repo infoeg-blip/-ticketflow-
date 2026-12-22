@@ -276,6 +276,10 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
 .btn.wide{flex:1;}
 .btn:disabled{opacity:.5;}
 
+.etapa{display:block;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);min-height:44px;}
+.etapa:first-of-type{border-top:none;}
+.etapa b{display:block;font-size:14.5px;font-weight:600;} .etapa span{font-size:13px;color:var(--text-2);}
+
 /* ---------- login ---------- */
 #gate{
   position:fixed;inset:0;z-index:60;background:var(--bg);
@@ -315,6 +319,9 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
 .punto{color:var(--accent);font-weight:600;}
 .visita{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;}
 .visita .inp{min-width:0;}
+.visita label.f{white-space:nowrap;}
+.dos{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:10px;}
+#dBody label.f{margin:0 0 5px;}
 .est{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .state.on{background:var(--accent);}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;}
@@ -437,6 +444,7 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;"
 let yo = null, tickets = [], notifs = [], stamp = "0", pollTimer = null, ocupado = false;
 let ui = {filtro:"activos", abierto:null};
 let borrador = {};          /* id -> mensaje a medio escribir */
+let borrVisita = {};         /* id -> {modo, dia, hora, motivo}: formulario de visita a medias */
 let cidDe = {};             /* id -> llave del mensaje, para que un reintento no lo duplique */
 const fotoCache = {};       /* id de foto -> data url */
 
@@ -474,12 +482,14 @@ function fmtVisita(v){
 
 /* ================= panel ================= */
 const activo = t => !t.cerrado && t.estado!=="terminado" && t.estado!=="no_puede";
-const pasada = t => activo(t) && t.visita && t.visita.slice(0,10) < hoyISO();
+function ahoraISO(){ const d=new Date(); return hoyISO()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+/* llego la hora de la visita y todavia no dijo si fue */
+const pasada = t => activo(t) && t.visita && !t.fue && t.visita <= ahoraISO().slice(0, t.visita.length);
 const FILTROS = [
   {id:"nuevos",   label:"Nuevos",            test:t=>!t.cerrado && !t.estado},
-  {id:"sinfecha", label:"Sin fecha",         test:t=>activo(t) && !t.visita},
-  {id:"visitas",  label:"Visitas agendadas", test:t=>activo(t) && t.visita && !pasada(t)},
-  {id:"pasadas",  label:"Visitas pasadas",   test:pasada},
+  {id:"sinfecha", label:"Sin fecha",         test:t=>activo(t) && (!t.visita || t.fue==="no")},
+  {id:"visitas",  label:"Visitas agendadas", test:t=>activo(t) && t.visita && !t.fue && !pasada(t)},
+  {id:"pasadas",  label:"¿Fuiste? Por confirmar",   test:pasada},
   {id:"activos",  label:"Pendientes",        test:activo},
   {id:"terminados", label:"En revisión",     test:t=>!t.cerrado && t.estado==="terminado"},
   {id:"cerrados", label:"Cerrados",          test:t=>t.cerrado},
@@ -518,7 +528,7 @@ function render(){
       + '<div class="tit">'+esc(t.titulo)+'</div><div class="snip">'+esc(t.pedido)+'</div>'
       + '<div class="r2">'+etiqueta(t)
       + (t.priority==="urgent"||t.priority==="high" ? '<span class="pr '+t.priority+'">'+PRI[t.priority]+'</span>' : '')
-      + (t.visita && !t.cerrado ? '<span class="pr'+(pasada(t)?' urgent':'')+'">Visita: '+esc(fmtVisita(t.visita))+'</span>' : '')
+      + (t.visita && !t.fue && !t.cerrado ? '<span class="pr'+(pasada(t)?' urgent':'')+'">'+(pasada(t)?'Confirmá si fuiste: ':'Visita: ')+esc(fmtVisita(t.visita))+'</span>' : '')
       + (nuevos ? '<span class="notecount punto">Novedad</span>' : '')
       + '</div></button>';
   }).join("") : '<div class="empty">'+(tickets.length ? 'No hay trabajos en esta vista.' : 'Todavía no tenés trabajos asignados. Cuando el estudio te mande uno, aparece acá.')+'</div>';
@@ -543,11 +553,11 @@ function detalle(id, silencioso){
   h += '</div>';
   if(t.cerrado) h += '<div class="block"><div class="desc">Este trabajo ya está cerrado. Podés verlo, pero no cambiarlo.</div></div>';
   else{
-    h += '<div class="block"><h3>¿Cuándo vas?</h3><div class="visita"><input class="inp" type="date" id="vDia" aria-label="Día de la visita" min="'+hoyISO()+'" value="'+esc(t.visita.slice(0,10))+'">'
-      + '<input class="inp" type="time" id="vHora" aria-label="Hora, opcional" value="'+esc(t.visita.slice(11))+'"></div>'
-      + '<button class="btn" id="vGuardar" style="width:100%;margin-top:10px">'+(t.visita?'Cambiar la visita':'Confirmar la visita')+'</button></div>'
+    h += bloqueVisita(t)
       + '<div class="block"><h3>¿Cómo viene?</h3><div class="est">'
-      + ESTADOS.map(e=>'<button class="state'+(t.estado===e.id?" on":"")+'" data-e="'+e.id+'" aria-pressed="'+(t.estado===e.id)+'">'+e.label+'</button>').join("")+'</div></div>';
+      + ESTADOS.map(e=>'<button class="state'+(t.estado===e.id?" on":"")+'" data-e="'+e.id+'" aria-pressed="'+(t.estado===e.id)+'">'+e.label+'</button>').join("")+'</div>'
+      + ((borrVisita[id]||{}).modo==="no_puede" ? campoMotivo(id,"¿Por qué no podés tomarlo?","ej. No hago ese tipo de trabajo, no tengo lugar esta semana…")
+          + '<div class="dos"><button class="btn" id="vVolver">Volver</button><button class="btn primary" id="vNoPuede">Avisar al estudio</button></div>' : '')+'</div>';
   }
   h += '<div class="block"><h3>Fotos</h3><div class="fotos">'
     + t.fotos.map(f=>'<button class="foto" data-foto="'+esc(f.id)+'" title="'+esc(f.by)+', '+fmtFecha(f.at)+'">'
@@ -570,6 +580,36 @@ function detalle(id, silencioso){
     const v = notifs.filter(n=>n.ticket_id===id && !n.leida).map(n=>n.id);
     if(v.length) leer(v);
   }
+}
+function campoMotivo(id, titulo, ayuda){
+  return '<div class="fld" style="margin:12px 0 0"><label class="f" for="vMotivo">'+titulo+'</label><textarea class="inp" id="vMotivo" placeholder="'+ayuda+'" style="min-height:70px">'+esc((borrVisita[id]||{}).motivo||"")+'</textarea></div>';
+}
+function campoFecha(id, opcional){
+  const b = borrVisita[id]||{};
+  return '<div class="visita"><div><label class="f" for="vDia">'+(opcional?"Fecha nueva, si ya la sabés":"Fecha")+'</label><input class="inp" type="date" id="vDia" min="'+hoyISO()+'" value="'+esc(b.dia||"")+'"></div>'
+    + '<div><label class="f" for="vHora">Hora</label><input class="inp" type="time" id="vHora" value="'+esc(b.hora||"")+'"></div></div>';
+}
+function bloqueVisita(t){
+  const id = t.id, modo = (borrVisita[id]||{}).modo||"", cuando = '<b>'+esc(fmtVisita(t.visita))+'</b>';
+  const dos = (id1,txt1) => '<div class="dos"><button class="btn" id="vVolver">Volver</button><button class="btn primary" id="'+id1+'">'+txt1+'</button></div>';
+  let h = '<div class="block"><h3>'+(t.visita && !t.fue ? 'Tu visita' : '¿Cuándo vas?')+'</h3>';
+  if(!t.visita) h += campoFecha(id)+'<button class="btn" id="vGuardar" style="width:100%;margin-top:10px">Confirmar la visita</button>';
+  else if(!t.fue && modo==="cambiar") h += '<div class="desc" style="margin-bottom:10px">Estaba para el '+cuando+'.</div>'+campoFecha(id)
+    + campoMotivo(id,"¿Por qué cambia?","ej. No llega el repuesto hasta el jueves")+dos("vReprogramar","Reprogramar");
+  else if(!t.fue && (modo==="no"||modo==="otro")) h += '<div class="desc">Estaba para el '+cuando+'.</div>'
+    + (modo==="no" ? campoMotivo(id,"¿Qué pasó?","ej. No había nadie en la unidad")+'<div style="margin-top:12px">'+campoFecha(id,true)+'</div>'
+                   : campoMotivo(id,"¿Cuándo fuiste y por qué cambió?","ej. Fui a las 15 porque se demoró otro trabajo"))
+    + dos("vFue","Enviar");
+  else if(!t.fue && pasada(t)) h += '<div class="desc">Quedaste en ir el '+cuando+'. ¿Fuiste?</div>'
+    + '<div class="est" style="margin-top:12px;grid-template-columns:1fr"><button class="btn primary" id="vSi">Sí, fui en ese horario</button>'
+    + '<button class="btn" data-modo="otro">Fui en otro momento</button><button class="btn" data-modo="no">No fui</button></div>';
+  else if(!t.fue) h += '<div class="desc">Vas el '+cuando+'.</div><button class="btn" data-modo="cambiar" style="width:100%;margin-top:12px">Cambiar la fecha</button>';
+  else{
+    h += '<div class="desc">'+(t.fue==="no"?'No fuiste el ':(t.fue==="otro"?'Fuiste en otro momento. Estaba para el ':'Fuiste el '))+cuando+'.</div>';
+    h += t.fue==="no" || modo==="otra" ? '<div style="margin-top:12px">'+campoFecha(id)+'</div><button class="btn" id="vGuardar" style="width:100%;margin-top:10px">Confirmar la nueva visita</button>'
+       : '<button class="btn" data-modo="otra" style="width:100%;margin-top:12px">Agendar otra visita</button>';
+  }
+  return h+'</div>';
 }
 function cerrar(){ ui.abierto = null; $("#detalle").classList.remove("on"); }
 
@@ -635,6 +675,7 @@ async function mandar(id, cambio, listo){
   try{ poner(await api("prov_actualizar", Object.assign({id:id}, cambio))); bien = true; aviso(listo); }
   catch(e){ fallo(e); }
   ocupado = false;
+  if(bien && !cambio.nota) delete borrVisita[id];
   if(bien && cambio.nota){ delete borrador[id]; delete cidDe[id]; }
   render(); if(ui.abierto===id) detalle(id, true);
   return bien;
@@ -672,7 +713,7 @@ async function poll(){
   }catch(e){}
 }
 function mostrarGate(msg){
-  clearInterval(pollTimer); tickets = []; notifs = []; borrador = {}; cerrar(); $("#avisos").classList.remove("on"); render();
+  clearInterval(pollTimer); tickets = []; notifs = []; borrador = {}; borrVisita = {}; cerrar(); $("#avisos").classList.remove("on"); render();
   $("#gate").classList.add("on"); $("#gMsg").textContent = msg||""; $("#gPass").value = "";
 }
 function aSuPantalla(u){
@@ -711,7 +752,11 @@ function tema(m){ document.documentElement.setAttribute("data-theme", m || (wind
 }));
 $("#cards").addEventListener("click", e=>{ const b=e.target.closest("[data-id]"); if(b) detalle(b.dataset.id); });
 $("#dBack").addEventListener("click", cerrar);
-$("#dBody").addEventListener("input", e=>{ if(e.target.id==="mTxt") borrador[ui.abierto] = e.target.value; });
+$("#dBody").addEventListener("input", function(e){
+  if(e.target.id==="mTxt") borrador[ui.abierto] = e.target.value;
+  const k = {vDia:"dia", vHora:"hora", vMotivo:"motivo"}[e.target.id];
+  if(k) (borrVisita[ui.abierto] = borrVisita[ui.abierto]||{})[k] = e.target.value;
+});
 $("#dBody").addEventListener("change", function(e){
   if(e.target.id==="fFoto" && e.target.files.length) subirFotos(ui.abierto, Array.prototype.slice.call(e.target.files));
 });
@@ -721,15 +766,25 @@ $("#dBody").addEventListener("click", function(e){
   if(est){
     const t = tickets.find(x=>x.id===id), n = est.dataset.e;
     if(t.estado===n) return;
-    if(n==="no_puede" && !confirm("¿Le avisamos al estudio que no podés tomar este trabajo?")) return;
+    if(n==="no_puede"){ borrVisita[id] = {modo:n}; detalle(id, true); $("#vMotivo").focus(); return; }
     mandar(id, {estado:n}, n==="terminado" ? "Avisamos al estudio que terminaste" : "Listo, le avisamos al estudio");
     return;
   }
-  if(e.target.id==="vGuardar"){
-    const dia = $("#vDia").value, hora = $("#vHora").value;
-    if(!dia){ aviso("Elegí el día"); return; }
-    if(dia < hoyISO()){ aviso("Ese día ya pasó"); return; }
-    mandar(id, {visita:dia+(hora?" "+hora:"")}, "Visita confirmada"); return;
+  if(e.target.dataset.modo){ borrVisita[id] = {modo:e.target.dataset.modo}; detalle(id, true); return; }
+  if(e.target.id==="vVolver"){ delete borrVisita[id]; detalle(id, true); return; }
+  if(/^v(Guardar|Reprogramar|Fue|Si|NoPuede)$/.test(e.target.id)){
+    const v = s => $(s) ? $(s).value.trim() : "", modo = (borrVisita[id]||{}).modo;
+    const dia = v("#vDia"), hora = v("#vHora"), motivo = v("#vMotivo"), que = e.target.id;
+    const visita = dia ? dia+(hora?" "+hora:"") : "";
+    if(que==="vSi"){ mandar(id, {fue:"si"}, "Gracias, le avisamos al estudio"); return; }
+    if((que==="vGuardar"||que==="vReprogramar") && !dia){ aviso("Elegí la fecha"); $("#vDia").focus(); return; }
+    if(hora && !dia){ aviso("Elegí la fecha"); $("#vDia").focus(); return; }
+    if(visita && visita < ahoraISO().slice(0, visita.length)){ aviso("Esa fecha ya pasó"); return; }
+    if(que!=="vGuardar" && !motivo){ aviso("Contá el motivo"); $("#vMotivo").focus(); return; }
+    if(que==="vNoPuede"){ mandar(id, {estado:"no_puede", motivo:motivo}, "Le avisamos al estudio"); return; }
+    if(que==="vFue"){ mandar(id, Object.assign({fue:modo, motivo:motivo}, visita?{visita:visita}:{}), "Gracias, le avisamos al estudio"); return; }
+    if(que==="vReprogramar" && visita===tickets.find(x=>x.id===id).visita){ aviso("Es la misma fecha"); return; }
+    mandar(id, {visita:visita, motivo:motivo}, que==="vGuardar" ? "Visita confirmada" : "Visita reprogramada"); return;
   }
   if(e.target.id==="mOk"){
     const txt = $("#mTxt").value.trim(); if(!txt){ $("#mTxt").focus(); return; }

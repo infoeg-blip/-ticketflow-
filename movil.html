@@ -803,7 +803,7 @@ const NOTIF_LBL = {
   asignado:  "cambi\u00f3 el responsable",
   prov_nota:   "escribi\u00f3",
   prov_estado: "avis\u00f3 c\u00f3mo viene",
-  prov_visita: "puso fecha de visita",
+  prov_visita: "avis\u00f3 por la visita",
   prov_foto:   "subi\u00f3 una foto"
 };
 function yoHandle(){ return String((yo && yo.usuario) || "").trim().toLowerCase(); }
@@ -1035,7 +1035,7 @@ function abrirDetalle(id, silencioso){
      + '<div class="fact"><div class="k">Prioridad</div><div class="v">'+pri(t.priority).label+'</div></div>'
      + (t.assignee?'<div class="fact"><div class="k">A cargo de</div><div class="v">'+esc(t.assignee)+'</div></div>':'')
      + (t.proveedor?'<div class="fact"><div class="k">Proveedor</div><div class="v">'+esc(t.proveedor)+'</div></div>':'')
-     + (t.prov_visita && t.status!=="resolved"?'<div class="fact"><div class="k">Viene el</div><div class="v">'+esc(fmtFecha(t.prov_visita.slice(0,10))+(t.prov_visita.length>10?', '+t.prov_visita.slice(11)+' hs':''))+'</div></div>':'')
+     + (t.prov_visita && t.status!=="resolved"?'<div class="fact"><div class="k">'+({si:"Vino el",otro:"Iba a venir el",no:"No vino el"}[t.prov_fue]||"Viene el")+'</div><div class="v">'+esc(fmtFecha(t.prov_visita.slice(0,10))+(t.prov_visita.length>10?', '+t.prov_visita.slice(11)+' hs':''))+'</div></div>':'')
      + '</div></div>';
 
   const etapas = etapasDe(t);
