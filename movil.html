@@ -1279,6 +1279,8 @@ function tema(modo){
    OJO: este bloque esta repetido, identico, en index.html y movil.html.        */
 const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
 const VOZ_SILENCIO = 45000;                 /* sin escuchar nada, se apaga */
+const VOZ_SIN_TEXTO = 7000;                 /* si para entonces no llego texto, se avisa por que */
+const VOZ_NAVEGADOR = /edg/i.test(navigator.userAgent) ? "Edge" : "El navegador";
 const VOZ_ANDROID = /android/i.test(navigator.userAgent);
 const VOZ_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints>1);
 let voz = null;                             /* el dictado en curso */
@@ -1286,7 +1288,7 @@ const vozAviso = {};                        /* ultimo mensaje de cada cuadro */
 
 function dictando(){ return !!(voz && voz.activo); }
 function vozTexto(sel){
-  if(voz && voz.sel===sel && voz.activo) return voz.oyendo ? "Escuchando. Hablá normalmente." : "Esperando el micrófono. Si el navegador pide permiso, aceptalo.";
+  if(voz && voz.sel===sel && voz.activo) return voz.nota ? voz.nota : voz.oyendo ? "Escuchando. Hablá normalmente." : "Esperando el micrófono. Si el navegador pide permiso, aceptalo.";
   return vozAviso[sel] || "";
 }
 function vozHTML(sel){
@@ -1306,7 +1308,7 @@ function pintarVoz(sel){
 /* Descarta el dictado: lo que llegue despues ya no se escribe. */
 function soltarVoz(msg){
   const v = voz; if(!v) return;
-  voz = null; clearTimeout(v.reloj);
+  voz = null; clearTimeout(v.reloj); clearTimeout(v.prueba);
   try{ if(v.rec) v.rec.abort(); }catch(e){}
   vozAviso[v.sel] = msg || "";
   pintarVoz(v.sel);
@@ -1314,7 +1316,8 @@ function soltarVoz(msg){
 /* Corta, pero espera las ultimas palabras que el navegador todavia esta pasando. */
 function cortarVoz(msg){
   const v = voz; if(!v || !v.activo) return;
-  v.activo = false; clearTimeout(v.reloj);
+  v.activo = false; clearTimeout(v.reloj); clearTimeout(v.prueba);
+  if(!msg && !v.texto && v.nota) msg = v.nota;
   vozAviso[v.sel] = msg || "";
   pintarVoz(v.sel);
   try{ v.rec.stop(); }catch(e){}
@@ -1361,25 +1364,46 @@ function vozAlternativa(){
 function errorVoz(cod){
   if(cod==="network" && navigator.onLine===false) return "Sin internet no se puede dictar.";
   const e = VOZ_ERRORES[cod] || "No se pudo dictar. ";
-  return /\s$/.test(e) ? e+vozAlternativa() : e;
+  return /\s$/.test(e) ? e+vozAlternativa()+(cod ? " ("+cod+")" : "") : e;
+}
+/* El microfono esta abierto pero no llega texto: primero prueba de una forma mas
+   simple y, si tampoco, dice que esta fallando en vez de quedarse callado. */
+function sinTextoVoz(v){
+  if(voz!==v || !v.activo || v.texto) return;
+  if(!v.simple){
+    v.simple = true; v.idioma = "es-ES"; v.nota = v.hablo ? "Todavía no llega el texto. Pruebo de otra forma, seguí hablando." : "No te escucho. Hablá más cerca del micrófono.";
+    pintarVoz(v.sel);
+    const r = v.rec; v.rec = null;
+    try{ r.abort(); }catch(e){}
+    setTimeout(function(){ if(voz===v && v.activo && !v.rec) arrancarVoz(v); }, 300);
+    return;
+  }
+  v.nota = v.hablo ? VOZ_NAVEGADOR+" te escucha pero no devuelve el texto. "+vozAlternativa()
+    : "No llega sonido. Revisá en el navegador qué micrófono está usando y que no esté silenciado.";
+  pintarVoz(v.sel);
 }
 function arrancarVoz(v){
   const r = v.rec = new Reconocedor(), inicio = Date.now();
   let hubo = false, error = "";
   r.lang = v.idioma; r.interimResults = true; r.maxAlternatives = 1;
-  r.continuous = !VOZ_ANDROID;              /* en Android repite frases: va de a una y se vuelve a abrir */
+  r.continuous = !VOZ_ANDROID && !v.simple;            /* en Android repite frases: va de a una y se vuelve a abrir */
   const mio = () => voz===v && v.rec===r;
-  r.onstart = function(){ if(mio()){ v.oyendo = true; pintarVoz(v.sel); } };
+  r.onstart = function(){
+    if(!mio()) return;
+    v.oyendo = true; pintarVoz(v.sel);
+    if(!v.texto && !v.prueba) v.prueba = setTimeout(function(){ v.prueba = 0; sinTextoVoz(v); }, VOZ_SIN_TEXTO);
+  };
+  r.onspeechstart = function(){ if(mio()) v.hablo = true; };
   r.onresult = function(e){
     if(!mio()) return;
     const dicho = juntarVoz(e.results); if(!dicho) return;
-    hubo = true; v.vacias = 0; if(v.activo) relojVoz(v);
+    hubo = true; v.vacias = 0; v.texto = true; v.nota = ""; clearTimeout(v.prueba); pintarVoz(v.sel); if(v.activo) relojVoz(v);
     escribirVoz(v, dicho);
   };
   r.onerror = function(e){ error = e.error; };
   r.onend = function(){
     if(!mio()) return;
-    if(!v.activo){ voz = null; clearTimeout(v.reloj); pintarVoz(v.sel); return; }
+    if(!v.activo){ voz = null; clearTimeout(v.reloj); clearTimeout(v.prueba); pintarVoz(v.sel); return; }
     const el = $(v.sel);
     if(!el || v.clave()!==v.donde){ soltarVoz(); return; }
     if(error==="language-not-supported" && v.idioma!=="es-ES"){ v.idioma = "es-ES"; arrancarVoz(v); return; }
@@ -1402,7 +1426,7 @@ function tocarVoz(sel, clave){
     vozAviso[sel] = "Acá no se puede dictar con este botón. "+vozAlternativa();
     pintarVoz(sel); el.focus(); return;
   }
-  voz = {sel:sel, clave:clave, donde:clave(), base:el.value, idioma:"es-AR", activo:true, oyendo:false, vacias:0};
+  voz = {sel:sel, clave:clave, donde:clave(), base:el.value, idioma:"es-AR", activo:true, oyendo:false, vacias:0, nota:"", texto:false, hablo:false, simple:false, prueba:0};
   if(!window.matchMedia("(pointer:coarse)").matches) el.focus();   /* en el celular taparia todo el teclado */
   relojVoz(voz); pintarVoz(sel); arrancarVoz(voz);
 }
