@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4b6a8f">
+<link rel="manifest" href="app-oficina.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TicketFlow">
 <title>TicketFlow — Gestion de reclamos</title>
 <style>
 :root{
@@ -27,6 +34,7 @@
   --resolved:#1f7a4d;
   --resolved-soft:rgba(31,122,77,.13);
   --alert:#b23b2e;
+  --salio:#1f7a4d;
   --alert-soft:rgba(178,59,46,.11);
   --shadow-sm:0 1px 2px rgba(0,0,0,.05);
   --shadow-md:0 1px 3px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.07);
@@ -56,6 +64,7 @@
   --resolved:#45c98a;
   --resolved-soft:rgba(69,201,138,.16);
   --alert:#f0806b;
+  --salio:#2fa36c;
   --alert-soft:rgba(240,128,107,.16);
   --shadow-sm:0 1px 2px rgba(0,0,0,.35);
   --shadow-md:0 1px 3px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.4);
@@ -243,7 +252,7 @@ select.mini:focus{border-color:var(--accent);}
 .item-top{display:flex;align-items:baseline;gap:8px;}
 .item .name{font-weight:600;font-size:13.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .item .when{font-size:11px;color:var(--text-3);flex:none;font-variant-numeric:tabular-nums;}
-.item .tit{font-size:12.5px;font-weight:600;color:var(--text-1);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.item .tit{font-weight:400;} .item .num{font-weight:400;color:var(--text-2);margin-right:4px;}
 .item .loc{font-size:11.5px;color:var(--text-3);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .item-foot .who{font-size:11px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px;}
 .item .snip{
@@ -282,7 +291,8 @@ select.mini:focus{border-color:var(--accent);}
   background:var(--bg);
 }
 .detail-head .who{min-width:0;flex:1;}
-.detail-head h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-0.025em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.detail-head h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-0.025em;overflow-wrap:anywhere;}
+.detail-head h2 .tit{font-weight:400;} .detail-head h2 .num{font-weight:400;color:var(--text-2);margin-right:4px;}
 .detail-head .sub{font-size:12px;color:var(--text-3);margin-top:2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .detail-body{overflow-y:auto;flex:1;padding:18px 22px 40px;}
 .detail-body .inner{max-width:660px;}
@@ -319,6 +329,19 @@ textarea.inp{height:auto;min-height:92px;padding:9px 10px;line-height:1.55;resiz
 .phint{font-size:12px;color:var(--text-2);line-height:1.5;margin:8px 0 0;}
 .pcheck{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:10px;cursor:pointer;}
 .pcheck input{margin:2px 0 0;}
+.zfila{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;align-items:center;margin-bottom:12px;} .zfila>label{font-size:13px;font-weight:600;}
+.zfila details{grid-column:1/-1;} .zfila summary{cursor:pointer;font-size:12.5px;color:var(--text-2);} .zfila details[open]{padding:8px 0 2px;} .zfila summary{margin-bottom:4px;}
+.btn.danger{color:var(--alert);border-color:currentColor;}
+.zh{font-size:13px;margin:22px 0 10px;} .zfila .btn[data-baja]{justify-self:start;margin-top:4px;}
+.blead{font-size:13px;margin:0 0 10px;} .bajas{margin:0 0 14px;padding-left:18px;font-size:13px;line-height:1.6;max-height:240px;overflow:auto;}
+.sug{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--text-2);margin:8px 0;} .sug .btn{height:auto;min-height:28px;padding:4px 10px;font-size:12px;white-space:normal;text-align:left;}
+.lnk{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px;}
+.pres{border:1px solid var(--line-2);border-radius:10px;padding:11px 13px;margin-top:12px;} .pres p{margin:6px 0 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;} .pres p.phint{font-size:12px;margin-top:4px;}
+.pres-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;} .pres-h b{font-size:16px;} .pres-h span{font-size:12px;font-weight:600;color:var(--text-2);}
+.pres-h .pendiente{color:var(--accent);} .ptotal{background:var(--surface-2);}
+.parch{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:13px;} .parch .lnk:first-child{overflow-wrap:anywhere;text-align:left;}
+ .pres-h .rechazado{color:var(--alert);} .pres-h .aprobado{color:var(--resolved);}
+.perror{color:var(--alert);font-size:13px;}
 .psubir{position:relative;overflow:hidden;}
 .psubir input{position:absolute;inset:0;opacity:0;cursor:pointer;}
 .psubir:focus-within{outline:2px solid var(--accent);outline-offset:2px;}
@@ -364,6 +387,8 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
 .banner{display:flex;gap:9px;align-items:flex-start;background:var(--alert-soft);color:var(--alert);
   border-radius:var(--r);padding:11px 13px;font-size:12.5px;margin-bottom:14px;line-height:1.45;}
 .banner svg{width:15px;height:15px;flex:none;margin-top:1px;}
+.hacer{margin:4px 0 0;padding-left:18px;}
+.banner.rep{background:var(--accent-soft);color:var(--text);}
 .banner.men{background:var(--accent-soft);color:var(--accent);align-items:center;}
 .banner.men button{flex:none;height:26px;padding:0 10px;border:1px solid currentColor;
   border-radius:7px;font-size:12px;font-weight:600;color:inherit;background:transparent;}
@@ -386,94 +411,116 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
 .blank p{margin:0;font-size:13px;}
 .empty-list{padding:44px 20px;text-align:center;color:var(--text-3);font-size:12.5px;}
 
-/* ---- pane 2/3 replacement: dashboard ---- */
+/* ---- panel ---- */
 .dash{display:none;flex-direction:column;background:var(--bg);min-width:0;}
 .dash-head{padding:13px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex:none;flex-wrap:wrap;background:var(--bg);}
 .dash-head h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.025em;}
 .dash-head .scope{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
 .chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 5px 0 10px;border-radius:12px;
-  background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:600;white-space:nowrap;}
+  background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap;}
 .chip button{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;color:inherit;opacity:.65;}
 .chip button:hover{opacity:1;background:var(--hover);}
 .chip svg{width:9px;height:9px;}
 .dash-body{overflow-y:auto;flex:1;padding:16px 22px 40px;}
+#dashBody{container-type:inline-size;padding-top:0;}
+.dx-per{display:flex;margin-left:auto;background:var(--surface-3);border-radius:8px;padding:2px;}
+.dx-per button{height:26px;padding:0 11px;border-radius:6px;font-size:12.5px;color:var(--text-2);white-space:nowrap;}
+.dx-per button.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:var(--shadow-sm);}
+.dx-sec{padding:26px 0 13px;}
+.dx-sec h3{margin:0;font-size:19px;font-weight:600;letter-spacing:-.025em;}
+.dx-sec p{margin:3px 0 0;font-size:14px;color:var(--text-2);max-width:95ch;}
+.dx-2{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px;align-items:start;}
+.dx-2>div{display:grid;gap:14px;min-width:0;}
+.dx-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0;padding:15px 16px;}
+.dx-card>header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:11px;}
+.dx-card h4{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.015em;}
+.dx-card header p{margin:1px 0 0;font-size:12.5px;color:var(--text-2);}
+.dx-vacio{margin:4px 0;font-size:13px;color:var(--text-2);}
+.dx-link,.dx-mas{display:inline-flex;align-items:center;gap:3px;color:var(--accent);font-size:12.5px;font-weight:600;white-space:nowrap;}
+.dx-link svg,.dx-mas svg{width:12px;height:12px;} .dx-link:hover,.dx-mas:hover{text-decoration:underline;}
+.dx-mas{margin-top:11px;}
+#dash button:focus-visible,#dash a:focus-visible,#dash [tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin-bottom:14px;}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);
-  padding:13px 15px;display:block;width:100%;text-align:left;cursor:default;
-  transition:border-color .15s,box-shadow .15s,transform .12s;}
-.kpi.click{cursor:pointer;}
-.kpi.click:hover{border-color:var(--line-2);box-shadow:var(--shadow-md);transform:translateY(-1px);}
-.kpi.off{opacity:.55;}
-.kpi.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow-sm);}
-.kpi.on.warn{border-color:var(--alert);box-shadow:0 0 0 1px var(--alert),var(--shadow-sm);}
-.kpi.on.good{border-color:var(--resolved);box-shadow:0 0 0 1px var(--resolved),var(--shadow-sm);}
-.kpi .k{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);}
-.kpi .v{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.2;margin-top:3px;font-variant-numeric:tabular-nums;}
-.kpi .v small{font-size:14px;font-weight:500;color:var(--text-3);letter-spacing:-.01em;margin-left:5px;}
-.kpi .s{font-size:11.5px;color:var(--text-3);margin-top:2px;}
-.kpi.warn .v{color:var(--alert);}
-.kpi.good .v{color:var(--resolved);}
+.dx-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.dx-tab{height:28px;padding:0 11px;border-radius:14px;border:1px solid var(--line-2);font-size:12.5px;color:var(--text-2);}
+.dx-tab b{font-weight:600;color:var(--text);margin-left:2px;} .dx-tab:hover{background:var(--hover);}
+.dx-tab.on{background:var(--accent-soft);border-color:var(--accent);color:var(--text);}
+.dx-fila{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);margin:0 -16px;padding:0 16px 0 0;}
+.dx-tabs+.dx-fila{border-top:none;}
+.dx-fila:hover{background:var(--hover);}
+.dx-ir{flex:1;min-width:0;display:flex;gap:14px;align-items:center;text-align:left;padding:10px 0 10px 16px;}
+.dx-que{flex:1;min-width:0;} .dx-que b{display:block;font-size:13.5px;font-weight:600;overflow-wrap:anywhere;}
+.dx-que span{display:block;font-size:12.5px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dx-cuando{flex:none;width:142px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:12.5px;color:var(--text-2);}
+.dx-cuando .mal,.dx-tabla td.mal{color:var(--alert);font-weight:600;} .dx-cuando .ojo{color:var(--open);font-weight:600;}
 
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(288px,1fr));gap:14px;}
-.dcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);overflow:hidden;}
-.dcard.wide{grid-column:1/-1;}
-.dcard-h{padding:10px 15px;border-bottom:1px solid var(--line);background:var(--surface-2);
-  font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);}
-.dcard-b{padding:14px 15px;}
+.dx-cita{display:flex;gap:10px;width:100%;text-align:left;padding:6px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:8px;align-items:baseline;}
+.dx-cita:hover,.dx-rep:hover,.dx-barra:not(:disabled):hover,.dx-plata:not(:disabled):hover{background:var(--hover);}
+.dx-cita>b{flex:none;width:56px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;}
+.dx-cita>span,.dx-rep>span{min-width:0;font-size:12.5px;color:var(--text-2);} .dx-cita strong,.dx-rep strong{display:block;font-size:13px;font-weight:600;color:var(--text);}
+.dx-card h5{margin:10px 0 2px;font-size:12.5px;font-weight:600;color:var(--text-2);} .dx-card header+h5{margin-top:0;} .dx-card h5::first-letter{text-transform:uppercase;}
 
-.barlist{display:flex;flex-direction:column;gap:4px;margin:-6px -8px;}
-.barrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;
-  width:100%;text-align:left;padding:6px 8px;border-radius:8px;cursor:pointer;
-  transition:background .12s,opacity .15s;}
-.barrow:hover{background:var(--hover);}
-.barrow.on{background:var(--accent-soft);}
-.barrow.on .bl{font-weight:650;}
-.barrow.dim{opacity:.42;}
-.barrow.dim:hover{opacity:1;}
-.barrow .bl{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.barrow .bn{font-size:12px;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap;}
-.track{grid-column:1/-1;height:7px;border-radius:4px;background:var(--surface-3);overflow:hidden;display:flex;}
-.track i{height:100%;display:block;transition:width .3s ease;}
-.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:13px;font-size:11.5px;color:var(--text-2);}
-.legend span{display:inline-flex;align-items:center;gap:6px;}
-.legend em{width:8px;height:8px;border-radius:2.5px;font-style:normal;flex:none;}
+.dx-barras{display:grid;gap:1px;margin:-3px -8px;}
+.dx-barra{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 26px;gap:10px;align-items:center;text-align:left;padding:6px 8px;border-radius:8px;font-size:13px;width:100%;}
+.dx-barra:disabled{cursor:default;color:var(--text-2);}
+.dx-barra small{display:block;font-size:12px;color:var(--alert);}
+.dx-barra i{height:9px;display:block;} .dx-barra u{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0;}
+.dx-barra b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;}
+.dx-barra.on,.dx-tabla tr.on{background:var(--accent-soft);} .dx-barra.dim,.dx-tabla tr.dim{opacity:.5;} .dx-barra.dim:hover,.dx-tabla tr.dim:hover{opacity:1;}
 
-.donut{display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
-.donut .ring{position:relative;width:120px;height:120px;flex:none;}
-.donut svg{width:120px;height:120px;display:block;}
-.donut .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
-.donut .mid b{font-size:23px;font-weight:600;letter-spacing:-.03em;line-height:1;}
-.donut .mid span{font-size:10.5px;color:var(--text-3);margin-top:2px;}
-.donut svg .seg{cursor:pointer;transition:opacity .15s;}
-.donut svg .seg:hover{opacity:1 !important;}
-.donut .keys{display:flex;flex-direction:column;gap:2px;min-width:118px;flex:1;margin:0 -8px;max-width:calc(100% + 16px);}
-.donut .key{display:flex;align-items:center;gap:8px;font-size:12.5px;width:100%;text-align:left;min-width:0;
-  padding:5px 8px;border-radius:8px;cursor:pointer;transition:background .12s,opacity .15s;}
-.donut .key:hover{background:var(--hover);}
-.donut .key.on{background:var(--accent-soft);}
-.donut .key.on .kl{color:var(--text);font-weight:600;}
-.donut .key.dim{opacity:.42;}
-.donut .key.dim:hover{opacity:1;}
-.donut .key em{width:9px;height:9px;border-radius:3px;font-style:normal;flex:none;}
-.donut .key .kl{flex:1;min-width:0;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.donut .key .kv{font-weight:600;font-variant-numeric:tabular-nums;}
+.dx-datos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--line);gap:1px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:14px;}
+.dx-dato{background:var(--surface);text-align:left;padding:13px 15px;display:flex;flex-direction:column;}
+.dx-dato:not(:disabled):hover{background:var(--surface-2);} .dx-dato:disabled{cursor:default;}
+#dash .dx-dato:focus-visible{outline-offset:-3px;}
+.dx-dato .k{font-size:12.5px;color:var(--text-2);} .dx-dato .v{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.25;}
+.dx-dato .v small{font-size:14px;font-weight:500;color:var(--text-2);margin-left:5px;letter-spacing:0;} .dx-dato .s{font-size:12px;color:var(--text-2);}
+.dx-dato.mal .v,.dx-dato em.mal{color:var(--alert);} .dx-dato em{font-style:normal;font-weight:600;} .dx-dato em.bien{color:var(--resolved);}
 
-.cols{display:flex;align-items:flex-end;gap:5px;height:112px;}
-.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;min-width:0;}
-.col .cv{font-size:10.5px;color:var(--text-2);font-variant-numeric:tabular-nums;}
-.col .bar{width:100%;max-width:34px;border-radius:4px 4px 2px 2px;background:var(--accent);opacity:.85;min-height:3px;transition:height .35s ease;}
-.col .cl{font-size:9.5px;color:var(--text-3);white-space:nowrap;}
-.col.now .bar{opacity:1;}
+.dx-carril{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:stretch;}
+.dx-carril>span{font-size:13px;align-self:center;} .dx-carril small{display:block;font-size:11.5px;color:var(--text-2);}
+.dx-carril>div{position:relative;border-bottom:1px solid var(--line);background:linear-gradient(90deg,transparent 42.2%,var(--alert-soft) 42.2%);min-height:32px;}
+.dx-carril>div::after{content:"";position:absolute;top:0;bottom:0;left:42.2%;border-left:1.5px dashed var(--text-2);}
+.dx-carril.eje>div{border:none;background:none;height:22px;min-height:0;} .dx-carril.eje>div::after{display:none;}
+.dx-carril.eje span span,.dx-carril.eje div span{position:absolute;top:5px;transform:translateX(-50%);font-size:11.5px;color:var(--text-2);white-space:nowrap;}
+.dx-carril.eje div span:last-child{transform:translateX(-85%);} .dx-carril.eje div .hoy{color:var(--text);font-weight:600;}
+.dx-punto{position:absolute;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--progress);border:1px solid var(--surface);z-index:1;}
+.dx-punto::before{content:"";position:absolute;inset:-2px -4px;} .dx-punto:hover{transform:scale(1.35);z-index:2;}
+.dx-punto.ojo,.dx-m.ojo{background:var(--open);border-radius:3px;} .dx-punto.mal,.dx-m.mal{background:var(--alert);transform:rotate(45deg) scale(.86);border-radius:2px;}
+.dx-punto.mal:hover{transform:rotate(45deg) scale(1.2);}
+.dx-punto.resto{width:auto;min-width:22px;margin-left:-11px;transform:none;border-radius:7px;font-size:10.5px;line-height:11px;font-weight:700;color:var(--surface);}
+.dx-ley{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:11px;font-size:12.5px;color:var(--text-2);} .dx-ley span{display:inline-flex;align-items:center;gap:7px;}
+.dx-m{width:10px;height:10px;border-radius:50%;background:var(--progress);} .dx-m.e,.dx-m.s{border-radius:3px;} .dx-m.s{background:var(--salio);}
 
-.attn-row{display:flex;align-items:center;gap:10px;padding:9px 15px;border-bottom:1px solid var(--line);width:100%;text-align:left;}
-.attn-row:last-child{border-bottom:none;}
-.attn-row:hover{background:var(--hover);}
-.attn-row .nm{flex:1;min-width:0;}
-.attn-row .nm b{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.attn-row .nm span{font-size:11.5px;color:var(--text-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;}
-.attn-row .d{font-size:12px;font-weight:700;color:var(--alert);flex:none;font-variant-numeric:tabular-nums;}
-.dempty{padding:24px 15px;text-align:center;color:var(--text-3);font-size:12.5px;}
+.dx-flujo,.dx-pie{display:grid;grid-template-columns:54px minmax(0,1fr);} .dx-flujo{height:148px;margin-top:20px;}
+.dx-ejey{position:relative;} .dx-ejey span{position:absolute;right:9px;transform:translateY(50%);font-size:11.5px;color:var(--text-2);}
+.dx-cols{position:relative;display:flex;} .dx-cols hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:1px solid var(--line);}
+.dx-col{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:0 2px;} .dx-col:hover{background:var(--hover);}
+.dx-col i{flex:1;max-width:18px;border-radius:4px 4px 0 0;} .dx-col .e{background:var(--progress);} .dx-col .s{background:var(--salio);}
+.dx-pie{font-size:11.5px;color:var(--text-2);margin-top:5px;} .dx-pie>div{display:flex;} .dx-pie>div span{flex:1 1 0;width:0;display:flex;justify-content:center;white-space:nowrap;}
+.dx-pie.n{border-top:1px solid var(--line);padding-top:5px;} .dx-pie.n div{color:var(--text);font-weight:600;}
+
+.dx-tabla{overflow-x:auto;margin:0 -16px;} .dx-tabla table{border-collapse:collapse;width:100%;font-size:13px;}
+.dx-tabla th,.dx-tabla td{padding:7px 10px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--line);font-weight:400;white-space:nowrap;}
+.dx-tabla thead th{border-top:none;font-size:12px;color:var(--text-2);white-space:normal;vertical-align:bottom;line-height:1.25;} .dx-tabla thead button{text-align:inherit;} .dx-tabla thead button:hover,.dx-tabla [aria-sort] button{color:var(--text);font-weight:600;}
+.dx-tabla th:first-child{text-align:left;padding-left:16px;} .dx-tabla td:last-child,.dx-tabla th:last-child{padding-right:16px;}
+.dx-tabla tbody tr{cursor:pointer;} .dx-tabla tbody tr:hover{background:var(--hover);} .dx-tabla tbody th button{font-weight:600;} .dx-tabla tbody small{color:var(--text-2);font-size:12px;margin-left:8px;}
+.dx-mini{display:inline-block;width:64px;height:8px;margin-right:9px;} .dx-mini i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0;}
+
+.dx-n{display:inline-block;min-width:22px;}
+.dx-rep{display:flex;gap:12px;width:calc(100% + 16px);text-align:left;padding:7px 8px;margin:0 -8px;border-radius:8px;align-items:baseline;} .dx-rep>b{flex:none;width:58px;font-size:13px;font-weight:600;}
+.dx-plata{display:flex;justify-content:space-between;align-items:center;gap:10px;width:calc(100% + 16px);margin:0 -8px;padding:7px 8px;border-radius:8px;text-align:left;font-size:13px;}
+.dx-plata:disabled{cursor:default;} .dx-plata small{display:block;font-size:12px;color:var(--text-2);} .dx-plata b{font-size:15px;font-weight:600;white-space:nowrap;}
+#dxTip{position:fixed;z-index:95;max-width:280px;padding:8px 11px;border-radius:8px;background:var(--text);color:var(--bg);font-size:12.5px;line-height:1.45;white-space:pre-line;pointer-events:none;box-shadow:var(--shadow-md);}
+#dxTip[hidden]{display:none;}
+.quitar{color:var(--accent);font-weight:600;font-size:inherit;margin-left:6px;}
+@container (max-width:1000px){ .dx-datos{grid-template-columns:repeat(3,minmax(0,1fr));} }
+@container (max-width:860px){ .dx-2{grid-template-columns:minmax(0,1fr);} }
+@container (max-width:560px){
+  .dx-datos{grid-template-columns:repeat(2,minmax(0,1fr));} .dx-ir{flex-wrap:wrap;gap:4px;} .dx-que{flex-basis:100%;} .dx-que span{white-space:normal;}
+  .dx-cuando{width:auto;flex-direction:row;gap:12px;} .dx-carril.eje div span:nth-child(2),.dx-carril.eje div span:nth-child(4),.dx-carril.eje div span:nth-child(5){display:none;}
+  .dx-tabla th:first-child{position:sticky;left:0;background:var(--surface);} .dx-tabla tbody small{display:block;margin:0;} .dx-mini{display:none;}
+}
+@media (max-width:780px){ .dash-head{padding:11px 14px;} .dash-body{padding-left:14px;padding-right:14px;} .dx-per{order:3;margin-left:0;} #toList{margin-left:auto;} }
 
 /* ================= modal / toast ================= */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .22s;z-index:50;backdrop-filter:blur(2px);}
@@ -603,6 +650,33 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
   background:var(--surface-2);color:var(--text)}
 #clash button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 @media(max-width:720px){#sync span.lbl,#whoami{display:none}}
+
+/* ---------- calendario ---------- */
+.cal-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.cal-nav h3{margin:0;font-size:16px;font-weight:650;min-width:150px;text-align:center;}
+.cal-nav h3::first-letter{text-transform:uppercase;}
+.cal-nav .btn{padding:0 12px;min-width:38px;flex:none;width:auto;} .cal-nav .btn:last-child{margin-left:auto;}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+.cal-d{font-size:11.5px;color:var(--text-2);text-align:center;padding-bottom:2px;}
+.cal-c{position:relative;min-height:92px;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--surface);
+  display:flex;flex-direction:column;gap:2px;align-items:stretch;justify-content:flex-start;text-align:left;overflow:hidden;color:inherit;}
+.cal-c b{font-size:12px;font-weight:600;color:var(--text-2);} .cal-c i{display:none;}
+.cal-c.hoy b{color:var(--accent);text-decoration:underline;text-underline-offset:3px;}
+.cal-c.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+.cal-e{font-size:11px;line-height:1.35;padding:1px 5px;border-radius:4px;background:var(--accent-soft);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cal-e.fue{opacity:.6;} .cal-e.confirmar,.cal-e.no{color:var(--alert);} .cal-mas{font-size:11px;color:var(--text-2);}
+.cal-l h4{margin:18px 0 7px;font-size:13px;font-weight:600;color:var(--text-2);} .cal-l h4::first-letter{text-transform:uppercase;}
+.cal-i{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;padding:11px 13px;margin-bottom:7px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r);color:inherit;}
+.cal-i b{flex:none;width:58px;font-size:14px;} .cal-i span{flex:1;min-width:0;font-size:13px;color:var(--text-2);}
+.cal-i strong{display:block;color:var(--text);font-size:14px;font-weight:600;} .cal-i em{font-style:normal;font-size:12px;flex:none;color:var(--text-2);}
+.cal-i em.confirmar,.cal-i em.no{color:var(--alert);} .cal-n{font-size:14px;color:var(--text-2);margin:18px 0;}
+@media (max-width:700px){
+  .cal-c{min-height:46px;align-items:center;} .cal-e,.cal-mas{display:none;}
+  .cal-c i{display:block;font-style:normal;font-size:11px;font-weight:650;min-width:18px;padding:0 5px;text-align:center;border-radius:9px;background:var(--accent);color:var(--surface);}
+}
+.app.on-cal .dash{display:none;} .app .dash#agenda{display:none;} .app.on-cal .dash#agenda{display:flex;}
+.dash-head .mini{max-width:210px;}
 </style>
 </head>
 <body>
@@ -660,6 +734,7 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
       <button data-act="restore">Restaurar desde una copia…</button>
       <hr>
       <button data-act="usuarios" id="menuUsuarios" hidden>Usuarios…</button>
+      <button data-act="zonas" id="menuZonas" hidden>Datos de los edificios…</button>
       <button data-act="logout">Cerrar sesi&oacute;n</button>
       <hr>
       <button data-act="reset" class="danger">Volver a los datos de ejemplo</button>
@@ -699,15 +774,23 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
     <div class="dash-head">
       <h2>Panel</h2>
       <div class="scope" id="dashScope"></div>
-      <button class="btn" id="toList" style="margin-left:auto">
+      <div class="dx-per" id="dashPeriodo" role="group" aria-label="Período"></div>
+      <button class="btn" id="toList">
         <span id="toListLabel">Ver estos tickets</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg>
       </button>
     </div>
     <div class="dash-body" id="dashBody"></div>
   </section>
+
+  <section class="dash" id="agenda">
+    <div class="dash-head"><h2>Calendario</h2>
+      <select class="mini" id="calProv" aria-label="Proveedor"></select><select class="mini" id="calZona" aria-label="Zona"></select></div>
+    <div class="dash-body" id="calBody"></div>
+  </section>
 </div>
 
+<div id="dxTip" role="tooltip" hidden></div>
 <div class="scrim" id="scrim"></div>
 
 <div class="modal" id="modal" aria-hidden="true">
@@ -722,7 +805,9 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
       <div class="fld"><label for="nBuilding">Edificio</label><select class="inp" id="nBuilding"></select></div>
       <div class="fld"><label for="nUnit">Unidad</label><input class="inp" id="nUnit" placeholder="ej. 3A" autocomplete="off"></div>
     </div>
+    <label class="pcheck" style="margin:0 0 13px"><input type="checkbox" id="nComun"><span>Es en un espacio com&uacute;n <small class="phint" id="nComunNota" style="margin-left:4px" hidden>La unidad queda solo como dato del reclamante, no en el t&iacute;tulo.</small></span></label>
     <div class="yaesta" id="nYaEsta" hidden></div>
+    <div id="nSug"></div>
     <div class="fld"><label for="nCustomer">Nombre del reclamante</label><input class="inp" id="nCustomer" placeholder="ej. María Fernández" autocomplete="off"></div>
     <div class="grid2">
       <div class="fld"><label for="nPhone">Tel&eacute;fono</label><input class="inp" id="nPhone" placeholder="+54 11 …" autocomplete="off"></div>
@@ -838,13 +923,16 @@ async function api(action, payload){
   const body = Object.assign({action:action}, payload||{});
   if(action!=="login" && action!=="ping") body.token = localStorage.getItem(TOKEN_KEY)||"";
   let res;
+  /* si el servidor no contesta en un minuto, se corta: sin esto un boton podia quedar trabado */
+  const corte = new AbortController(), reloj = setTimeout(()=>corte.abort(), 60000);
   try{
     res = await fetch(API_URL, {
-      method:"POST", redirect:"follow",
+      method:"POST", redirect:"follow", signal:corte.signal,
       headers:{"Content-Type":"text/plain;charset=utf-8"},
       body:JSON.stringify(body)
     });
   }catch(e){ throw new Error("offline"); }
+  finally{ clearTimeout(reloj); }
   let d;
   try{ d = await res.json(); }catch(e){ throw new Error("Respuesta inválida del servidor"); }
   if(!d.ok && (d.error==="NO_AUTH" || d.error==="SESION_EXPIRADA")){
@@ -1087,6 +1175,9 @@ async function pull(){
   if(d.edificios && d.edificios.length) edificiosSrv = d.edificios;
   if(d.usuarios) usuarios = d.usuarios;
   proveedores = d.proveedores || null;
+  datosEdif = d.datosEdificios || {};
+  inactivos = d.inactivos || [];
+  plazos = d.plazos || {};
   notifOK = Object.prototype.hasOwnProperty.call(d, "notificaciones");
   notifs = d.notificaciones || [];
   tickets = (d.tickets||[]).map(migrate);
@@ -1098,6 +1189,14 @@ function editando(){
 }
 
 
+/* La sesion se comparte entre pestanas: si en otra entro alguien distinto, lo que
+   se mande desde aca saldria con ese usuario. */
+window.addEventListener("storage", function(e){
+  if(e.key!==USER_KEY || !e.newValue || !me) return;
+  let otro = {}; try{ otro = JSON.parse(e.newValue)||{}; }catch(x){}
+  if(otro.usuario && otro.usuario!==me.usuario)
+    showGate("En otra pestaña entraste como "+(otro.nombre||otro.usuario)+". Para usar dos usuarios a la vez, abrí uno en una ventana de incógnito.");
+});
 window.addEventListener("online",  function(){ setSync("saving"); flush(); });
 document.addEventListener("visibilitychange", function(){
   if(!document.hidden && localStorage.getItem(TOKEN_KEY)){ latido(); programarLatido(); }
@@ -1172,7 +1271,7 @@ const PRIORITIES = [
   {id:"low",    label:"Baja",    bars:1, days:21}
 ];
 const STATUSES = [
-  {id:"open", label:"Abierto"},
+  {id:"open", label:"Pendiente"},
   {id:"progress", label:"En curso"},
   {id:"resolved", label:"Resuelto"}
 ];
@@ -1180,6 +1279,9 @@ const pri = id => PRIORITIES.find(p=>p.id===id) || PRIORITIES[2];
 const sta = id => STATUSES.find(s=>s.id===id) || STATUSES[0];
 
 const ICONS = {
+  active:'<path d="M4 13.5h4.5l1.5 3h4l1.5-3H20M4 13.5 6.5 5h11L20 13.5V19H4z"/>',
+  hacer:'<path d="M4 6.5l1.8 1.8L9 5M4 16.5l1.8 1.8L9 15M13 7h7M13 17h7"/>',
+  presup:'<rect x="3" y="6" width="18" height="12.5" rx="2"/><circle cx="12" cy="12.2" r="2.6"/>',
   mention:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.7a2.4 2.4 0 0 0 4.8 0V12a8.4 8.4 0 1 0-3.3 6.7"/>',
   all:'<path d="M4 6h16M4 12h16M4 18h16"/>',
   open:'<circle cx="12" cy="12" r="8.5"/>',
@@ -1287,9 +1389,12 @@ let notifs  = [];    /* novedades sin leer + menciones sin contestar, del servid
    campo `notificaciones` y la campanita queda muda para siempre sin decir por
    que. Esto distingue "no hay novedades" de "falta publicar el backend".    */
 let notifOK = false;
+let inactivos = [];  /* consorcios dados de baja: solo le llegan a un administrador */
+let plazos = {};     /* horas que tiene el proveedor para responder, por prioridad */
+let datosEdif = {};  /* edificio -> {zona, encargado, horarios, llaves} */
 let usuarios = [];   /* usuarios activos, para el autocompletado de @menciones */
 /* mode = which pane is on screen; the rest are filters shared by the dashboard and the ticket list */
-let ui = { q:"", mode:"dashboard", view:"all", priority:"all", category:"all", assignee:"all", building:"all",
+let ui = { q:"", mode:"dashboard", view:"all", priority:"all", category:"all", assignee:"all", building:"all", falla:"all", prov:"all",
            sort:"new", selected:null };
 
 /* ================= storage =================
@@ -1437,6 +1542,12 @@ function tituloDe(t){
 
 function buildingOf(t){ return partirLoc(t.location).edificio || "Sin especificar"; }
 function unitOf(t){ return partirLoc(t.location).unidad; }
+/* Un problema en un espacio comun va en `location` como si fuera una unidad, asi sale
+   igual en todos lados. La unidad de quien reclama se guarda aparte, en `depto`. */
+const COMUN = "Espacio común";
+const esComun = t => normTxt(unitOf(t))===normTxt(COMUN);
+/* donde vive quien reclama, sea o no en su unidad el problema */
+const deptoDe = t => esComun(t) ? (t.depto||"") : unitOf(t);
 function lastUpdate(t){
   const n=(t.notes||[]);
   if(!n.length) return t.submitted;
@@ -1470,58 +1581,72 @@ function nextId(){
   return "TF-"+(max+1);
 }
 let toastTimer;
-function toast(msg){
+function toast(msg, ms){
   const el=$("#toast"); el.textContent=msg; el.classList.add("on");
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("on"),2000);
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("on"),ms||2000);
 }
 const isNarrow = () => window.matchMedia("(max-width:780px)").matches;
 
 /* ================= views ================= */
 const VIEWS = [
+  {id:"hacer",    label:"Para hacer",         icon:"hacer",    test:t=>esOficina() && acciones(t).hacer.length>0},
   {id:"all",      label:"Todos los tickets",  icon:"all",      test:()=>true},
-  {id:"open",     label:"Abiertos",           icon:"open",     test:t=>t.status==="open"},
+  /* abierto = todavia sin resolver: los pendientes mas los que estan en curso */
+  {id:"active",   label:"Abiertos",           icon:"active",   test:t=>t.status!=="resolved"},
+  {id:"open",     label:"Pendientes",         icon:"open",     test:t=>t.status==="open"},
   {id:"progress", label:"En curso",           icon:"progress", test:t=>t.status==="progress"},
   {id:"resolved", label:"Resueltos",          icon:"resolved", test:t=>t.status==="resolved"},
   {id:"highpri",  label:"Prioridad alta",     icon:"highpri",  test:t=>t.status!=="resolved" && (t.priority==="urgent"||t.priority==="high")},
-  {id:"attn",     label:"Necesitan atención", icon:"attn",     test:t=>isOverdue(t), alert:true},
-  {id:"menciones",label:"Me mencionaron",      icon:"mention",  test:t=>mencionPendiente(t)}
+  {id:"attn",     label:"Fuera de plazo",      icon:"attn",     test:t=>isOverdue(t), alert:true},
+  {id:"menciones",label:"Me mencionaron",      icon:"mention",  test:t=>mencionPendiente(t)},
+  {id:"presup",   label:"Presupuestos", icon:"presup", test:t=>presPend(t).length>0 || presDeuda(t).length>0}
 ];
-/* se llega tocando un KPI, no aparecen en la barra lateral */
+/* se llega tocando un numero del Panel, no aparecen en la barra lateral */
 const EXTRA_VIEWS = [
-  {id:"active",     label:"Reclamos activos", test:t=>t.status!=="resolved"},
-  {id:"resolved30", label:"Resueltos en los últimos 30 días",
-                    test:t=>t.status==="resolved" && t.resolvedAt && ageDays(String(t.resolvedAt).slice(0,10))<=30},
-  {id:"stale",      label:"Abiertos hace 30 días o más", test:t=>t.status!=="resolved" && ageDays(t.submitted)>=30}
+  {id:"porvencer",  label:"Vencen en 3 días o menos", test:t=>abierto(t) && leQuedan(t)>=0 && leQuedan(t)<=3},
+  {id:"quietos",    label:"Una semana sin novedades", test:t=>abierto(t) && acciones(t).quieto>=7},
+  {id:"b_nosotros", label:"Dependen de nosotros",     test:t=>abierto(t) && pelota(t)==="nosotros"},
+  {id:"b_proveedor",label:"Dependen del proveedor",   test:t=>abierto(t) && pelota(t)==="proveedor"},
+  {id:"b_visita",   label:"Con visita agendada",      test:t=>abierto(t) && pelota(t)==="visita"},
+  {id:"g_decidir",  label:"Decidir y pagar",          test:t=>enGrupo(t,"decidir")},
+  {id:"g_cerrar",   label:"Revisar y cerrar",         test:t=>enGrupo(t,"cerrar")},
+  {id:"g_mover",    label:"Seguir al proveedor",      test:t=>enGrupo(t,"mover")},
+  {id:"g_definir",  label:"Definir quién va",         test:t=>enGrupo(t,"definir")},
+  {id:"g_anotada",  label:"Con próxima acción",       test:t=>enGrupo(t,"anotada")},
+  {id:"porAprobar", label:"Presupuestos y adicionales por aprobar", test:t=>presPend(t).length>0},
+  {id:"sinPagar",   label:"Anticipos sin pagar",      test:t=>presDeuda(t).length>0},
+  {id:"p_resueltos",label:"Resueltos en el período",  test:t=>entre(cerroEl(t), periodo())}
 ];
 const ALL_VIEWS = VIEWS.concat(EXTRA_VIEWS);
-const viewOf = id => ALL_VIEWS.find(v=>v.id===id) || VIEWS[0];
+/* cerrado por la baja del consorcio: no se resolvio, no cuenta en los tiempos */
+const cerradoPorBaja = t => { const m = (t.notes||[]).filter(n=>n.baja); return t.status==="resolved" && m.length>0 && m[m.length-1].baja==="cerrado"; };
+const viewOf = id => ALL_VIEWS.find(v=>v.id===id) || VIEWS.find(v=>v.id==="all");
 
-/* The five filter dimensions. `exclude` leaves one of them out, which is how each
-   dashboard panel shows its own alternatives instead of only the slice already chosen. */
-const DIMS = ["view","priority","category","assignee","building"];
-function subset(exclude){
-  return tickets.filter(function(t){
-    if(exclude!=="view"     && !viewOf(ui.view).test(t)) return false;
-    if(exclude!=="priority" && ui.priority!=="all" && t.priority!==ui.priority) return false;
-    if(exclude!=="category" && ui.category!=="all" && t.category!==ui.category) return false;
-    if(exclude!=="assignee" && ui.assignee!=="all" && assigneeKey(t)!==ui.assignee) return false;
-    if(exclude!=="building" && ui.building!=="all" && buildingOf(t)!==ui.building) return false;
-    return true;
-  });
+/* Los filtros. subset(fuera) aplica todos menos los que se nombran: asi cada tarjeta del
+   Panel sigue mostrando las otras opciones y no solo la que ya se eligio. */
+const DIMS = ["view","priority","category","assignee","building","falla","prov"];
+const SIN_FALLA = "__otra__";
+const fallaLabel = f => f===SIN_FALLA ? "Otros" : f;
+const provLabel = k => ((proveedores||[]).find(p=>claveNombre(p.nombre)===k)||{}).nombre || k;
+function pasa(t, o){
+  if(o.priority!=="all" && t.priority!==o.priority) return false;
+  if(o.category!=="all" && t.category!==o.category) return false;
+  if(o.assignee!=="all" && assigneeKey(t)!==o.assignee) return false;
+  if(o.building!=="all" && buildingOf(t)!==o.building) return false;
+  if(o.falla!=="all" && (fallaDe(t)||SIN_FALLA)!==o.falla) return false;
+  if(o.prov!=="all" && !(t.prov_enviado && claveNombre(t.proveedor)===o.prov)) return false;
+  return o.view==="all" || viewOf(o.view).test(t);
 }
-function scoped(){ return subset(null); }
+function con(cambios){ const o = {}; DIMS.forEach(d=>{ o[d] = cambios[d]!==undefined ? cambios[d] : ui[d]; }); return o; }
+function subset(fuera){ const c = {}; fuera.forEach(d=>{ c[d] = "all"; }); const o = con(c); return tickets.filter(t=>pasa(t,o)); }
 function anyFilter(){ return DIMS.some(d => ui[d] !== "all"); }
 
 function matches(t){
-  if(!viewOf(ui.view).test(t)) return false;
-  if(ui.priority!=="all" && t.priority!==ui.priority) return false;
-  if(ui.category!=="all" && t.category!==ui.category) return false;
-  if(ui.assignee!=="all" && assigneeKey(t)!==ui.assignee) return false;
-  if(ui.building!=="all" && buildingOf(t)!==ui.building) return false;
+  if(!pasa(t, ui)) return false;
   const q = ui.q.trim().toLowerCase();
   if(q){
     const hay=[t.id,t.customer,t.email,t.phone,t.location,tituloDe(t),t.category,t.assignee,t.description,
-      t.canal,t.proveedor,t.proxima_accion]
+      t.canal,t.proveedor,t.proxima_accion,t.depto]
       .concat((t.notes||[]).map(n=>n.text)).join(" ").toLowerCase();
     if(hay.indexOf(q)===-1) return false;
   }
@@ -1550,10 +1675,14 @@ function renderSide(){
      + '<rect x="3" y="3" width="7.5" height="8.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="5" rx="1.6"/>'
      + '<rect x="13.5" y="11" width="7.5" height="10" rx="1.6"/><rect x="3" y="14.5" width="7.5" height="6.5" rx="1.6"/></svg>'
      + '<span class="lbl">Panel</span></button>';
+  if(proveedores) h += '<button class="nav'+(ui.mode==="calendar"?" on":"")+'" data-mode="calendar">'
+     + '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+     + '<rect x="3.5" y="5" width="17" height="15.5" rx="2.2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'
+     + '<span class="lbl">Calendario</span><span class="badge">'+citasOficina().filter(c=>c.como==="agendada").length+'</span></button>';
 
   h += '<h2>Vistas</h2>';
-  VIEWS.forEach(function(v){
-    h += '<button class="nav'+(v.alert?" alertv":"")+(ui.view===v.id?" on":"")+'" data-view="'+v.id+'">'
+  VIEWS.filter(v=>v.id!=="hacer" || esOficina()).forEach(function(v){
+    h += '<button class="nav'+(v.alert?" alertv":"")+(ui.mode==="tickets" && ui.view===v.id?" on":"")+'" data-view="'+v.id+'">'
       + '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[v.icon]+'</svg>'
       + '<span class="lbl">'+v.label+'</span><span class="badge">'+countBy({view:v.id})+'</span></button>';
   });
@@ -1594,22 +1723,7 @@ function selectHTML(id, current, opts){
 }
 
 /* counts for one facet, holding the other filters steady */
-function countBy(o){
-  const view = o.view     !== undefined ? o.view     : ui.view;
-  const prio = o.priority !== undefined ? o.priority : ui.priority;
-  const cat  = o.category !== undefined ? o.category : ui.category;
-  const who  = o.assignee !== undefined ? o.assignee : ui.assignee;
-  const bld  = o.building !== undefined ? o.building : ui.building;
-  const test = viewOf(view).test;
-  return tickets.filter(function(t){
-    if(!test(t)) return false;
-    if(prio!=="all" && t.priority!==prio) return false;
-    if(cat!=="all" && t.category!==cat) return false;
-    if(who!=="all" && assigneeKey(t)!==who) return false;
-    if(bld!=="all" && buildingOf(t)!==bld) return false;
-    return true;
-  }).length;
-}
+function countBy(o){ const f = con(o); return tickets.filter(t=>pasa(t,f)).length; }
 
 /* ================= render: list ================= */
 function priHTML(id){
@@ -1617,6 +1731,8 @@ function priHTML(id){
   for(let i=1;i<=3;i++) bars += '<i class="'+(i<=p.bars?"f":"")+'"></i>';
   return '<span class="pri '+p.id+'"><span class="bars">'+bars+'</span>'+p.label+'</span>';
 }
+/* hasta que el servidor le pone el numero, no hay cual mostrar */
+const numero = t => /^TMP-/.test(t.id) ? "Nuevo" : t.id;
 const staHTML = id => '<span class="tag '+id+'">'+sta(id).label+'</span>';
 const LATE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.2v.2"/></svg>';
 
@@ -1634,19 +1750,24 @@ function renderList(){
   if(ui.priority!=="all") bits.push("prioridad "+pri(ui.priority).label.toLowerCase());
   if(ui.building!=="all") bits.push(ui.building);
   if(ui.assignee!=="all") bits.push(assigneeLabel(ui.assignee));
+  if(ui.falla!=="all") bits.push(fallaLabel(ui.falla));
+  if(ui.prov!=="all") bits.push(provLabel(ui.prov));
   const attn = list.filter(isOverdue).length;
-  if(attn) bits.push(attn+(attn===1?" necesita":" necesitan")+" atención");
+  if(attn) bits.push(attn+" fuera de plazo");
   $("#listCount").textContent = bits.join(" · ");
+  /* estos se eligen en el Panel y no estan en la barra lateral: tienen que poder sacarse desde aca */
+  if(ui.priority!=="all" || ui.falla!=="all" || ui.prov!=="all" || !VIEWS.some(x=>x.id===ui.view))
+    $("#listCount").insertAdjacentHTML("beforeend", '<button class="quitar" id="quitarFiltros">Quitar filtros</button>');
 
   $("#list").innerHTML = list.length ? list.map(function(t){
     const late = isOverdue(t);
     return '<button class="item'+(ui.selected===t.id?" on":"")+'" data-id="'+esc(t.id)+'">'
-      + '<div class="item-top"><span class="name">'+esc(t.location||t.id)+'</span>'
+      + '<div class="item-top"><span class="name" title="'+esc(numero(t)+" · "+(t.location||t.id)+" · "+tituloDe(t))+'"><span class="num">'+esc(numero(t))+'</span> <span class="ub">'+esc(t.location||t.id)+'</span> · <span class="tit">'+esc(tituloDe(t))+'</span></span>'
       + '<span class="when">'+fmtShort(t.submitted)+'</span></div>'
-      + '<div class="tit">'+esc(tituloDe(t))+'</div>'
       + '<div class="snip">'+esc(t.description||"Sin descripción.")+'</div>'
       + (t.vinculado ? '<div class="accion">Sigue de '+esc(t.vinculado)+'</div>' : '')
-      + (t.prov_enviado && t.status!=="resolved" ? '<div class="accion">'+esc(t.proveedor)+': '+esc(provResumen(t))+'</div>' : '')
+      + (ui.view==="hacer" && ui.mode==="tickets" ? acciones(t).hacer.filter(a=>a!==t.proxima_accion).map(a=>'<div class="accion">'+esc(a)+'</div>').join("") : "")
+      + (ui.view!=="hacer" && t.prov_enviado && t.status!=="resolved" ? '<div class="accion">'+esc(t.proveedor)+': '+esc(provResumen(t))+'</div>' : '')
       + (t.proxima_accion && t.status!=="resolved" ? '<div class="accion">Próxima acción: '+esc(t.proxima_accion)+'</div>' : '')
       + '<div class="item-foot">'+staHTML(t.status)+priHTML(t.priority)
       + (late?'<span class="late">'+LATE_SVG+ageLabel(ageDays(t.submitted))+'</span>':'')
@@ -1670,7 +1791,11 @@ const NOTIF_LBL = {
   prov_nota:   "te escribi\u00f3",
   prov_estado: "avis\u00f3 c\u00f3mo viene",
   prov_visita: "avis\u00f3 por la visita",
-  prov_foto:   "subi\u00f3 una foto"
+  prov_foto:   "subi\u00f3 una foto",
+  prov_pres:   "mand\u00f3 un presupuesto",
+  prov_adic:   "propuso un adicional",
+  alarma_quieto: "avisa: reclamo sin movimiento",
+  alarma_prov:   "avisa: proveedor sin respuesta"
 };
 function yoHandle(){ return String((me && me.usuario) || "").trim().toLowerCase(); }
 function nombreDe(handle){
@@ -1844,9 +1969,8 @@ function renderDetail(){
   h += '<div class="detail-head">'
     + '<button class="btn icon ghost" id="backBtn" title="Volver a la lista" style="margin-top:2px">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></button>'
-    + '<div class="who"><h2>'+esc(t.location||"Sin unidad registrada")+'</h2>'
-    + '<div class="sub"><span>'+esc(tituloDe(t))+'</span><span>·</span><span>'+esc(t.id)+'</span>'
-    + '<span>·</span><span>'+esc(catLabel(t.category))+'</span></div></div>'
+    + '<div class="who"><h2><span class="num">'+esc(numero(t))+'</span> <span class="ub">'+esc(t.location||"Sin unidad registrada")+'</span> · <span class="tit">'+esc(tituloDe(t))+'</span></h2>'
+    + '<div class="sub"><span>'+esc(catLabel(t.category))+'</span></div></div>'
     + '<div style="display:flex;gap:7px;align-items:center;flex:none">'+staHTML(t.status)+priHTML(t.priority)+'</div>'
     + '</div>';
 
@@ -1879,6 +2003,8 @@ function renderDetail(){
     + '<div class="fact"><div class="k">Notas</div><div class="v">'+(notasInternas(t).length)+'</div></div>'
     + '</div></div></div>';
 
+  h += panelAcciones(t);
+  h += panelRepetidos(t);
   h += panelRecorrido(t);
 
   /* contact */
@@ -1886,13 +2012,14 @@ function renderDetail(){
     + '<dl class="contact">'
     + '<dt>Nombre</dt><dd><input class="ghost" data-f="customer" value="'+esc(t.customer)+'"></dd>'
     + '<dt>Email</dt><dd><div class="linkrow"><input class="ghost" data-f="email" value="'+esc(t.email||"")+'" placeholder="Sin email registrado">'
-    + (t.email?'<a class="go" href="mailto:'+esc(t.email)+'" title="Escribir un email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></a>':'')
+    + (t.email?'<a class="go" target="_blank" rel="noopener" href="'+esc(linkGmail(t.email))+'" title="Escribirle desde Gmail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></a>':'')
     + '</div></dd>'
     + '<dt>Teléfono</dt><dd><div class="linkrow"><input class="ghost" data-f="phone" value="'+esc(t.phone||"")+'" placeholder="Sin teléfono registrado">'
     + (t.phone?'<a class="go" href="tel:'+esc(String(t.phone).replace(/[^+\d]/g,""))+'" title="Llamar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16.9v2.6a1.7 1.7 0 0 1-1.9 1.7 17 17 0 0 1-7.4-2.6 16.7 16.7 0 0 1-5.1-5.1A17 17 0 0 1 4 6.1 1.7 1.7 0 0 1 5.7 4.2h2.6a1.7 1.7 0 0 1 1.7 1.5c.1.8.3 1.6.6 2.4a1.7 1.7 0 0 1-.4 1.8l-1.1 1.1a13.6 13.6 0 0 0 5.1 5.1l1.1-1.1a1.7 1.7 0 0 1 1.8-.4c.8.3 1.6.5 2.4.6a1.7 1.7 0 0 1 1.5 1.7z"/></svg></a>':'')
     + '</div></dd>'
     + '<dt>Edificio</dt><dd><select class="ghost sel" data-loc="edificio">'+optsEdificio(partirLoc(t.location).edificio)+'</select></dd>'
-    + '<dt>Unidad</dt><dd><input class="ghost" data-loc="unidad" value="'+esc(partirLoc(t.location).unidad)+'" placeholder="Sin registrar"></dd>'
+    + '<dt>Unidad</dt><dd><input class="ghost" data-loc="unidad" value="'+esc(deptoDe(t))+'" placeholder="Sin registrar"></dd>'
+    + '<dt></dt><dd><label class="pcheck" style="margin:2px 0 4px"><input type="checkbox" data-loc="comun"'+(esComun(t)?" checked":"")+'><span>El problema es en un espacio común</span></label></dd>'
     + '</dl></div></div>';
 
   /* tracking */
@@ -1973,7 +2100,7 @@ function wireDetail(t){
       pushTicket(t);
       renderSide(); renderList();
       if(k==="titulo"){
-        const sub = $("#detailInner .detail-head .sub span"); if(sub) sub.textContent = tituloDe(t);
+        const sub = $("#detailInner .detail-head h2 .tit"); if(sub) sub.textContent = tituloDe(t);
       }
       toast("Guardado");
     });
@@ -1983,10 +2110,12 @@ function wireDetail(t){
     const sel = $('#detailInner [data-loc="edificio"]');
     const uni = $('#detailInner [data-loc="unidad"]');
     if(!sel || !uni) return;
-    t.location = armarLoc(sel.value, uni.value);
+    const comun = $('#detailInner [data-loc="comun"]').checked;
+    t.location = armarLoc(sel.value, comun ? COMUN : uni.value);
+    t.depto = comun ? uni.value.trim() : "";
     pushTicket(t);
     renderSide(); renderList();
-    const h2 = $("#detailInner h2"); if(h2) h2.textContent = t.location || "Sin unidad registrada";
+    const ub = $("#detailInner h2 .ub"); if(ub) ub.textContent = t.location || "Sin unidad registrada";
     toast("Guardado");
   };
   $$("#detailInner [data-loc]").forEach(function(el){ el.addEventListener("change", grabarLoc); });
@@ -1996,6 +2125,8 @@ function wireDetail(t){
     el.addEventListener("change", function(){
       if(el.dataset.s==="status" && el.value==="resolved" && etapasPend(t).length
          && !confirm("Falta: "+etapasPend(t).join(", ")+". Para seguir con eso usá Cerrar etapa y abrir otra. ¿Lo cerramos igual?")){ el.value = t.status; return; }
+      if(el.dataset.s==="status" && el.value==="resolved" && presPend(t).length
+         && !confirm("Hay "+(presPend(t).every(esAdicional)?"un adicional":"un presupuesto")+" de "+t.proveedor+" sin responder. ¿Lo cerramos igual?")){ el.value = t.status; return; }
       t[el.dataset.s] = el.value;
       if(el.dataset.s === "status"){
         if(el.value === "resolved"){ if(!t.resolvedAt) t.resolvedAt = todayISO(); }
@@ -2085,7 +2216,8 @@ function abrirEtapa(t){
   }
   $("#eErr").textContent = "";
   $("#eLead").textContent = t.id+" en "+(t.location||"sin unidad")+(t.status==="resolved"?" ya está cerrado.":" queda cerrado.")
-    + " El nuevo se abre con el mismo edificio, contacto y relato.";
+    + " El nuevo se abre con el mismo edificio, contacto y relato."
+    + (presPend(t).length ? " Ojo: "+(presPend(t).every(esAdicional)?"un adicional":"un presupuesto")+" de "+t.proveedor+" va a quedar sin responder." : "");
   $("#etapa").classList.add("on"); $("#etapa").setAttribute("aria-hidden","false"); $("#scrim").classList.add("on");
   setTimeout(()=>$("#eResultado").focus(),60);
 }
@@ -2120,6 +2252,7 @@ const PROV_LBL = {aceptado:"Aceptado", en_curso:"En curso", terminado:"Dice que 
 let proveedores = null;      /* los que tienen usuario; null = servidor sin actualizar */
 let notaAMedias = {}, provAMedias = {}, pedidoAMedias = {};
 let provCid = {};            /* llave del mensaje, para que un reintento no lo duplique */
+let provError = {};          /* lo ultimo que no salio: queda a la vista hasta que salga */
 let editaPedido = null, provOcupado = false;
 const fotoCache = {};
 
@@ -2147,11 +2280,16 @@ function historialVisitas(t){
         + (x.motivo?'. '+esc(x.motivo):'')+'</p>').join("");
 }
 function provResumen(t){
-  const e = PROV_LBL[t.prov_estado] || "sin respuesta";
-  return e + (t.prov_visita && t.prov_estado!=="terminado" && t.prov_estado!=="no_puede"
+  const quieto = daysBetween(t.prov_enviado, todayISO());
+  const e = PROV_LBL[t.prov_estado] || "sin respuesta"+(quieto>=2 ? " hace "+quieto+" días" : "");
+  return (presPend(t).length ? (presPend(t).every(esAdicional) ? "adicional" : "presupuesto")+" por aprobar, " : "") + e + (t.prov_visita && t.prov_estado!=="terminado" && t.prov_estado!=="no_puede"
     ? (t.prov_fue==="no" ? ", no fue el "+fmtVisita(t.prov_visita)
       : (t.prov_fue ? ", fue el "+fmtVisita(t.prov_visita) : (visitaVencida(t) ? ", sin confirmar si fue el " : ", visita ")+fmtVisita(t.prov_visita))) : "");
 }
+/* Abre Gmail con el mail a medio escribir, no el programa de correo de la computadora.
+   authuser elige la casilla si hay varias abiertas en el navegador. */
+const CASILLA = "infoestudiogiussani@gmail.com";
+const linkGmail = para => "https://mail.google.com/mail/?authuser="+encodeURIComponent(CASILLA)+"&view=cm&fs=1&to="+encodeURIComponent(String(para).trim());
 /* wa.me quiere el numero completo. Los celulares argentinos llevan 549. */
 function telWa(tel){
   let n = String(tel||"").replace(/\D/g,"").replace(/^00/,"");
@@ -2173,7 +2311,7 @@ function panelProveedor(t){
   const chat = (t.notes||[]).filter(n=>n.prov), fotos = t.fotos||[];
   const cerrado = t.status==="resolved", puede = esOficina() && !cerrado;
   const enviado = !!t.prov_enviado, form = puede && proveedores && (!enviado || editaPedido===t.id);
-  if(!form && !enviado && !chat.length && !fotos.length) return "";
+  if(!form && !enviado && !chat.length && !fotos.length && !(t.presupuesto||[]).length) return "";
   let h = '<div class="panel" id="provPanel"><div class="panel-h">Con el proveedor</div><div class="panel-b">';
 
   if(form && !proveedores.length){
@@ -2184,6 +2322,7 @@ function panelProveedor(t){
     const hayContacto = t.customer || t.phone;
     h += '<div class="fld"><label for="pQuien">Proveedor</label><select class="inp" id="pQuien"><option value="">Elegí…</option>'
       + proveedores.map(p=>'<option'+(claveNombre(p.nombre)===claveNombre(b.proveedor)?" selected":"")+'>'+esc(p.nombre)+'</option>').join("")+'</select></div>'
+      + (enviado && t.prov_estado!=="no_puede" ? "" : sugeridosHTML(sugeridos(t.titulo, t.description, buildingOf(t)).filter(s=>t.prov_estado!=="no_puede" || claveNombre(s.nombre)!==claveNombre(t.proveedor))))
       + '<div class="fld" style="margin-top:12px"><label for="pPedido">Qué tiene que hacer</label><textarea class="inp" id="pPedido" placeholder="ej. Revisar la pérdida del baño y pasar presupuesto.">'+esc(b.pedido)+'</textarea></div>'
       + (hayContacto?'<label class="pcheck"><input type="checkbox" id="pContacto"'+(b.contacto?" checked":"")+'><span>Mostrarle el contacto del reclamante: '+esc([t.customer,t.phone].filter(Boolean).join(", "))+'</span></label>':'')
       + '<p class="phint">Va a ver <b>'+esc(t.location||"Sin unidad")+'</b>, el título <b>'+esc(tituloDe(t))+'</b>, prioridad '+pri(t.priority).label.toLowerCase()
@@ -2209,26 +2348,39 @@ function panelProveedor(t){
     }
   }
 
-  if(fotos.length) h += '<div class="pfotos">'+fotos.map(f=>'<button class="pfoto" data-foto="'+esc(f.id)+'" title="'+esc(f.by)+', '+fmtDate(f.at)+'">'
+  h += panelPresupuestos(t);
+  if(fotos.length) h += '<div class="pfotos">'+fotos.map(f=>'<button class="pfoto" data-foto="'+esc(f.id)+'" title="'+(f.fin?'Trabajo terminado. ':'')+esc(f.by)+', '+fmtDate(f.at)+'">'
       + (fotoCache[f.id]?'<img alt="Foto de '+esc(f.by)+'" src="'+fotoCache[f.id]+'">':'Cargando…')+'</button>').join("")+'</div>';
   if(chat.length) h += '<div class="pchat">'+chat.slice().sort((a,b)=>a.at<b.at?-1:1).map(n=>'<div class="pmsj'+(n.de==="prov"?"":" mio")+'"><p>'+esc(n.text)+'</p><time>'
       + esc(n.by)+' · '+fmtShort(n.at)+'</time></div>').join("")+'</div>';
   if(puede && enviado && editaPedido!==t.id){
     h += '<textarea class="inp" id="pTxt" aria-label="Mensaje al proveedor" placeholder="Escribile al proveedor. No es una nota interna: le llega." style="min-height:56px;margin-top:12px">'+esc(provAMedias[t.id]||"")+'</textarea>'
       + '<div class="pfila"><button class="btn" id="pMandar">Mandar mensaje</button>'
-      + '<label class="btn psubir">Agregar fotos<input type="file" id="pFoto" accept="image/*" multiple></label></div>';
+      + '<label class="btn psubir">Agregar fotos<input type="file" id="pFoto" accept="image/*" multiple></label></div>'
+      + '<p class="phint">'+((provUsuario(t)||{}).mail ? "Además de verlo en la app, le llega un mail avisando que tiene un mensaje, uno por hora como mucho."
+        : "Lo ve en la app. Para que también le llegue un mail, cargáselo en Usuarios.")+'</p>';
   }
+  if(puede && provError[t.id]) h += '<p class="phint perror" role="alert"><b>No se mandó.</b> '+esc(provError[t.id])+'</p>';
   return h + '</div></div>';
 }
 
 function aplicarProv(d){
   if(!d.stampAntes || d.stampAntes===stamp) stamp = d.stamp || stamp;
   const i = tickets.findIndex(x=>x.id===d.ticket.id);
-  if(i>=0) tickets[i] = migrate(d.ticket);
+  if(i<0) return;
+  /* con un cambio propio todavia en la cola, se toma solo lo del proveedor */
+  if(qGet()[d.ticket.id]){
+    const l = tickets[i], s = d.ticket;
+    Object.keys(s).forEach(k=>{ if(/^prov_/.test(k) || k==="fotos" || k==="visitas" || k==="presupuesto") l[k] = s[k]; });
+    l.notes = notasInternas(l).concat((s.notes||[]).filter(n=>n.prov));
+  }else tickets[i] = migrate(d.ticket);
 }
 function redibujarProv(id){ renderSide(); renderList(); if(ui.selected===id) renderDetail(); }
-function falloProv(e){
-  if(e.message!=="sesion") toast(e.message==="offline" ? "Sin conexión: no se mandó. Probá de nuevo." : e.message);
+function falloProv(e, id){
+  if(e.message==="sesion") return;
+  const m = e.message==="offline" ? "Sin conexión: no se mandó. Probá de nuevo." : e.message;
+  if(id) provError[id] = m.replace("Sin conexión: no se mandó.", "No hubo respuesta del servidor.");
+  toast(m, 5000);
 }
 /* La cola guarda el reclamo entero: si quedara algo sin mandar, llegaria despues
    y pisaria al proveedor recien elegido. Primero se vacia. */
@@ -2238,13 +2390,17 @@ async function esperarCola(){
   if(qSize()) throw new Error("Hay cambios sin guardar. Esperá a que diga Guardado y probá de nuevo.");
 }
 async function accionProv(t, accion, datos, listo){
-  if(provOcupado) return false;
+  if(provOcupado){ toast("Esperá, todavía se está mandando lo anterior"); return false; }
   provOcupado = true;
   $$("#provPanel button").forEach(b=>{ b.disabled = true; });
   let bien = false;
   let d = null;
-  try{ await esperarCola(); d = await api(accion, Object.assign({id:t.id}, datos)); aplicarProv(d); bien = true; }
-  catch(e){ falloProv(e); }
+  delete provError[t.id];
+  try{
+    /* un mensaje no toca lo que esta en la cola, asi que no la espera */
+    if(accion==="prov_enviar") await esperarCola();
+    d = await api(accion, Object.assign({id:t.id}, datos)); aplicarProv(d); bien = true;
+  }catch(e){ falloProv(e, t.id); }
   provOcupado = false;
   if(bien){ listo(d); }
   redibujarProv(t.id);
@@ -2291,6 +2447,10 @@ function bindProveedor(t){
   const leer = () => ({proveedor:$("#pQuien").value, pedido:$("#pPedido").value, contacto:!!($("#pContacto")&&$("#pContacto").checked)});
   const guardar = function(){ pedidoAMedias[t.id] = leer(); };
   on("#pQuien","change",guardar); on("#pPedido","input",guardar); on("#pContacto","change",guardar);
+  $$("#provPanel [data-sug]").forEach(b=>b.addEventListener("click", ()=>{ $("#pQuien").value = b.dataset.sug; guardar(); $("#pPedido").focus(); }));
+  $$("#provPanel [data-pres]").forEach(b=>b.addEventListener("click", ()=>clicPresupuesto(t, b)));
+  $$("#provPanel [data-arch]").forEach(b=>b.addEventListener("click", ()=>abrirArchivo(t, b)));
+  $$("#provPanel [data-motivo]").forEach(i=>i.addEventListener("input", ()=>{ presMotivo[i.dataset.motivo] = i.value; }));
   on("#pCrear","click",()=>abrirUsuarios(true));
   on("#pEditar","click",()=>{ editaPedido = t.id; renderDetail(); });
   on("#pCancelar","click",()=>{ editaPedido = null; delete pedidoAMedias[t.id]; renderDetail(); });
@@ -2312,8 +2472,11 @@ function bindProveedor(t){
     const txt = $("#pTxt").value.trim();
     if(!txt){ $("#pTxt").focus(); return; }
     if(!provCid[t.id] || provCid[t.id].txt!==txt) provCid[t.id] = {txt:txt, cid:Date.now()+"-"+Math.floor(Math.random()*1e6)};
-    accionProv(t, "prov_actualizar", {nota:txt, cid:provCid[t.id].cid}, function(){
-      delete provAMedias[t.id]; delete provCid[t.id]; toast("Mensaje mandado");
+    if(!provOcupado) this.textContent = "Mandando…";
+    accionProv(t, "prov_actualizar", {nota:txt, cid:provCid[t.id].cid}, function(res){
+      delete provAMedias[t.id]; delete provCid[t.id];
+      toast("Mensaje mandado. "+({enviado:"También le avisamos por mail.", reciente:"Ya le avisamos por mail hace menos de una hora.",
+        sin_mail:"No tiene mail cargado: lo ve cuando entra.", fallo:"El mail no salió: lo ve cuando entra."}[res.mail]||""), 3500);
     });
   });
   on("#pFoto","change",async function(){
@@ -2332,6 +2495,340 @@ function bindProveedor(t){
     provOcupado = false; redibujarProv(t.id);
     toast(error ? (files.length-n)+" sin subir: "+error : (n===1?"Foto mandada":n+" fotos mandadas"));
   });
+}
+
+/* ================= calendario =================
+   Igual en index.html y proveedor.html. citas: {id, dia, hora, lugar, titulo, quien,
+   zona, como}, con como = agendada | confirmar | fue | no. */
+const CAL = {mes:"", dia:""};
+const CAL_COMO = {confirmar:"Sin confirmar", fue:"Fue", no:"No fue"};
+function calHoy(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function calHTML(citas){
+  const hoy = calHoy();
+  if(!CAL.mes) CAL.mes = hoy.slice(0,7);
+  const y = +CAL.mes.slice(0,4), m = +CAL.mes.slice(5)-1, total = new Date(y, m+1, 0).getDate();
+  const antes = (new Date(y, m, 1).getDay()+6)%7, iso = d => CAL.mes+"-"+String(d).padStart(2,"0");
+  citas = citas.slice().sort((a,b)=>(a.dia+(a.hora||"99"))<(b.dia+(b.hora||"99"))?-1:1);
+  let h = '<div class="cal-nav"><button class="btn" data-mes="-1" aria-label="Mes anterior">‹</button><h3>'
+    + new Date(y, m, 1).toLocaleDateString("es-AR",{month:"long", year:"numeric"})+'</h3><button class="btn" data-mes="1" aria-label="Mes siguiente">›</button>'
+    + '<button class="btn" data-mes="0">Hoy</button></div><div class="cal">'
+    + ["lun","mar","mié","jue","vie","sáb","dom"].map(d=>'<div class="cal-d">'+d+'</div>').join("");
+  for(let i=0;i<antes;i++) h += '<div></div>';
+  for(let d=1;d<=total;d++){
+    const c = citas.filter(x=>x.dia===iso(d));
+    h += '<button class="cal-c'+(iso(d)===hoy?" hoy":"")+(iso(d)===CAL.dia?" on":"")+(c.length?" con":"")+'" data-dia="'+iso(d)+'" aria-label="'+d+(c.length?", "+c.length+(c.length===1?" visita":" visitas"):"")+'"><b>'+d+'</b>'
+      + c.slice(0,3).map(x=>'<span class="cal-e '+x.como+'">'+esc((x.hora?x.hora+" ":"")+x.lugar)+'</span>').join("")
+      + (c.length>3?'<span class="cal-mas">y '+(c.length-3)+' más</span>':'')+(c.length?'<i>'+c.length+'</i>':'')+'</button>';
+  }
+  h += '</div>';
+  const lista = citas.filter(x=>CAL.dia ? x.dia===CAL.dia : x.dia.slice(0,7)===CAL.mes && (x.dia>=hoy || x.como==="confirmar" || CAL.mes!==hoy.slice(0,7)));
+  h += '<div class="cal-l">'; let dia = "";
+  lista.forEach(function(x){
+    if(x.dia!==dia){ dia = x.dia; h += '<h4>'+(dia===hoy?"Hoy, ":"")+new Date(dia+"T12:00:00").toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+'</h4>'; }
+    h += '<button class="cal-i" data-cita="'+esc(x.id)+'"><b>'+(x.hora||"Sin hora")+'</b><span><strong>'+esc(x.lugar)+'</strong>'
+      + esc([x.titulo, x.quien, x.zona].filter(Boolean).join(" · "))+'</span>'+(CAL_COMO[x.como]?'<em class="'+x.como+'">'+CAL_COMO[x.como]+'</em>':'')+'</button>';
+  });
+  if(!lista.length) h += '<p class="cal-n">'+(CAL.dia?"No hay visitas ese día.":"No hay visitas en lo que queda del mes.".replace("lo que queda del mes", CAL.mes===hoy.slice(0,7)?"lo que queda del mes":"este mes"))+'</p>';
+  return h+'</div>';
+}
+/* true si el clic era del calendario; devuelve el id si tocaron una visita */
+function calClic(e){
+  const b = e.target.closest("[data-mes],[data-dia],[data-cita]"); if(!b) return false;
+  if(b.dataset.cita) return b.dataset.cita;
+  if(b.dataset.dia) CAL.dia = CAL.dia===b.dataset.dia ? "" : b.dataset.dia;
+  else{
+    const n = +b.dataset.mes, d = n ? new Date(+CAL.mes.slice(0,4), +CAL.mes.slice(5)-1+n, 1) : new Date();
+    CAL.mes = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); CAL.dia = "";
+  }
+  return true;
+}
+/* las visitas de un reclamo: la vigente y las que ya pasaron (las reprogramadas no) */
+function calDe(visitas, visita, fue, pendiente){
+  const v = (visitas||[]).filter(x=>x.cuando && x.fue && !x.cambio && !(x.cuando===visita && !fue)).map(x=>({cuando:x.cuando, como:x.fue==="no"?"no":"fue"}));
+  const ya = d => v.some(x=>x.cuando===d);
+  if(visita && !ya(visita)){
+    if(fue) v.push({cuando:visita, como:fue==="no"?"no":"fue"});
+    else if(pendiente){
+      const d = new Date(), ahora = calHoy()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+      v.push({cuando:visita, como:visita<=ahora.slice(0,visita.length) && visita.length>10 || visita.slice(0,10)<calHoy() ? "confirmar" : "agendada"});
+    }
+  }
+  return v.map(x=>({dia:x.cuando.slice(0,10), hora:x.cuando.slice(11), como:x.como}));
+}
+
+const calFiltro = {prov:"", zona:""};
+function zonaEdif(nombre){ const k = claveNombre(nombre), n = Object.keys(datosEdif).find(z=>claveNombre(z)===k); return n ? datosEdif[n].zona||"" : ""; }
+const zonaDe = t => zonaEdif(buildingOf(t));
+const listaZonas = () => Object.keys(datosEdif).map(n=>datosEdif[n].zona).filter((z,i,a)=>z && a.indexOf(z)===i).sort();
+function citasOficina(){
+  const out = [];
+  tickets.forEach(function(t){
+    if(!t.prov_enviado || (ui.building!=="all" && buildingOf(t)!==ui.building)) return;
+    if(calFiltro.prov && claveNombre(t.proveedor)!==calFiltro.prov) return;
+    const z = zonaDe(t); if(calFiltro.zona && z!==calFiltro.zona) return;
+    const actual = (t.visitas||[]).filter(v=>v.prov===claveNombre(t.proveedor));
+    calDe(actual, t.prov_visita, t.prov_fue, t.status!=="resolved" && t.prov_estado!=="terminado" && t.prov_estado!=="no_puede")
+      .forEach(c=>out.push(Object.assign(c, {id:t.id, lugar:t.location||t.id, titulo:tituloDe(t), quien:t.proveedor, zona:z})));
+  });
+  return out;
+}
+function renderCal(){
+  const op = (v,l,s)=>'<option value="'+esc(v)+'"'+(v===s?" selected":"")+'>'+esc(l)+'</option>';
+  $("#calProv").innerHTML = op("","Todos los proveedores",calFiltro.prov)+(proveedores||[]).map(p=>op(claveNombre(p.nombre),p.nombre,calFiltro.prov)).join("");
+  const zs = listaZonas();
+  $("#calZona").hidden = !zs.length; if(zs.indexOf(calFiltro.zona)<0) calFiltro.zona = "";
+  $("#calZona").innerHTML = op("","Todas las zonas",calFiltro.zona)+zs.map(z=>op(z,z,calFiltro.zona)).join("");
+  $("#calBody").innerHTML = calHTML(citasOficina());
+}
+
+/* ================= datos de los edificios ================= */
+function abrirZonas(){
+  $("#usuarios").classList.add("on"); $("#usuarios").setAttribute("aria-hidden","false"); $("#scrim").classList.add("on");
+  $("#uTitulo").textContent = "Datos de los edificios";
+  $("#uLead").textContent = "La zona sirve para armar recorridos. Lo de Acceso lo ve el proveedor mientras tiene un trabajo ahí.";
+  const campo = (b,i,k,nom,ej,max)=>'<div class="fld"><label for="z'+i+k+'">'+nom+'</label><input class="inp" id="z'+i+k+'" data-ed="'+esc(b)+'" data-k="'+k+'" maxlength="'+max+'" autocomplete="off" placeholder="'+ej+'" value="'+esc((datosEdif[b]||{})[k]||"")+'"></div>';
+  const deBaja = (b,quiere)=>'<button type="button" class="btn" data-baja="'+(quiere?1:0)+'" data-de="'+esc(b)+'">'+(quiere?"Dar de baja…":"Reactivar…")+'</button>';
+  /* los que ya no estan en la lista pero dejaron reclamos abiertos */
+  const enLista = listaEdificios().map(claveNombre), sueltos = {};
+  if(esAdmin()) tickets.forEach(function(t){ const b = buildingOf(t); if(t.status!=="resolved" && b && enLista.indexOf(claveNombre(b))<0) sueltos[b] = (sueltos[b]||0)+1; });
+  const extra = (tit,l)=> l.length ? '<h3 class="zh">'+tit+'</h3>'+l.join("") : "";
+  $("#uBody").innerHTML = '<datalist id="zonaList">'+listaZonas().map(z=>'<option value="'+esc(z)+'">').join("")+'</datalist>'
+    + listaEdificios().map(function(b,i){
+        const d = datosEdif[b]||{}, tiene = d.encargado||d.horarios||d.llaves;
+        return '<div class="zfila"><label for="z'+i+'">'+esc(b)+'</label><input class="inp" id="z'+i+'" data-ed="'+esc(b)+'" data-k="zona" list="zonaList" maxlength="40" autocomplete="off" placeholder="Sin zona" value="'+esc(d.zona||"")+'">'
+          + '<details><summary>Acceso'+(tiene?' ✓':'')+'</summary>'+campo(b,i,"encargado","Encargado","Nombre y celular",200)+campo(b,i,"horarios","Horarios permitidos","ej. lunes a viernes de 9 a 17",200)
+          + campo(b,i,"llaves","Llaves","ej. las tiene el encargado",300)+(esAdmin()?deBaja(b,true):'')+'</details></div>';
+      }).join("")
+    + extra("Fuera de la lista, con reclamos abiertos", Object.keys(sueltos).sort().map(b=>'<div class="zfila"><label>'+esc(b)+' ('+sueltos[b]+')</label>'+deBaja(b,true)+'</div>'))
+    + (esAdmin() ? extra("Dados de baja", inactivos.map(b=>'<div class="zfila"><label>'+esc(b)+'</label>'+deBaja(b,false)+'</div>')) : "")
+    + '<p class="uerr" id="uErr" role="alert"></p>';
+  $("#uFoot").innerHTML = '<button class="btn" id="uCerrar">Cancelar</button><div style="flex:1"></div><button class="btn primary" id="zGuardar">Guardar</button>';
+  $("#uCerrar").addEventListener("click", closeModal);
+  /* se manda solo lo que cambio, para no pisar lo que otro este cargando */
+  const cambios = function(){
+    const d = {};
+    $$("#uBody [data-ed]").forEach(function(i){
+      const b = i.dataset.ed, k = i.dataset.k, v = i.value.trim();
+      if(v!==((datosEdif[b]||{})[k]||"")) (d[b] = d[b]||{})[k] = v;
+    });
+    return d;
+  };
+  $$("#uBody [data-baja]").forEach(b=>b.addEventListener("click", function(){
+    if(Object.keys(cambios()).length){ $("#uErr").textContent = "Guardá primero lo que cambiaste."; return; }
+    pantallaBaja(b.dataset.de, b.dataset.baja==="1");
+  }));
+  $("#zGuardar").addEventListener("click", async function(){
+    const d = cambios();
+    if(!Object.keys(d).length){ closeModal(); return; }
+    this.disabled = true; $("#uErr").textContent = "";
+    try{ datosEdif = (await api("edificios_guardar", {edificios:d})).datosEdificios; closeModal(); refresh(); toast("Guardado"); }
+    catch(e){
+      if(e.message==="sesion"){ closeModal(); return; }
+      $("#uErr").textContent = e.message==="offline" ? "Sin conexión: no se guardó." : e.message; this.disabled = false;
+    }
+  });
+}
+
+/* ---- baja de un consorcio: primero muestra que va a pasar, con datos del servidor ---- */
+async function pantallaBaja(nombre, baja, aviso){
+  const volver = ()=>abrirZonas(), motivo = $("#bMotivo") ? $("#bMotivo").value : "";
+  $("#uTitulo").textContent = (baja?"Dar de baja ":"Reactivar ")+nombre;
+  $("#uLead").textContent = "Buscando sus reclamos…"; $("#uBody").innerHTML = '<p class="uerr" id="uErr" role="alert"></p>';
+  $("#uFoot").innerHTML = '<button class="btn" id="bVolver">Volver</button><div style="flex:1"></div><button class="btn '+(baja?'danger':'primary')+'" id="bOk" disabled>'+(baja?"Dar de baja":"Reactivar")+'</button>';
+  $("#bVolver").addEventListener("click", volver);
+  const falla = function(e){ if(e.message==="sesion"){ closeModal(); return; } $("#uErr").textContent = e.message==="offline" ? "Sin conexión. Probá de nuevo." : e.message; };
+  let d;
+  try{ await esperarCola(); d = await api("edificio_estado", {nombre:nombre, baja:baja}); }catch(e){ if($("#bOk")) falla(e); return; }
+  if(!$("#bOk") || $("#uTitulo").textContent!==(baja?"Dar de baja ":"Reactivar ")+nombre) return;   /* cerro la ventana mientras buscaba */
+  const l = d.tickets, n = l.length, cuantos = n===1 ? "1 reclamo" : n+" reclamos";
+  const visitas = l.filter(t=>t.visita), debe = l.filter(t=>t.anticipo);
+  $("#uLead").textContent = baja
+    ? (n ? (n===1?"Se cierra ":"Se cierran ")+cuantos+" y deja" : "No tiene reclamos abiertos. Deja")+" de aparecer para cargar nuevos. No se borra nada y lo podés reactivar."
+    : "Vuelve a aparecer para cargar reclamos."+(n ? " Se vuelve a abrir lo que cerró la baja: "+cuantos+"." : " No hay reclamos para reabrir.");
+  $("#uBody").innerHTML = (aviso?'<p class="uerr">'+esc(aviso)+'</p>':'')
+    + (baja && visitas.length ? '<p class="blead"><b>Avisales a mano, no les sale mail:</b> '+visitas.map(t=>esc(t.proveedor)+', visita el '+esc(fmtVisita(t.visita))+' ('+esc(t.id)+')').join("; ")+'.</p>' : '')
+    + (baja && debe.length ? '<p class="blead"><b>Quedan anticipos aprobados sin pagar:</b> '+debe.map(t=>esc(t.id)).join(", ")+'. Siguen en Presupuestos.</p>' : '')
+    + (baja && d.encargados.length ? '<p class="blead"><b>Siguen pudiendo entrar:</b> '+d.encargados.map(esc).join(", ")+'. Se les quita el acceso en Usuarios.</p>' : '')
+    + (n ? '<ul class="bajas">'+l.map(t=>'<li>'+esc(t.id)+' · '+esc(t.location)+': '+esc(t.titulo)+'</li>').join("")+'</ul>' : '')
+    + (baja ? '<div class="fld"><label for="bMotivo">Motivo. Queda anotado en cada reclamo</label><input class="inp" id="bMotivo" maxlength="500" autocomplete="off" placeholder="ej. dejamos la administración el 31/12" value="'+esc(motivo)+'"></div>' : '')
+    + '<p class="uerr" id="uErr" role="alert"></p>';
+  $("#bOk").disabled = false;
+  $("#bOk").addEventListener("click", async function(){
+    const m = baja ? $("#bMotivo").value.trim() : "";
+    if(baja && !m){ $("#uErr").textContent = "Escribí el motivo."; $("#bMotivo").focus(); return; }
+    this.disabled = true; $("#bVolver").disabled = true; $("#uErr").textContent = "";
+    try{
+      const r = await api("edificio_estado", {nombre:nombre, baja:baja, motivo:m, ids:l.map(t=>t.id)});
+      if(r.cambio){ pantallaBaja(nombre, baja, "Mientras mirabas cambió la lista de reclamos. No se hizo nada: revisala y confirmá de nuevo."); return; }
+      closeModal(); toast(nombre+(baja?" quedó dado de baja":" volvió a estar activo")+(r.cuantos ? ". "+(baja?"Cerrados: ":"Reabiertos: ")+r.cuantos : ""), 4000);
+      try{ await pull(); }catch(e){}
+      if(ui.building!=="all" && !tickets.some(t=>buildingOf(t)===ui.building)) ui.building = "all";
+      refresh();
+    }catch(e){ this.disabled = false; $("#bVolver").disabled = false; falla(e); }
+  });
+}
+
+/* ================= a quien mandarlo y fallas repetidas ================= */
+const RUBROS = ["Plomería","Destapaciones","Gas y calderas","Electricidad","Albañilería y pintura","Cerrajería y herrería","Vidrios y aberturas",
+  "Ascensores","Bombas y tanques","Porteros y cámaras","Climatización","Fumigación","Matafuegos","Limpieza"];
+/* mismo orden que REGLAS_TITULO: que rubros resuelven cada falla */
+const RUBROS_DE = {"Pérdida de gas":["Gas y calderas"], "Incendio / matafuegos":["Matafuegos"], "Ascensor":["Ascensores"],
+  "Agua caliente / caldera":["Gas y calderas","Plomería"], "Filtración de agua":["Plomería","Albañilería y pintura"], "Humedad":["Albañilería y pintura","Plomería"],
+  "Falta de agua":["Bombas y tanques","Plomería"], "Desagüe tapado":["Destapaciones","Plomería"], "Portero eléctrico":["Porteros y cámaras"],
+  "Problema eléctrico":["Electricidad"], "Puerta / cerradura":["Cerrajería y herrería"], "Vidrios / aberturas":["Vidrios y aberturas"], "Plagas":["Fumigación"],
+  "Seguridad":["Porteros y cámaras"], "Limpieza":["Limpieza"], "Pintura / albañilería":["Albañilería y pintura"], "Climatización":["Climatización"]};
+function fallaEn(txt){ const n = normTxt(txt||""), r = REGLAS_TITULO.find(x=>x[0].test(n)); return r ? r[1] : ""; }
+const fallaDe = t => fallaEn(t.titulo) || fallaEn(t.description);
+/* Proveedores del rubro, primero los de la zona y con menos trabajos abiertos. El
+   que no tiene rubros cargados entra si ya termino un trabajo por la misma falla. */
+function sugeridos(titulo, texto, edificio){
+  const falla = fallaEn(titulo) || fallaEn(texto), quiere = RUBROS_DE[falla]||[], zona = zonaEdif(edificio);
+  if(!falla) return [];
+  const lista = s => String(s||"").split(",").map(x=>x.trim()).filter(Boolean);
+  return (proveedores||[]).map(function(p){
+    const suyos = tickets.filter(t=>t.prov_enviado && claveNombre(t.proveedor)===claveNombre(p.nombre));
+    const rub = lista(p.rubros), zs = lista(p.zonas), i = quiere.findIndex(r=>rub.indexOf(r)>=0);
+    const hizo = suyos.filter(t=>t.prov_estado==="terminado" && fallaDe(t)===falla).length;
+    if(i<0 && (rub.length || !hizo)) return null;
+    const enZona = zona && zs.indexOf(zona)>=0, abiertos = suyos.filter(t=>t.status!=="resolved" && t.prov_estado!=="terminado" && t.prov_estado!=="no_puede").length;
+    return {nombre:p.nombre, puntos:(i>=0?10-i:5)+(enZona?4:(zona && zs.length?-4:0))-abiertos*.1,
+      dice:[i>=0?quiere[i]:"ya hizo "+(hizo===1?"un trabajo así":hizo+" trabajos así"), enZona?zona:"", abiertos?abiertos+(abiertos===1?" trabajo abierto":" trabajos abiertos"):"sin trabajos abiertos"].filter(Boolean).join(", ")};
+  }).filter(Boolean).sort((a,b)=>b.puntos-a.puntos).slice(0,2);
+}
+function sugeridosHTML(s){
+  return s.length ? '<div class="sug"><span>'+(s.length===1?"Sugerido:":"Sugeridos:")+'</span>'+s.map(p=>'<button type="button" class="btn" data-sug="'+esc(p.nombre)+'"><b>'+esc(p.nombre)+'</b> '+esc(p.dice)+'</button>').join("")+'</div>' : "";
+}
+/* La misma falla en el ultimo año. No cuenta las etapas de un mismo problema. */
+function repetidos(falla, edificio, unidad, fuera){
+  if(!falla || !edificio) return {unidad:[], edificio:[]};
+  const iguales = tickets.filter(t=>!(fuera&&fuera[t.id]) && buildingOf(t)===edificio && ageDays(t.submitted)<=365 && fallaDe(t)===falla)
+    /* una cadena de etapas es un solo problema: queda la primera */
+    .filter(t=>!t.vinculado).sort((a,b)=>a.submitted<b.submitted?1:-1);
+  const u = claveUnidad(unidad||"");
+  return {edificio:iguales, unidad:u ? iguales.filter(t=>claveUnidad(unitOf(t))===u) : []};
+}
+function textoRepetidos(falla, r, comun){
+  const v = n => n===1 ? "una vez" : n+" veces", otras = r.edificio.length-r.unidad.length;
+  return '<b>Se repite: '+esc(falla.toLowerCase())+'.</b> En el último año ya pasó '
+    + (r.unidad.length ? v(r.unidad.length)+(comun?" en los espacios comunes":" en esta unidad")+(otras?" y "+v(otras)+(comun?" en unidades":" en otras del edificio"):"") : v(otras)+" en el edificio")+'.';
+}
+function panelRepetidos(t){
+  if(t.status==="resolved") return "";
+  const fuera = {}; etapasDe(t).forEach(x=>{ fuera[x.id] = 1; });
+  const falla = fallaDe(t), r = repetidos(falla, buildingOf(t), unitOf(t), fuera);
+  /* en otra unidad, una sola vez puede ser casualidad */
+  if(!r.unidad.length && r.edificio.length<2) return "";
+  return '<div class="banner rep"><div>'+textoRepetidos(falla, r, esComun(t))+' '+r.unidad.concat(r.edificio.filter(x=>r.unidad.indexOf(x)<0)).slice(0,4)
+    .map(x=>'<button class="lnk" data-etapa="'+esc(x.id)+'">'+esc(x.id)+(unitOf(x)?", "+esc(unitOf(x)):"")+'</button>').join(" · ")+'</div></div>';
+}
+
+/* ================= que hay que hacer ================= */
+/* Que hay que hacer en un reclamo. Esta funcion esta repetida, identica, en Codigo.gs
+   (para el mail) y en index.html (para la pantalla): si se toca, en los dos.
+   c: { ahora (ms), reloj ("aaaa-mm-dd hh:mm"), clave (proveedor normalizado), plazos, pesos(), fecha() }
+   Devuelve { hacer: [textos], espera: texto si no hay nada para hacer, quieto: dias sin novedades }. */
+function accionesDe(t, c) {
+  const ms = v => Date.parse(v) || 0, quien = t.proveedor || 'el proveedor', cerrado = t.status === 'resolved';
+  const pres = t.presupuesto || [], notas = t.notes || [], hacer = [];
+  if (!cerrado && t.proxima_accion) hacer.push(t.proxima_accion);
+  pres.forEach(p => {
+    if (!cerrado && p.estado === 'pendiente' && p.prov === c.clave) hacer.push('Responder el ' + (p.tipo === 'adicional' ? 'adicional' : 'presupuesto') + ' de ' + quien + ': ' + c.pesos(p.monto));
+    if (p.estado === 'aprobado' && p.anticipo && !p.pagado) hacer.push('Pagar el anticipo de ' + p.nombre + ', o anotarlo si ya se pagó: ' + c.pesos(p.anticipo));
+  });
+  if (cerrado) return { hacer: hacer, espera: '', quieto: 0 };
+  let espera = '';
+  if (t.prov_enviado) {
+    const chat = notas.filter(n => n.prov === c.clave), ult = chat[chat.length - 1];
+    const suyo = x => x.prov === c.clave && ms(x.at) >= ms(t.prov_enviado);
+    const paso = !!t.prov_visita && !t.prov_fue && t.prov_visita <= c.reloj.slice(0, t.prov_visita.length);
+    const dio = t.prov_estado || (t.visitas || []).some(suyo) || pres.some(suyo) || (t.fotos || []).concat(notas).some(x => x.de === 'prov' && suyo(x));
+    if (t.prov_estado === 'no_puede') hacer.push('Elegir otro proveedor: ' + quien + ' no puede');
+    else if (t.prov_estado === 'terminado') hacer.push('Revisar el trabajo de ' + quien + ' y cerrar el reclamo');
+    else {
+      if (ult && ult.de === 'prov') hacer.push('Contestarle a ' + quien);
+      if (paso) hacer.push('Confirmar con ' + quien + ' si fue el ' + c.fecha(t.prov_visita));
+      else if (t.prov_fue === 'no') hacer.push('Pedirle otra fecha a ' + quien + ': no fue el ' + c.fecha(t.prov_visita));
+      else if (!dio && c.ahora - ms(t.prov_enviado) >= (c.plazos[t.priority] || 48) * 36e5) hacer.push('Insistirle a ' + quien + ': no respondió');
+      else if (t.prov_estado === 'aceptado' && !t.prov_visita) hacer.push('Pedirle fecha de visita a ' + quien);
+      espera = t.prov_visita && !t.prov_fue && !paso ? 'visita de ' + quien + ' el ' + c.fecha(t.prov_visita)
+        : t.prov_estado === 'en_curso' || t.prov_fue ? quien + ' está trabajando' : 'respuesta de ' + quien;
+    }
+  } else if (!hacer.length) hacer.push(t.proveedor ? 'Hablar con ' + quien + ', o mandárselo por la app' : 'Definir quién lo resuelve y la próxima acción');
+  const mov = [t.updated_at, t.submitted].concat(notas.concat(t.fotos || [], t.visitas || [], pres).map(x => x.at)).map(ms);
+  return { hacer: hacer, espera: hacer.length ? '' : espera, quieto: Math.max(0, Math.floor((c.ahora - Math.max.apply(null, mov)) / 864e5)) };
+}
+const acciones = t => accionesDe(t, {ahora:Date.now(), reloj:calHoy()+" "+new Date().toTimeString().slice(0,5), clave:claveNombre(t.proveedor), plazos:plazos, pesos:pesos, fecha:fmtVisita});
+function panelAcciones(t){
+  if(!esOficina()) return "";
+  const a = acciones(t), l = a.hacer;
+  if(!l.length && !a.espera) return "";
+  return '<div class="banner rep hac"><div>'+(l.length ? '<b>Para hacer</b><ul class="hacer">'+l.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>' : 'Nada para hacer por ahora. En espera: '+esc(a.espera)+'.')+'</div></div>';
+}
+
+/* ================= presupuestos ================= */
+const pesos = n => "$ "+Number(n).toLocaleString("es-AR",{minimumFractionDigits:Number(n)%1?2:0, maximumFractionDigits:2});
+const presPend = t => (t.presupuesto||[]).filter(p=>p.estado==="pendiente" && p.prov===claveNombre(t.proveedor) && t.status!=="resolved");
+const presDeuda = t => (t.presupuesto||[]).filter(p=>p.estado==="aprobado" && p.anticipo && !p.pagado);
+const esAdicional = p => p.tipo==="adicional";
+let presMotivo = {};   /* cid -> motivo de rechazo a medio escribir */
+/* lo aprobado, por proveedor: el presupuesto mas los adicionales */
+function totalAprobado(l){
+  const ok = l.filter(p=>p.estado==="aprobado"), suma = x => x.reduce((s,p)=>s+Number(p.monto||0),0);
+  return ok.map(p=>p.prov).filter((v,i,a)=>a.indexOf(v)===i).map(function(k){
+    const m = ok.filter(p=>p.prov===k), ad = m.filter(esAdicional), base = m.filter(p=>!esAdicional(p));
+    if(!ad.length) return "";
+    return '<div class="pres ptotal"><div class="pres-h"><b>Total aprobado: '+pesos(suma(m))+'</b></div><p class="phint">'+esc(m[0].nombre)+'. '
+      + (base.length ? 'Presupuesto '+pesos(suma(base))+' + adicionales '+pesos(suma(ad)) : 'Son todos adicionales: el presupuesto no está aprobado en la app')+'.</p></div>';
+  }).join("");
+}
+/* El PDF se abre en otra pestaña. La pestaña se pide antes de ir a buscarlo, porque
+   despues el navegador la toma por publicidad y la bloquea. */
+async function abrirArchivo(t, b){
+  const id = b.dataset.arch, bajar = !!b.dataset.bajar;
+  const a = [].concat.apply([],(t.presupuesto||[]).map(p=>p.archivos||[])).find(x=>x.id===id); if(!a) return;
+  const pest = !bajar && /\.pdf$/.test(a.nombre) ? window.open("","_blank") : null;
+  if(pest) pest.document.title = "Cargando…";
+  toast("Buscando el archivo…");
+  try{
+    const d = await api("archivo_ver", {ticket_id:t.id, archivo_id:id});
+    if(!/^(application\/pdf|image\/(jpeg|png))$/.test(d.mime)) throw new Error("Ese archivo no se puede abrir");
+    if(!bajar && d.mime!=="application/pdf"){ $("#verFoto img").src = "data:"+d.mime+";base64,"+d.datos; $("#verFoto").classList.add("on"); return; }
+    const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(d.datos), c=>c.charCodeAt(0))], {type:d.mime}));
+    if(pest && !pest.closed) pest.location.href = url;
+    else{ const l = document.createElement("a"); l.href = url; l.download = a.nombre; document.body.appendChild(l); l.click(); l.remove(); }
+    setTimeout(()=>URL.revokeObjectURL(url), 600000);
+  }catch(e){ if(pest) pest.close(); if(e.message!=="sesion") toast(e.message==="offline"?"Sin conexión: probá de nuevo":e.message, 5000); }
+}
+function panelPresupuestos(t){
+  const l = (t.presupuesto||[]).filter(p=>p.estado!=="reemplazado"); if(!l.length) return "";
+  const EST = {pendiente:"Por aprobar", aprobado:"Aprobado", rechazado:"Rechazado"}, ofi = esOficina();
+  return totalAprobado(l) + l.slice().reverse().map(function(p){
+    let h = '<div class="pres"><div class="pres-h"><b>'+(esAdicional(p)?'Adicional: ':'')+pesos(p.monto)+'</b><span class="'+p.estado+'">'+EST[p.estado]+'</span></div>'+(p.detalle?'<p>'+esc(p.detalle)+'</p>':'')
+      + (p.archivos||[]).map(a=>'<div class="parch"><button class="lnk" data-arch="'+esc(a.id)+'">'+esc(a.nombre)+'</button><button class="lnk" data-arch="'+esc(a.id)+'" data-bajar="1" aria-label="Descargar '+esc(a.nombre)+'">Descargar</button></div>').join("")
+      + '<p class="phint">'+esc(p.nombre)+', '+fmtShort(p.at)+(p.resuelto?'. '+EST[p.estado]+' por '+esc(p.resuelto.by):'')+(p.motivo?'. '+esc(p.motivo):'')+'</p>'
+      + '<p class="phint">'+(p.anticipo ? 'Pide un anticipo de <b>'+pesos(p.anticipo)+'</b>'+(p.pagado?', pagado el '+fmtDate(p.pagado.fecha)+' (lo anotó '+esc(p.pagado.by)+')':(p.estado==="aprobado"?', sin pagar':''))+'.' : 'Sin anticipo.')+'</p>';
+    if(ofi && p.estado==="pendiente" && t.status!=="resolved"){
+      h += presMotivo[p.cid]===undefined ? '<div class="pfila"><button class="btn primary" data-pres="si" data-cid="'+esc(p.cid)+'">Aprobar</button><button class="btn" data-pres="no" data-cid="'+esc(p.cid)+'">Rechazar</button></div>'
+        : '<textarea class="inp" data-motivo="'+esc(p.cid)+'" aria-label="Motivo" placeholder="Por qué. Lo ve el proveedor." style="min-height:52px;margin-top:8px">'+esc(presMotivo[p.cid])+'</textarea>'
+          + '<div class="pfila"><button class="btn primary" data-pres="mandar" data-cid="'+esc(p.cid)+'">Rechazar y avisarle</button><button class="btn" data-pres="volver" data-cid="'+esc(p.cid)+'">Volver</button></div>';
+    }
+    if(ofi && p.estado==="aprobado" && p.anticipo) h += p.pagado ? '<div class="pfila"><button class="btn" data-pres="deshacer" data-cid="'+esc(p.cid)+'">No se pagó, corregir</button></div>'
+      : '<div class="pfila"><input class="inp" type="date" data-fecha="'+esc(p.cid)+'" aria-label="Fecha del pago" max="'+todayISO()+'" value="'+todayISO()+'" style="width:auto"><button class="btn" data-pres="pago" data-cid="'+esc(p.cid)+'">Anotar que se pagó</button></div>';
+    return h+'</div>';
+  }).join("");
+}
+function clicPresupuesto(t, b){
+  const cid = b.dataset.cid, que = b.dataset.pres, cual = (t.presupuesto||[]).some(p=>p.cid===cid && esAdicional(p)) ? "Adicional" : "Presupuesto";
+  if(que==="no"){ presMotivo[cid] = ""; renderDetail(); $('[data-motivo="'+cid+'"]').focus(); return; }
+  if(que==="volver"){ delete presMotivo[cid]; renderDetail(); return; }
+  const mail = r => ({enviado:" También le avisamos por mail.", sin_mail:" No tiene mail cargado: lo ve cuando entra.", fallo:" El mail no salió: lo ve cuando entra."}[r.mail]||"");
+  if(que==="si") accionProv(t, "pres_resolver", {cid:cid, aprobar:true}, r=>toast(cual+" aprobado."+mail(r), 3500));
+  if(que==="mandar"){
+    const m = (presMotivo[cid]||"").trim(); if(!m){ $('[data-motivo="'+cid+'"]').focus(); toast("Contale por qué"); return; }
+    accionProv(t, "pres_resolver", {cid:cid, aprobar:false, motivo:m}, r=>{ delete presMotivo[cid]; toast(cual+" rechazado."+mail(r), 3500); });
+  }
+  if(que==="pago") accionProv(t, "pres_pago", {cid:cid, pagado:true, fecha:$('[data-fecha="'+cid+'"]').value}, ()=>toast("Anticipo anotado como pagado"));
+  if(que==="deshacer" && confirm("¿Sacar la anotación de que se pagó el anticipo? El proveedor lo ve.")) accionProv(t, "pres_pago", {cid:cid, pagado:false}, ()=>toast("Corregido"));
 }
 
 /* ================= usuarios ================= */
@@ -2374,6 +2871,7 @@ function claveNueva(){
   return Array.from(n, x=>abc[x%abc.length]).join("");
 }
 function formUsuario(u){
+  const suyos = k => String(u&&u[k]||"").split(",").map(s=>s.trim());
   const tiene = u ? String(u.edificios).split(",").map(claveNombre) : [];
   $("#uTitulo").textContent = u ? u.nombre : "Nuevo usuario";
   $("#uLead").textContent = u ? "Entra con: "+u.usuario : "";
@@ -2383,6 +2881,8 @@ function formUsuario(u){
       + '<div class="fld"><label for="uUsuario">Usuario para entrar</label><input class="inp" id="uUsuario" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ej. plomeria.lopez"></div></div>')
     + '<div class="fld" id="uCajaEdif"><label>Edificios que ve</label><div class="uedif">'
     + genteEdif.map(e=>'<label><input type="checkbox" value="'+esc(e)+'"'+(tiene.indexOf(claveNombre(e))>=0?" checked":"")+'>'+esc(e)+'</label>').join("")+'</div></div>'
+    + '<div id="uCajaProv"><div class="fld"><label>Qué hace</label><div class="uedif" id="uRubros">'+RUBROS.map(r=>'<label><input type="checkbox" value="'+esc(r)+'"'+(suyos("rubros").indexOf(r)>=0?" checked":"")+'>'+esc(r)+'</label>').join("")+'</div></div>'
+    + (listaZonas().length?'<div class="fld"><label>Zonas donde trabaja. Sin marcar, todas</label><div class="uedif" id="uZonas">'+listaZonas().map(r=>'<label><input type="checkbox" value="'+esc(r)+'"'+(suyos("zonas").indexOf(r)>=0?" checked":"")+'>'+esc(r)+'</label>').join("")+'</div></div>':'')+'</div>'
     + '<div class="grid2"><div class="fld"><label for="uTel">Celular</label><input class="inp" id="uTel" autocomplete="off" placeholder="11 1234 5678" value="'+esc(u?u.telefono:"")+'"></div>'
     + '<div class="fld" id="uCajaMail"><label for="uMail">Mail</label><input class="inp" id="uMail" type="email" autocomplete="off" placeholder="Para avisarle de trabajos nuevos" value="'+esc(u?u.mail||"":"")+'"></div></div><div class="grid2">'
     + '<div class="fld"><label for="uClave">'+(u?"Cambiar la contraseña":"Contraseña")+'</label><div class="linkrow"><input class="inp" id="uClave" autocomplete="off" spellcheck="false" placeholder="'+(u?"Dejala vacía para no cambiarla":"8 caracteres o más")+'"><button class="btn" type="button" id="uGenerar">Generar</button></div></div></div>'
@@ -2392,8 +2892,9 @@ function formUsuario(u){
   const pintar = function(){
     const r = $("#uRol").value;
     $("#uDice").textContent = ROLES.find(x=>x.id===r).dice;
-    $("#uCajaEdif").hidden = r!=="mantenimiento";
-    $("#uCajaMail").hidden = r!=="proveedor";
+    $("#uCajaEdif").hidden = r!=="mantenimiento"; $("#uCajaProv").hidden = r!=="proveedor";
+    $("#uCajaMail").hidden = r!=="proveedor" && r!=="admin";
+    $("#uMail").placeholder = r==="admin" ? "Para recibir la agenda del domingo" : "Para avisarle de trabajos nuevos";
   };
   pintar();
   $("#uRol").addEventListener("change", pintar);
@@ -2403,7 +2904,8 @@ function formUsuario(u){
     const clave = $("#uClave").value, rol = $("#uRol").value;
     const d = {nuevo:!u, usuario:u?u.usuario:$("#uUsuario").value.trim().toLowerCase(), nombre:u?u.nombre:$("#uNombre").value.trim(), rol:rol,
       edificios:$$("#uCajaEdif input:checked").map(x=>x.value).join(", "), telefono:$("#uTel").value.trim(), mail:$("#uMail").value.trim(),
-      activo:u?$("#uActivo").checked:true, password:clave};
+      rubros:$$("#uRubros input:checked").map(x=>x.value).join(", "), activo:u?$("#uActivo").checked:true, password:clave};
+    if($("#uZonas")) d.zonas = $$("#uZonas input:checked").map(x=>x.value).join(", ");
     this.disabled = true; $("#uErr").textContent = "";
     try{
       recibirGente(await api("usuario_guardar", d));
@@ -2433,222 +2935,350 @@ function usuarioListo(d){
 $("#verFoto").addEventListener("click", ()=>$("#verFoto").classList.remove("on"));
 
 
-/* ================= render: dashboard ================= */
-const STATUS_COLOR = {open:"var(--open)", progress:"var(--progress)", resolved:"var(--resolved)"};
-const PRI_COLOR    = {urgent:"var(--alert)", high:"var(--open)", medium:"var(--progress)", low:"var(--text-3)"};
+/* ================= render: panel =================
+   Tres preguntas, en este orden: que hay que mover hoy, como venimos y donde estan los
+   problemas. Un numero lleva a la lista de esos reclamos; una fila de edificio, falla,
+   proveedor o responsable filtra el panel entero.                                    */
+const PERIODOS = [{id:"4s", label:"4 semanas"}, {id:"3m", label:"3 meses"}, {id:"12m", label:"12 meses"}];
+const PER_KEY = "ticketflow.periodo";
+const panel = {periodo:"4s", grupo:"todo", orden:"tarde", todosEdif:false};
+try{ const p = localStorage.getItem(PER_KEY); if(PERIODOS.some(x=>x.id===p)) panel.periodo = p; }catch(e){}
 
-function avg(nums){ return nums.length ? nums.reduce((a,b)=>a+b,0)/nums.length : null; }
-function oneDec(n){ return (Math.round(n*10)/10).toString(); }
+const isoDe = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+/* el dia en hora local: un cierre a las 22 hs viene del servidor con fecha UTC del dia siguiente */
+const diaDe = v => { const s = String(v||""); if(s.length<=10) return s; const d = new Date(s); return isNaN(d) ? s.slice(0,10) : isoDe(d); };
+const correr = (iso,n) => { const d = new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return isoDe(d); };
+const abierto = t => t.status!=="resolved";
+const cerroEl = t => abierto(t) || cerradoPorBaja(t) ? "" : diaDe(t.resolvedAt);
+/* dias que le quedan antes de pasarse; negativo = ya se paso */
+const leQuedan = t => pri(t.priority).days - ageDays(t.submitted);
+const demora = t => daysBetween(t.submitted, cerroEl(t));
+const plural = (n,uno,varios) => n+" "+(n===1?uno:varios);
+function mediana(l){ if(!l.length) return null; const s = l.slice().sort((a,b)=>a-b), m = s.length>>1; return s.length%2 ? s[m] : (s[m-1]+s[m])/2; }
+const unDec = n => (Math.round(n*10)/10).toLocaleString("es-AR");
+/* abiertos al terminar ese dia */
+const abiertosAl = (l,dia) => l.filter(t=>t.submitted<=dia && (abierto(t) || diaDe(t.resolvedAt)>dia)).length;
 
-/* `sel` is the currently chosen key in this panel, or null. Everything is clickable;
-   the chosen one is marked and the rest are dimmed. */
-function donutHTML(parts, total, midLabel, sel, attr){
-  const R = 48, C = 2*Math.PI*R;
-  let off = 0, segs = "";
-  parts.forEach(function(p){
-    if(!p.n) return;
-    const len = total ? C*p.n/total : 0;
-    const dim = sel && sel!==p.id;
-    segs += '<circle class="seg" data-'+attr+'="'+esc(p.id)+'" cx="60" cy="60" r="'+R+'" fill="none"'
-         + ' stroke="'+p.color+'" stroke-width="14" opacity="'+(dim?".3":"1")+'"'
-         + ' stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'"'
-         + ' stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 60 60)"><title>'+esc(p.label)+'</title></circle>';
-    off += len;
+/* tramos: las barras del grafico. desde/hasta: lo que cubre el periodo entero. */
+function periodo(){
+  const hoy = calHoy(), tramos = [];
+  if(panel.periodo==="12m"){
+    const a = new Date();
+    for(let i=11;i>=0;i--){
+      const d = new Date(a.getFullYear(), a.getMonth()-i, 1), f = isoDe(new Date(a.getFullYear(), a.getMonth()-i+1, 0));
+      tramos.push({desde:isoDe(d), hasta:f>hoy?hoy:f, label:d.toLocaleDateString("es-AR",{month:"short"}), dice:d.toLocaleDateString("es-AR",{month:"long",year:"numeric"})});
+    }
+  }else for(let i=(panel.periodo==="3m"?13:4)-1;i>=0;i--){
+    const f = correr(hoy,-7*i), d = correr(f,-6);
+    tramos.push({desde:d, hasta:f, label:fmtShort(d), dice:"Del "+fmtShort(d)+" al "+fmtShort(f)});
+  }
+  const desde = tramos[0].desde, largo = daysBetween(desde, hoy)+1;
+  return {desde:desde, hasta:hoy, tramos:tramos, antes:{desde:correr(desde,-largo), hasta:correr(desde,-1)},
+    label:PERIODOS.find(x=>x.id===panel.periodo).label};
+}
+const entre = (dia,p) => !!dia && dia>=p.desde && dia<=p.hasta;
+
+/* Los textos salen de accionesDe(), que es igual a la del mail diario y no se toca:
+   aca solo se reparte cada uno en su grupo. */
+const GRUPOS = [
+  {id:"decidir", label:"Decidir y pagar",   re:/^(Responder el (presupuesto|adicional)|Pagar el anticipo)/},
+  {id:"cerrar",  label:"Revisar y cerrar",  re:/^Revisar el trabajo/},
+  {id:"mover",   label:"Seguir al proveedor",re:/^(Elegir otro proveedor|Contestarle a|Confirmar con|Pedirle|Insistirle)/},
+  {id:"definir", label:"Definir quién va",  re:/^(Hablar con|Definir quién)/},
+  {id:"anotada", label:"Lo que anotaron",   re:/^/}
+];
+const grupoDe = (t,txt) => txt===t.proxima_accion ? "anotada" : GRUPOS.find(g=>g.re.test(txt)).id;
+const enGrupo = (t,g) => esOficina() && acciones(t).hacer.some(x=>grupoDe(t,x)===g);
+function pelota(t){
+  const a = acciones(t);
+  return a.hacer.length || !a.espera ? "nosotros" : /^visita de/.test(a.espera) ? "visita" : "proveedor";
+}
+
+const FLECHA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 6 6 6-6 6"/></svg>';
+const tarjeta = (titulo,sub,cuerpo,extra) => '<section class="dx-card"><header><div><h4>'+titulo+'</h4>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(extra||"")+'</header>'+cuerpo+'</section>';
+const vacio = txt => '<p class="dx-vacio">'+txt+'</p>';
+const elegido = (dim,v) => ui[dim]==="all" ? "" : (ui[dim]===v ? " on" : " dim");
+const aria = (dim,v) => ' aria-pressed="'+(ui[dim]===v)+'"';
+
+/* cuanto le queda, en palabras */
+function plazoTxt(t){
+  const q = leQuedan(t);
+  return q<0 ? {c:"mal", x:"Pasado hace "+plural(-q,"día","días")} : q===0 ? {c:"ojo", x:"Vence hoy"} : {c:q<=3?"ojo":"", x:"Vence en "+plural(q,"día","días")};
+}
+
+function cartaHacer(list){
+  const orden = {urgent:0, high:1, medium:2, low:3};
+  /* mismo orden que el mail de la mañana: prioridad y despues antiguedad */
+  const filas = list.map(t=>({t:t, l:acciones(t).hacer})).filter(x=>x.l.length)
+    .sort((a,b)=>(orden[a.t.priority]-orden[b.t.priority]) || (a.t.submitted<b.t.submitted?-1:1));
+  const cuantos = g => filas.filter(x=>x.l.some(a=>grupoDe(x.t,a)===g)).length;
+  if(panel.grupo!=="todo" && !cuantos(panel.grupo)) panel.grupo = "todo";
+  const g = panel.grupo, ver = filas.filter(x=>g==="todo" || x.l.some(a=>grupoDe(x.t,a)===g));
+  const tab = (id,l,n) => '<button class="dx-tab'+(g===id?" on":"")+'" data-grupo="'+id+'" aria-pressed="'+(g===id)+'">'+l+' <b>'+n+'</b></button>';
+  let h = filas.length ? '<div class="dx-tabs">'+tab("todo","Todo",filas.length)+GRUPOS.map(x=>[x,cuantos(x.id)]).filter(x=>x[1]).map(x=>tab(x[0].id,x[0].label,x[1])).join("")+'</div>' : "";
+  h += ver.slice(0,8).map(function(x){
+    const t = x.t, p = plazoTxt(t), l = g==="todo" ? x.l : x.l.filter(a=>grupoDe(t,a)===g);
+    const u = provUsuario(t), wa = l.some(a=>grupoDe(t,a)==="mover" && !/^Elegir otro/.test(a)) && u && telWa(u.telefono);
+    return '<div class="dx-fila"><button class="dx-ir" data-go="'+esc(t.id)+'"><span class="dx-que"><b>'+l.map(esc).join('</b><b>')+'</b>'
+      + '<span>'+esc(numero(t)+" · "+(t.location||"Sin edificio")+" · "+tituloDe(t))+'</span></span>'
+      + '<span class="dx-cuando">'+priHTML(t.priority)+(abierto(t)?'<span class="'+p.c+'">'+p.x+'</span>':'<span>Ya resuelto</span>')+'</span></button>'
+      + (wa?'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+encodeURIComponent(textoWa(t))+'" aria-label="Escribirle por WhatsApp a '+esc(t.proveedor)+'">WhatsApp</a>':'')+'</div>';
+  }).join("");
+  if(!filas.length) h += vacio(list.some(abierto) ? "No hay nada para mover. Lo abierto está en manos de los proveedores." : "No hay reclamos abiertos.");
+  if(ver.length>8) h += '<button class="dx-mas" data-ver="'+(g==="todo"?"hacer":"g_"+g)+'">Ver los '+ver.length+FLECHA+'</button>';
+  return tarjeta("Para hacer", "Primero lo más urgente y, después, lo más viejo", h);
+}
+
+function cartaVisitas(list){
+  const hoy = calHoy(), fin = correr(hoy,6), c = [];
+  list.forEach(function(t){
+    if(!t.prov_enviado || !abierto(t) || t.prov_estado==="terminado" || t.prov_estado==="no_puede") return;
+    calDe([], t.prov_visita, t.prov_fue, true).forEach(v=>{ if(v.como==="agendada" && v.dia<=fin) c.push({t:t, dia:v.dia, hora:v.hora}); });
   });
-  if(!total) segs = '<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="var(--surface-3)" stroke-width="14"/>';
-
-  return '<div class="donut"><div class="ring"><svg viewBox="0 0 120 120">'+segs+'</svg>'
-    + '<div class="mid"><b>'+total+'</b><span>'+midLabel+'</span></div></div>'
-    + '<div class="keys">'+parts.map(function(p){
-        const on = sel===p.id, dim = sel && !on;
-        return '<button class="key'+(on?" on":"")+(dim?" dim":"")+'" data-'+attr+'="'+esc(p.id)+'">'
-          + '<em style="background:'+p.color+'"></em>'
-          + '<span class="kl">'+esc(p.label)+'</span><span class="kv">'+p.n+'</span></button>';
-      }).join("")+'</div></div>';
+  c.sort((a,b)=>(a.dia+(a.hora||"99"))<(b.dia+(b.hora||"99"))?-1:1);
+  let dia = "", h = c.slice(0,7).map(function(x){
+    let r = "";
+    if(x.dia!==dia){ dia = x.dia; r = '<h5>'+(dia===hoy?"Hoy":dia===correr(hoy,1)?"Mañana":new Date(dia+"T12:00:00").toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"short"}))+'</h5>'; }
+    return r+'<button class="dx-cita" data-go="'+esc(x.t.id)+'"><b>'+(x.hora||"Sin hora")+'</b><span><strong>'+esc(x.t.location||x.t.id)+'</strong>'+esc(tituloDe(x.t)+" · "+x.t.proveedor)+'</span></button>';
+  }).join("");
+  if(c.length>7) h += '<p class="dx-vacio">y '+(c.length-7)+' más en el calendario</p>';
+  return tarjeta("Visitas de los próximos 7 días", c.length?plural(c.length,"visita agendada","visitas agendadas"):"", h||vacio("No hay visitas agendadas."),
+    '<button class="dx-link" data-calendario="1">Calendario'+FLECHA+'</button>');
 }
 
-function barListHTML(rows, sel, attr){
-  if(!rows.length) return '<div class="dempty">Nada para mostrar.</div>';
-  const max = Math.max.apply(null, rows.map(r=>r.total)) || 1;
-  return '<div class="barlist">' + rows.map(function(r){
-    const on = sel===r.id, dim = sel && !on;
-    const segs = r.parts.filter(p=>p.n>0).map(function(p){
-      return '<i style="width:'+(p.n/max*100)+'%;background:'+p.color+'"></i>';
-    }).join("");
-    return '<button class="barrow'+(on?" on":"")+(dim?" dim":"")+'" data-'+attr+'="'+esc(r.id)+'">'
-      + '<span class="bl" title="'+esc(r.label)+'">'+esc(r.label)+'</span>'
-      + '<span class="bn">'+r.note+'</span>'
-      + '<span class="track">'+segs+'</span></button>';
-  }).join("") + '</div>';
+function cartaPelota(ab){
+  const n = {nosotros:0, proveedor:0, visita:0};
+  ab.forEach(t=>{ n[pelota(t)]++; });
+  return tarjeta("De quién depende cada abierto", "", '<div class="dx-barras">'+[["nosotros","De nosotros","b_nosotros"],["proveedor","Del proveedor","b_proveedor"],["visita","Visita agendada","b_visita"]].map(function(x){
+    return '<button class="dx-barra" data-ver="'+x[2]+'"'+(n[x[0]]?"":" disabled")+'><span>'+x[1]+'</span><i><u style="width:'+(ab.length?n[x[0]]/ab.length*100:0)+'%"></u></i><b>'+n[x[0]]+'</b></button>';
+  }).join("")+'</div>');
 }
 
-const STATUS_LEGEND = '<div class="legend">'
-  + STATUSES.map(s=>'<span><em style="background:'+STATUS_COLOR[s.id]+'"></em>'+s.label+'</span>').join("")
-  + '</div>';
+function dato(ver, label, valor, unidad, sub, clase){
+  return '<button class="dx-dato'+(clase?" "+clase:"")+'"'+(ver?' data-ver="'+ver+'"':' disabled')+'><span class="k">'+label+'</span><span class="v">'+valor+(unidad?'<small>'+unidad+'</small>':'')+'</span><span class="s">'+sub+'</span></button>';
+}
+/* contra el periodo anterior, solo si habia con que comparar */
+function contra(ahora, antes, cuantos, unidad, mejorBaja){
+  if(cuantos<3 || antes===null || ahora===null) return "";
+  const d = Math.round((ahora-antes)*10)/10;
+  if(!d) return "Igual que el período anterior";
+  return '<em class="'+((d<0)===mejorBaja?"bien":"mal")+'">'+(d>0?"▲":"▼")+" "+unDec(Math.abs(d))+unidad+'</em> que el período anterior';
+}
+
+function cartaPlazos(ab){
+  const MIN = -21, MAX = 30, ANCHO = MAX-MIN+1, pos = d => (d-MIN+.5)/ANCHO*100;
+  let h = '<div class="dx-mapa">';
+  PRIORITIES.forEach(function(p){
+    const pilas = {};
+    ab.filter(t=>t.priority===p.id).sort((a,b)=>a.submitted<b.submitted?-1:1).forEach(function(t){
+      const d = Math.max(MIN, Math.min(MAX, -leQuedan(t))); (pilas[d]=pilas[d]||[]).push(t);
+    });
+    const alto = Math.max.apply(null, [1].concat(Object.keys(pilas).map(d=>Math.min(6,pilas[d].length))));
+    h += '<div class="dx-carril"><span>'+p.label+'<small>'+p.days+' días</small></span><div style="height:'+(alto*15+12)+'px">';
+    Object.keys(pilas).map(Number).sort((a,b)=>a-b).forEach(function(d){
+      pilas[d].slice(0,6).forEach(function(t,i){
+        const resto = i===5 && pilas[d].length>6 ? pilas[d].length-5 : 0, z = plazoTxt(t);
+        const tip = resto ? resto+" reclamos más en este punto" : numero(t)+" · "+(t.location||"Sin edificio")+"\n"+tituloDe(t)+"\n"+z.x+", abierto hace "+plural(ageDays(t.submitted),"día","días");
+        h += '<button class="dx-punto '+z.c+(resto?" resto":"")+'" style="left:'+pos(d).toFixed(2)+'%;bottom:'+(6+i*15)+'px" '
+          + (resto?'data-ver="active" data-pri1="'+p.id+'"':'data-go="'+esc(t.id)+'"')+' data-tip="'+esc(tip)+'" aria-label="'+esc(tip.replace(/\n/g,". "))+'">'+(resto?"+"+resto:"")+'</button>';
+      });
+    });
+    h += '</div></div>';
+  });
+  h += '<div class="dx-carril eje"><span></span><div>'+[[-20,"faltan 20"],[-10,"faltan 10"],[0,"vence hoy"],[10,"10 pasado"],[20,"20"],[30,"30 o más"]]
+    .map(x=>'<span style="left:'+pos(x[0]).toFixed(2)+'%"'+(x[0]===0?' class="hoy"':'')+'>'+x[1]+'</span>').join("")+'</div></div></div>'
+    + '<div class="dx-ley"><span><i class="dx-m"></i>En plazo</span><span><i class="dx-m ojo"></i>Vence en 3 días o menos</span><span><i class="dx-m mal"></i>Fuera de plazo</span></div>';
+  return tarjeta("Cada abierto contra su plazo", "Un punto es un reclamo. A la derecha de la línea, los que ya se pasaron", ab.length?h:vacio("No hay reclamos abiertos."));
+}
+
+function cartaFlujo(list, P){
+  const f = P.tramos.map(x=>({x:x, e:list.filter(t=>entre(t.submitted,x)).length, s:list.filter(t=>entre(cerroEl(t),x)).length, q:abiertosAl(list,x.hasta)}));
+  const tope = Math.max.apply(null, [1].concat(f.map(x=>Math.max(x.e,x.s)))), paso = tope<=4?1:tope<=10?2:tope<=25?5:Math.ceil(tope/50)*10, max = Math.ceil(tope/paso)*paso;
+  let h = '<div class="dx-flujo"><div class="dx-ejey">';
+  for(let v=0;v<=max;v+=paso) h += '<span style="bottom:'+(v/max*100)+'%">'+v+'</span>';
+  h += '</div><div class="dx-cols">'; for(let v=0;v<=max;v+=paso) h += '<hr style="bottom:'+(v/max*100)+'%">';
+  h += f.map(function(x){
+    const tip = x.x.dice+"\nEntraron: "+x.e+"\nSe resolvieron: "+x.s+"\nAbiertos al final: "+x.q;
+    return '<div class="dx-col" tabindex="0" role="img" data-tip="'+esc(tip)+'" aria-label="'+esc(tip.replace(/\n/g,". "))+'"><i class="e" style="height:'+(x.e/max*100)+'%"></i><i class="s" style="height:'+(x.s/max*100)+'%"></i></div>';
+  }).join("")+'</div></div>';
+  const cada = f.length>6 ? 3 : 1;
+  h += '<div class="dx-pie"><span></span><div>'+f.map((x,i)=>'<span>'+((f.length-1-i)%cada?"":x.x.label)+'</span>').join("")+'</div></div>'
+    + '<div class="dx-pie n"><span>Abiertos</span><div>'+f.map(x=>'<span>'+x.q+'</span>').join("")+'</div></div>'
+    + '<div class="dx-ley"><span><i class="dx-m e"></i>Entraron</span><span><i class="dx-m s"></i>Se resolvieron</span></div>';
+  return tarjeta("Entradas y salidas", panel.periodo==="12m"?"Por mes. Abajo, cuántos quedaron abiertos al final":"Por semana. Abajo, cuántos quedaron abiertos al final", h);
+}
+
+function cartaEdificios(P){
+  const todos = subset(["view","building"]), m = {};
+  todos.forEach(t=>{ const b = buildingOf(t); (m[b]=m[b]||[]).push(t); });
+  const filas = Object.keys(m).map(function(b){
+    const l = m[b], ab = l.filter(abierto), r = l.filter(t=>entre(cerroEl(t),P));
+    return {b:b, ab:ab.length, tarde:ab.filter(isOverdue).length, hacer:esOficina()?l.filter(t=>acciones(t).hacer.length).length:0,
+      nuevos:l.filter(t=>entre(t.submitted,P)).length, dias:mediana(r.map(demora)), plata:aprobadoEn(l,P)};
+  }).filter(x=>x.ab || x.nuevos || x.dias!==null || x.b===ui.building);
+  const o = panel.orden;
+  filas.sort((a,b)=>o==="b" ? a.b.localeCompare(b.b,"es") : ((b[o]===null?-1:b[o])-(a[o]===null?-1:a[o])) || b.ab-a.ab || a.b.localeCompare(b.b,"es"));
+  const cols = [["b","Edificio"],["ab","Abiertos"],["tarde","Fuera de plazo"]].concat(esOficina()?[["hacer","Para hacer"]]:[], [["nuevos","Nuevos"],["dias","Días en resolver"]], filas.some(x=>x.plata)?[["plata","Aprobado"]]:[]);
+  const max = Math.max.apply(null,[1].concat(filas.map(x=>x.ab))), ver = panel.todosEdif ? filas : filas.filter((x,i)=>i<8 || x.b===ui.building);
+  const celda = (x,c) => c==="ab" ? '<span class="dx-mini"><i style="width:'+(x.ab/max*100)+'%"></i></span><span class="dx-n">'+x.ab+'</span>' : c==="dias" ? (x.dias===null?"—":unDec(x.dias)) : c==="plata" ? (x.plata?pesos(x.plata):"—") : (x[c]||"—");
+  let h = '<div class="dx-tabla"><table><thead><tr>'+cols.map(c=>'<th'+(o===c[0]?' aria-sort="'+(c[0]==="b"?"ascending":"descending")+'"':'')+'><button data-orden="'+c[0]+'">'+c[1]+(o===c[0]?'\u00a0↓':'')+'</button></th>').join("")+'</tr></thead><tbody>'
+    + ver.map(x=>'<tr class="'+elegido("building",x.b)+'" data-bld="'+esc(x.b)+'">'+cols.map(c=>c[0]==="b"
+        ? '<th scope="row"><button data-bld="'+esc(x.b)+'"'+aria("building",x.b)+'>'+esc(x.b)+'</button>'+(zonaEdif(x.b)?'<small>'+esc(zonaEdif(x.b))+'</small>':'')+'</th>'
+        : '<td'+(c[0]==="tarde"&&x.tarde?' class="mal"':'')+'>'+celda(x,c[0])+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+  if(filas.length>8) h += '<button class="dx-mas" data-todos="1">'+(panel.todosEdif?"Ver menos":"Ver los "+filas.length+" edificios")+'</button>';
+  return tarjeta("Edificios", "Tocá uno para ver el panel solo de ese edificio", filas.length?h:vacio("Sin reclamos en este recorte."));
+}
+
+function cartaFallas(P){
+  const l = subset(["view","falla"]).filter(t=>entre(t.submitted,P) && !t.vinculado), n = {};
+  l.forEach(t=>{ const f = fallaDe(t)||SIN_FALLA; n[f]=(n[f]||0)+1; });
+  if(ui.falla!=="all" && !n[ui.falla]) n[ui.falla] = 0;
+  const f = Object.keys(n).sort((a,b)=>(a===SIN_FALLA)-(b===SIN_FALLA) || n[b]-n[a]), max = Math.max.apply(null,[1].concat(f.map(x=>n[x])));
+  return tarjeta("Qué falla más", "Reclamos nuevos, últimos "+P.label, f.length ? '<div class="dx-barras">'+f.slice(0,9).map(x=>'<button class="dx-barra'+elegido("falla",x)+'" data-falla="'+esc(x)+'"'+aria("falla",x)
+    +'><span>'+esc(fallaLabel(x))+'</span><i><u style="width:'+(n[x]/max*100)+'%"></u></i><b>'+n[x]+'</b></button>').join("")+'</div>' : vacio("No entraron reclamos en este período."));
+}
+
+function cartaRepetidos(){
+  const m = {};
+  subset(["view","falla"]).forEach(function(t){
+    const f = fallaDe(t); if(!f || t.vinculado || ageDays(t.submitted)>365 || !partirLoc(t.location).edificio) return;
+    const k = buildingOf(t)+"|"+f; (m[k]=m[k]||{b:buildingOf(t), f:f, l:[]}).l.push(t);
+  });
+  const r = Object.keys(m).map(k=>m[k]).filter(x=>x.l.length>1).sort((a,b)=>b.l.length-a.l.length).slice(0,6);
+  return tarjeta("Se repite en el mismo edificio", "Misma falla, dos veces o más en el último año", r.length ? r.map(function(x){
+    const ult = Math.min.apply(null,x.l.map(t=>ageDays(t.submitted))), ab = x.l.filter(abierto).length;
+    return '<button class="dx-rep" data-ver="all" data-bld1="'+esc(x.b)+'" data-falla1="'+esc(x.f)+'"><b>'+x.l.length+' veces</b><span><strong>'+esc(x.f)+'</strong>'+esc(x.b)+' · la última '+(ult?"hace "+plural(ult,"día","días"):"hoy")+(ab?" · "+plural(ab,"abierto","abiertos"):"")+'</span></button>';
+  }).join("") : vacio("Ninguna falla se repitió."));
+}
+
+const aprobadoEn = (l,P,solo) => l.reduce((s,t)=>s+(t.presupuesto||[]).filter(p=>p.estado==="aprobado" && (!solo || solo(p)) && entre(diaDe((p.resuelto||{}).at||p.at),P)).reduce((a,p)=>a+Number(p.monto||0),0),0);
+
+/* Lo que se puede medir de cada proveedor. "Aceptado" a secas no guarda la hora, por eso la
+   demora sale del primer mensaje, foto, fecha o presupuesto suyo despues del pedido. */
+function cartaProveedores(){
+  const todos = subset(["view","prov"]);
+  const filas = (proveedores||[]).map(function(p){
+    const k = claveNombre(p.nombre), suyos = todos.filter(t=>t.prov_enviado && claveNombre(t.proveedor)===k);
+    const act = suyos.filter(t=>abierto(t) && t.prov_estado!=="terminado" && t.prov_estado!=="no_puede");
+    let fue = 0, no = 0, cambio = 0; const horas = [];
+    todos.forEach(t=>(t.visitas||[]).forEach(v=>{ if(v.prov!==k) return; if(v.cambio) cambio++; else if(v.fue==="no") no++; else if(v.fue) fue++; }));
+    suyos.forEach(function(t){
+      const d = Date.parse(t.prov_enviado), r = (t.visitas||[]).concat(t.presupuesto||[]).filter(x=>x.prov===k)
+        .concat((t.notes||[]).filter(x=>x.de==="prov"&&x.prov===k), (t.fotos||[]).filter(x=>x.de==="prov"&&(!x.prov||x.prov===k))).map(x=>Date.parse(x.at)).filter(x=>x>=d);
+      if(String(t.prov_enviado).length>10 && r.length) horas.push((Math.min.apply(null,r)-d)/36e5);
+    });
+    return {k:k, n:p.nombre, act:act.length, mudo:act.filter(t=>acciones(t).hacer.some(a=>/^Insistirle/.test(a))).length, h:mediana(horas), v:fue+no, fue:fue, cambio:cambio, hechos:suyos.filter(t=>t.prov_estado==="terminado").length};
+  }).filter(x=>x.act||x.v||x.hechos||x.cambio||x.k===ui.prov).sort((a,b)=>b.mudo-a.mudo || b.act-a.act || a.n.localeCompare(b.n,"es"));
+  const dura = h => h===null ? "—" : h<1 ? "menos de 1 h" : h<48 ? Math.round(h)+" h" : unDec(h/24)+" días";
+  return tarjeta("Proveedores", "Desde que usan la app. Lo ve solo la oficina", filas.length ? '<div class="dx-tabla"><table><thead><tr><th>Proveedor</th><th>Activos</th><th>Sin responder</th><th>Demora en responder</th><th>Visitas cumplidas</th><th>Cambios de fecha</th><th>Terminados</th></tr></thead><tbody>'
+    + filas.map(x=>'<tr class="'+elegido("prov",x.k)+'" data-prov="'+esc(x.k)+'"><th scope="row"><button data-prov="'+esc(x.k)+'"'+aria("prov",x.k)+'>'+esc(x.n)+'</button></th><td>'+(x.act||"—")+'</td><td'+(x.mudo?' class="mal"':'')+'>'+(x.mudo||"—")+'</td><td>'+dura(x.h)+'</td><td>'
+      + (x.v?x.fue+" de "+x.v:"—")+'</td><td>'+(x.cambio||"—")+'</td><td>'+(x.hechos||"—")+'</td></tr>').join("")+'</tbody></table></div>' : vacio("Todavía no hay trabajos mandados a proveedores."));
+}
+
+function cartaPlata(list, P){
+  const pend = [].concat.apply([],list.map(presPend)), deuda = [].concat.apply([],list.map(presDeuda)), suma = (l,k) => l.reduce((s,p)=>s+Number(p[k]||0),0);
+  const fila = (l,v,s,ver) => '<button class="dx-plata"'+(ver?' data-ver="'+ver+'"':' disabled')+'><span>'+l+'<small>'+s+'</small></span><b>'+pesos(v)+'</b></button>';
+  if(!list.some(t=>(t.presupuesto||[]).length)) return tarjeta("Plata", "", vacio("Todavía no hay presupuestos cargados."));
+  return tarjeta("Plata", "", fila("Por aprobar", suma(pend,"monto"), [[pend.filter(p=>!esAdicional(p)).length,"presupuesto","presupuestos"],[pend.filter(esAdicional).length,"adicional","adicionales"]].filter((x,i)=>x[0]||(!i&&!pend.length)).map(x=>plural(x[0],x[1],x[2])).join(" y "), pend.length&&"porAprobar")
+    + fila("Anticipos sin pagar", suma(deuda,"anticipo"), plural(deuda.length,"anticipo","anticipos"), deuda.length&&"sinPagar")
+    + fila("Aprobado", aprobadoEn(list,P), "últimos "+P.label+(aprobadoEn(list,P,esAdicional)?", "+pesos(aprobadoEn(list,P,esAdicional))+" en adicionales":""), ""));
+}
+
+function cartaEquipo(){
+  const l = subset(["view","assignee"]).filter(abierto), m = {};
+  l.forEach(t=>{ const k = assigneeKey(t); (m[k]=m[k]||[]).push(t); });
+  if(ui.assignee!=="all" && !m[ui.assignee]) m[ui.assignee] = [];
+  const f = Object.keys(m).sort((a,b)=>(a===NOBODY)-(b===NOBODY) || m[b].length-m[a].length), max = Math.max.apply(null,[1].concat(f.map(k=>m[k].length)));
+  return tarjeta("A cargo de quién", "Reclamos abiertos", f.length ? '<div class="dx-barras">'+f.map(function(k){
+    const tarde = m[k].filter(isOverdue).length;
+    return '<button class="dx-barra'+elegido("assignee",k)+'" data-who="'+esc(k)+'"'+aria("assignee",k)+'><span>'+esc(assigneeLabel(k))+(tarde?'<small>'+tarde+' fuera de plazo</small>':'')+'</span><i><u style="width:'+(m[k].length/max*100)+'%"></u></i><b>'+m[k].length+'</b></button>';
+  }).join("")+'</div>' : vacio("No hay reclamos abiertos."));
+}
 
 function renderDash(){
-  const list = scoped();
-  const n = list.length;
-  const by = {open:0, progress:0, resolved:0};
-  list.forEach(t=>{ by[t.status] = (by[t.status]||0)+1; });
-  const active = by.open + by.progress;
-  const overdue = list.filter(isOverdue);
-  const openOnes = list.filter(t=>t.status!=="resolved");
+  /* el panel muestra siempre todos los estados: la vista es cosa de la lista */
+  const list = subset(["view"]), ab = list.filter(abierto), P = periodo(), ofi = esOficina();
+  const tarde = ab.filter(isOverdue), porVencer = ab.filter(viewOf("porvencer").test);
 
-  /* --- scope chips --- */
   const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
-  const chip = (dim,label) => '<span class="chip">'+esc(label)+'<button data-clear="'+dim+'" title="Quitar este filtro">'+X+'</button></span>';
-  const chips = [];
-  if(ui.view!=="all")     chips.push(chip("view", viewOf(ui.view).label));
-  if(ui.priority!=="all") chips.push(chip("priority", "Prioridad "+pri(ui.priority).label.toLowerCase()));
-  if(ui.category!=="all") chips.push(chip("category", catLabel(ui.category)));
-  if(ui.building!=="all") chips.push(chip("building", ui.building));
-  if(ui.assignee!=="all") chips.push(chip("assignee", assigneeLabel(ui.assignee)));
-  $("#dashScope").innerHTML = chips.length
-    ? chips.join("") + '<button class="btn ghost" data-clear="everything" style="height:24px;padding:0 9px;font-size:11.5px">Limpiar todo</button>'
-    : '<span style="font-size:12px;color:var(--text-3)">Todo — tocá cualquier número de abajo para acotar</span>';
-  $("#toListLabel").textContent = chips.length
-    ? (n===1 ? "Ver este ticket" : "Ver estos "+n+" tickets")
-    : "Ver todos los tickets";
+  const chips = [["priority",v=>"Prioridad "+pri(v).label.toLowerCase()],["category",catLabel],["building",v=>v],["assignee",assigneeLabel],["falla",fallaLabel],["prov",provLabel]]
+    .filter(x=>ui[x[0]]!=="all").map(x=>'<span class="chip">'+esc(x[1](ui[x[0]]))+'<button data-clear="'+x[0]+'" title="Quitar este filtro" aria-label="Quitar este filtro">'+X+'</button></span>');
+  $("#dashScope").innerHTML = chips.join("") + (chips.length>1 ? '<button class="btn ghost" data-clear="everything" style="height:24px;padding:0 9px;font-size:12px">Limpiar todo</button>' : "");
+  $("#dashPeriodo").innerHTML = PERIODOS.map(x=>'<button data-periodo="'+x.id+'" class="'+(panel.periodo===x.id?"on":"")+'" aria-pressed="'+(panel.periodo===x.id)+'">'+x.label+'</button>').join("");
+  $("#toListLabel").textContent = chips.length ? "Ver estos "+list.length+" en lista" : "Ver la lista";
 
-  /* --- KPIs --- */
-  const avgOpenAge = avg(openOnes.map(t=>ageDays(t.submitted)));
-  const resolved   = list.filter(t=>t.status==="resolved" && t.resolvedAt);
-  const avgResolve = avg(resolved.map(t=>daysBetween(t.submitted, t.resolvedAt)));
-  const last30     = list.filter(t=>t.status==="resolved" && t.resolvedAt && ageDays(String(t.resolvedAt).slice(0,10)) <= 30).length;
-  const new30      = list.filter(t=>ageDays(t.submitted) <= 30).length;
-  const oldest     = openOnes.length ? Math.max.apply(null, openOnes.map(t=>ageDays(t.submitted))) : 0;
-  const pctOverdue = active ? Math.round(overdue.length/active*100) : 0;
+  const seccion = (t,s) => '<div class="dx-sec"><h3>'+t+'</h3><p>'+s+'</p></div>';
+  let h = "";
 
-  /* every KPI also picks a filter; `base` ignores the current one so a card is never a dead end */
-  const base = subset("view");
-  const reach = id => base.filter(viewOf(id).test).length;
+  /* --- hoy --- */
+  const mover = ofi ? list.filter(t=>acciones(t).hacer.length).length : 0;
+  let s = ofi ? (mover ? plural(mover,"reclamo espera","reclamos esperan")+" algo de ustedes. " : "Ningún reclamo espera algo de ustedes. ") : "";
+  s += tarde.length ? plural(tarde.length,"ya se pasó","ya se pasaron")+" de su plazo" : (ab.length ? "Ninguno se pasó de su plazo" : "No hay reclamos abiertos");
+  s += porVencer.length ? " y "+plural(porVencer.length,"vence","vencen")+" en los próximos 3 días." : ".";
+  h += seccion("Hoy, "+new Date().toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"}), s);
+  if(ofi) h += '<div class="dx-2"><div>'+cartaHacer(list)+'</div><div>'+(proveedores?cartaVisitas(list):"")+cartaPelota(ab)+cartaEquipo()+'</div></div>';
 
-  let h = '<div class="kpis">';
-  h += kpi("active", "Reclamos activos", active,
-           (n? by.resolved+" resueltos de "+n+" en total" : "No hay tickets en este recorte"), "", "", reach("active"));
-  h += kpi("attn", "Necesitan atención", overdue.length,
-           (active? pctOverdue+"% de los reclamos activos" : "—"), overdue.length?"warn":"", "", reach("attn"));
-  h += kpi("active", "Antigüedad promedio, abiertos", avgOpenAge===null?"—":oneDec(avgOpenAge),
-           openOnes.length? "sobre "+openOnes.length+" todavía abiertos" : "nada abierto",
-           (avgOpenAge!==null && avgOpenAge>14)?"warn":"", avgOpenAge===null?"":"días", reach("active"));
-  h += kpi("resolved", "Tiempo promedio de resolución", avgResolve===null?"—":oneDec(avgResolve),
-           resolved.length? "sobre "+resolved.length+" resueltos" : "todavía no hay resueltos",
-           "", avgResolve===null?"":"días", reach("resolved"));
-  h += kpi("resolved30", "Resueltos, últimos 30 días", last30,
-           new30+" nuevos en el mismo período", last30?"good":"", "", reach("resolved30"));
-  h += kpi("stale", "Reclamo abierto más antiguo", openOnes.length?oldest:"—",
-           openOnes.length? "sigue esperando" : "nada abierto",
-           oldest>21?"warn":"", openOnes.length?"días":"", reach("stale"));
-  h += '</div>';
+  /* --- como venimos --- */
+  const res = list.filter(t=>entre(cerroEl(t),P)), resAntes = list.filter(t=>entre(cerroEl(t),P.antes)), nuevos = list.filter(t=>entre(t.submitted,P));
+  const antes = abiertosAl(list, P.antes.hasta), dif = ab.length-antes, enPlazo = l => l.length ? l.filter(t=>demora(t)<=pri(t.priority).days).length/l.length*100 : null;
+  const dias = mediana(res.map(demora)), diasA = mediana(resAntes.map(demora)), pl = enPlazo(res), plA = enPlazo(resAntes), quietos = ab.filter(viewOf("quietos").test).length;
+  h += seccion("Cómo venimos", "Últimos "+P.label+": "+(nuevos.length===1?"entró 1 reclamo":"entraron "+nuevos.length+" reclamos")+" y "+(res.length===1?"se resolvió 1":"se resolvieron "+res.length)+". "
+    + (dif>0?"Hay "+dif+" abiertos más que al empezar.":dif<0?"Hay "+(-dif)+" abiertos menos que al empezar.":"Hay tantos abiertos como al empezar."));
+  h += '<div class="dx-datos">'
+    + dato(ab.length&&"active", "Abiertos", ab.length, "", dif?'<em class="'+(dif<0?"bien":"mal")+'">'+(dif>0?"▲ ":"▼ ")+Math.abs(dif)+'</em> en '+P.label:"Igual que hace "+P.label)
+    + dato(tarde.length&&"attn", "Fuera de plazo", tarde.length, "", ab.length?Math.round(tarde.length/ab.length*100)+"% de los abiertos":"Nada abierto", tarde.length?"mal":"")
+    + dato(porVencer.length&&"porvencer", "Vencen en 3 días", porVencer.length, "", porVencer.length?"Todavía a tiempo":"Nada por vencer")
+    + dato(quietos&&"quietos", "Sin novedades", quietos, "", quietos?"Hace 7 días o más":"Todos con movimiento")
+    + dato(res.length&&"p_resueltos", "Tiempo en resolver", dias===null?"—":unDec(dias), dias===null?"":(dias===1?"día":"días"), dias===null?"Sin resueltos en "+P.label:contra(dias,diasA,resAntes.length," días",true)||"La mitad tardó eso o menos")
+    + dato(res.length&&"p_resueltos", "Resueltos en plazo", pl===null?"—":Math.round(pl)+"%", "", pl===null?"Sin resueltos en "+P.label:contra(Math.round(pl),plA===null?null:Math.round(plA),resAntes.length," puntos",false)||res.filter(t=>demora(t)<=pri(t.priority).days).length+" de "+res.length)
+    + '</div><div class="dx-2"><div>'+cartaPlazos(ab)+'</div><div>'+cartaFlujo(list,P)+'</div></div>';
 
-  h += '<div class="cards">';
+  /* --- donde --- */
+  const porE = {}; ab.forEach(t=>{ const b = buildingOf(t); porE[b]=(porE[b]||0)+1; });
+  const top = Object.keys(porE).sort((a,b)=>porE[b]-porE[a])[0];
+  h += seccion("Dónde están los problemas", top && ui.building==="all" && porE[top]>2 && porE[top]/ab.length>=.2 ? esc(top)+" junta "+porE[top]+" de los "+ab.length+" abiertos." : "Por edificio, por falla y por quién lo tiene.");
+  h += '<div class="dx-2"><div>'+cartaEdificios(P)+(ofi && proveedores ? cartaProveedores() : "")+(ofi?cartaPlata(list,P):"")+'</div><div>'+cartaFallas(P)+cartaRepetidos()+(ofi?"":cartaEquipo())+'</div></div>';
 
-  /* Each panel is built from the data with its OWN filter lifted, so the other
-     choices stay visible and clickable rather than collapsing to the current slice. */
-  const statusSel = ["open","progress","resolved"].indexOf(ui.view)>=0 ? ui.view : null;
-  const byStatus  = subset("view");
-  h += '<div class="dcard"><div class="dcard-h">Por estado</div><div class="dcard-b">'
-    + donutHTML(STATUSES.map(s=>({id:s.id, label:s.label,
-        n:byStatus.filter(t=>t.status===s.id).length, color:STATUS_COLOR[s.id]})),
-        byStatus.length, byStatus.length===1?"ticket":"tickets", statusSel, "status")
-    + '</div></div>';
-
-  /* priority */
-  const byPri = subset("priority");
-  const priRows = PRIORITIES.map(function(p){
-    const set = byPri.filter(t=>t.priority===p.id);
-    const un  = set.filter(t=>t.status!=="resolved").length;
-    return {id:p.id, label:p.label, total:set.length, note:set.length+(un?"  ·  "+un+" activos":""),
-            parts:[{n:un,color:PRI_COLOR[p.id]},{n:set.length-un,color:"var(--surface-3)"}]};
-  }).filter(r=>r.total>0);
-  h += '<div class="dcard"><div class="dcard-h">Por prioridad</div><div class="dcard-b">'
-    + barListHTML(priRows, ui.priority==="all"?null:ui.priority, "pri")
-    + '<div class="legend"><span><em style="background:var(--text-2)"></em>Activos</span>'
-    + '<span><em style="background:var(--surface-3)"></em>Resueltos</span></div>'
-    + '</div></div>';
-
-  /* category */
-  const byCat = subset("category");
-  const catRows = CATEGORIES.map(function(c){
-    const set = byCat.filter(t=>t.category===c);
-    return {id:c, label:catLabel(c), total:set.length, note:String(set.length),
-            parts:STATUSES.map(s=>({n:set.filter(t=>t.status===s.id).length, color:STATUS_COLOR[s.id]}))};
-  }).filter(r=>r.total>0).sort((a,b)=>b.total-a.total);
-  h += '<div class="dcard"><div class="dcard-h">Reclamos por categoría</div><div class="dcard-b">'
-    + barListHTML(catRows, ui.category==="all"?null:ui.category, "cat") + STATUS_LEGEND + '</div></div>';
-
-  /* workload by handler */
-  const byWho = subset("assignee");
-  const whoRows = assigneeKeys().map(function(k){
-    const set = byWho.filter(t=>assigneeKey(t)===k);
-    const late = set.filter(isOverdue).length;
-    return {id:k, label:assigneeLabel(k), total:set.length,
-            note:set.filter(t=>t.status!=="resolved").length+" activos"+(late?"  ·  "+late+" atrasados":""),
-            parts:STATUSES.map(s=>({n:set.filter(t=>t.status===s.id).length, color:STATUS_COLOR[s.id]}))};
-  }).filter(r=>r.total>0).sort((a,b)=>b.total-a.total);
-  h += '<div class="dcard"><div class="dcard-h">Carga por responsable</div><div class="dcard-b">'
-    + barListHTML(whoRows, ui.assignee==="all"?null:ui.assignee, "who") + STATUS_LEGEND + '</div></div>';
-
-  /* by building */
-  const byBld = subset("building");
-  const bRows = buildings().map(function(b){
-    const set = byBld.filter(t=>buildingOf(t)===b);
-    const late = set.filter(isOverdue).length;
-    return {id:b, label:b, total:set.length, note:set.length+(late?"  ·  "+late+" atrasados":""),
-            parts:STATUSES.map(s=>({n:set.filter(t=>t.status===s.id).length, color:STATUS_COLOR[s.id]}))};
-  }).filter(r=>r.total>0).sort((a,b)=>b.total-a.total);
-  h += '<div class="dcard"><div class="dcard-h">Reclamos por edificio</div><div class="dcard-b">'
-    + barListHTML(bRows, ui.building==="all"?null:ui.building, "bld") + STATUS_LEGEND + '</div></div>';
-
-  /* weekly intake */
-  const weeks = [];
-  for(let i=7;i>=0;i--){
-    const from = i*7 + 6, to = i*7;
-    weeks.push({
-      label: fmtShort(daysAgoISO(from)),
-      n: list.filter(t=>{ const d = ageDays(t.submitted); return d<=from && d>=to; }).length,
-      now: i===0
-    });
-  }
-  const wMax = Math.max.apply(null, weeks.map(w=>w.n)) || 1;
-  h += '<div class="dcard"><div class="dcard-h">Reclamos nuevos, últimas 8 semanas</div><div class="dcard-b">'
-    + '<div class="cols">' + weeks.map(function(w){
-        return '<div class="col'+(w.now?" now":"")+'"><span class="cv">'+(w.n||"")+'</span>'
-          + '<span class="bar" style="height:'+(w.n/wMax*76)+'%"></span>'
-          + '<span class="cl">'+w.label+'</span></div>';
-      }).join("") + '</div></div></div>';
-
-  /* attention list */
-  const worst = overdue.slice().sort((a,b)=>ageDays(b.submitted)-ageDays(a.submitted)).slice(0,6);
-  h += '<div class="dcard wide"><div class="dcard-h">Los que más esperan — arrancá por acá</div>';
-  h += worst.length ? worst.map(function(t){
-      return '<button class="attn-row" data-go="'+esc(t.id)+'">'
-        + '<span class="d">'+ageDays(t.submitted)+'d</span>'
-        + '<span class="nm"><b>'+esc(t.location||t.id)+'</b>'
-        + '<span>'+esc(tituloDe(t))+' · '+esc(catLabel(t.category))+' · '+esc(t.assignee||"Sin asignar")+'</span></span>'
-        + priHTML(t.priority)+staHTML(t.status)+'</button>';
-    }).join("") : '<div class="dempty">No hay nada atrasado en este recorte. 👍</div>';
-  h += '</div>';
-
-  h += '</div>';
-
-  /* filtering redraws the whole panel, so keep the reader where they were */
-  const keep = $("#dashBody").scrollTop;
-  $("#dashBody").innerHTML = h;
-  $("#dashBody").scrollTop = keep;
+  /* se redibuja con cada filtro y con cada lectura del servidor: no perder el lugar ni el foco */
+  const body = $("#dashBody"), keep = body.scrollTop, foc = () => Array.prototype.slice.call(body.querySelectorAll("button,a,[tabindex]"));
+  const act = document.activeElement, i = body.contains(act) ? foc().indexOf(act) : -1, clase = i>=0 && act.className;
+  body.innerHTML = h;
+  body.scrollTop = keep;
+  if(i>=0){ const e = foc()[i]; if(e && e.className.split(" ")[0]===clase.split(" ")[0]) e.focus({preventScroll:true}); }
+  $("#dxTip").hidden = true;
 }
 
-function kpi(viewId, label, value, sub, cls, unit, reachable){
-  const on = ui.view === viewId;
-  /* clickable while it leads somewhere, and always clickable when it is the one to switch off */
-  const live = on || reachable > 0;
-  return '<button class="kpi'+(cls?" "+cls:"")+(on?" on":"")+(live?" click":" off")+'"'
-    + (live?' data-kpi="'+viewId+'"':' disabled')
-    + ' title="'+(on?"Tocá para quitar este filtro":(live?"Tocá para ver solo estos":"Nada para mostrar"))+'">'
-    + '<div class="k">'+label+'</div>'
-    + '<div class="v">'+value+(unit?'<small>'+unit+'</small>':'')+'</div>'
-    + '<div class="s">'+sub+'</div></button>';
+/* de un numero del panel a la lista de esos reclamos */
+function verEnLista(d){
+  ui.view = d.ver;
+  if(d.pri1) ui.priority = d.pri1;
+  if(d.bld1) ui.building = d.bld1;
+  if(d.falla1) ui.falla = d.falla1;
+  ui.mode = "tickets"; ui.q = ""; $("#q").value = "";
+  refresh();
+}
+function clicPanel(e){
+  const el = e.target.closest("[data-go],[data-ver],[data-grupo],[data-orden],[data-todos],[data-calendario],[data-falla],[data-prov],[data-who],[data-bld]");
+  if(!el || el.disabled) return;
+  const d = el.dataset;
+  if(d.go){ ui.view = "all"; ui.mode = "tickets"; applyMode(); renderSide(); renderList(); select(d.go); return; }
+  if(d.ver) return verEnLista(d);
+  if(d.calendario){ ui.mode = "calendar"; return refresh(); }
+  if(d.grupo){ panel.grupo = d.grupo; return renderDash(); }
+  if(d.orden){ panel.orden = d.orden; return renderDash(); }
+  if(d.todos){ panel.todosEdif = !panel.todosEdif; return renderDash(); }
+  if(d.falla!==undefined) return setFilter("falla", d.falla);
+  if(d.prov!==undefined)  return setFilter("prov", d.prov);
+  if(d.who!==undefined)   return setFilter("assignee", d.who);
+  if(d.bld!==undefined)   return setFilter("building", d.bld);
+}
+function tipPanel(e){
+  const el = e.target.closest && e.target.closest("[data-tip]"), tip = $("#dxTip");
+  if(!el){ tip.hidden = true; return; }
+  tip.textContent = el.dataset.tip; tip.hidden = false;
+  const r = el.getBoundingClientRect(), w = tip.offsetWidth, a = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(window.innerWidth-w-8, r.left+r.width/2-w/2))+"px";
+  tip.style.top = (r.top-a-8<8 ? r.bottom+8 : r.top-a-8)+"px";
 }
 
 /* one place that changes a filter: picking the same value again clears it */
@@ -2665,7 +3295,8 @@ function closeSidebar(){
 
 /* show either the dashboard or the list+detail pair */
 function applyMode(){
-  document.querySelector(".app").classList.toggle("on-dash", ui.mode==="dashboard");
+  document.querySelector(".app").classList.toggle("on-dash", ui.mode!=="tickets");
+  document.querySelector(".app").classList.toggle("on-cal", ui.mode==="calendar");
 }
 /* redraw after any change to the filters */
 function refresh(){
@@ -2674,6 +3305,7 @@ function refresh(){
   applyMode();
   renderSide();
   if(ui.mode==="dashboard"){ renderDash(); return; }
+  if(ui.mode==="calendar"){ renderCal(); return; }
   renderList();
   if(!visible().some(t=>t.id===ui.selected)) selectFirst(); else renderDetail();
 }
@@ -2837,6 +3469,7 @@ function limpiarAlta(conservarLugar){
   $("#nDate").value = fecha || todayISO();
   ["#nCustomer","#nEmail","#nPhone","#nUnit","#nAssignee","#nDesc","#nTitulo","#nProveedor","#nAccion"].forEach(s=>{ $(s).value=""; });
   Object.keys(AUTO).forEach(s=>{ delete $(s).dataset.auto; delete $(s).dataset.prev; });
+  $("#nComun").checked = false; $("#nComunNota").hidden = true;
   tocado = ed ? {"#nBuilding":1} : {};
   avisoFalta = "";
   if(!conservarLugar){
@@ -2879,7 +3512,7 @@ function claveUnidad(u){ return normTxt(u).replace(/[^a-z0-9]/g,""); }
 function deLaUnidad(){
   const ed = $("#nBuilding").value, un = claveUnidad($("#nUnit").value);
   if(!ed || !un) return [];
-  return tickets.filter(t => buildingOf(t)===ed && claveUnidad(unitOf(t))===un)
+  return tickets.filter(t => buildingOf(t)===ed && claveUnidad(deptoDe(t))===un)
     .sort((a,b)=> a.submitted<b.submitted?1:-1);
 }
 /* Si la unidad ya reclamo antes, se traen sus datos de contacto; y si tiene algo
@@ -2892,7 +3525,9 @@ function pintarYaEsta(){
   CONTACTO.forEach(function(p){
     if($(p[0]).dataset.prev){ $(p[0]).value = ""; delete $(p[0]).dataset.prev; }
   });
-  const abiertos = previos.filter(t => t.status!=="resolved");
+  const comun = $("#nComun").checked;
+  const abiertos = (comun ? tickets.filter(t => buildingOf(t)===$("#nBuilding").value && esComun(t)).sort((a,b)=> a.submitted<b.submitted?1:-1)
+    : previos.filter(t => !esComun(t))).filter(t => t.status!=="resolved");
   const ult = previos.find(t => t.phone || t.email);
   if(ult){
     const nom = normTxt($("#nCustomer").value).trim();
@@ -2906,11 +3541,15 @@ function pintarYaEsta(){
     if(puse) h += '<div>Contacto tomado de '+esc(ult.id)+'. Revisá que sea la misma persona.</div>';
   }
   if(abiertos.length){
-    h += '<div><b>Esta unidad ya tiene '+(abiertos.length===1?'un reclamo abierto':abiertos.length+' reclamos abiertos')+'.</b></div>'
+    h += '<div><b>'+(comun?'Los espacios comunes de este edificio ya tienen ':'Esta unidad ya tiene ')+(abiertos.length===1?'un reclamo abierto':abiertos.length+' reclamos abiertos')+'.</b></div>'
       + abiertos.slice(0,3).map(t=>'<div class="fila"><span>'+esc(t.id)+' · '+esc(tituloDe(t))+'</span>'
         + '<button type="button" class="btn" data-sumar="'+esc(t.id)+'">Sumar como nota</button></div>').join("");
   }
+  const falla = fallaEn($("#nTitulo").value) || fallaEn($("#nDesc").value), ed = $("#nBuilding").value;
+  const rep = repetidos(falla, ed, comun ? COMUN : $("#nUnit").value);
+  if(rep.unidad.length || rep.edificio.length>1) h += '<div>'+textoRepetidos(falla, rep, comun)+'</div>';
   box.innerHTML = h; box.hidden = !h;
+  $("#nSug").innerHTML = $("#nProveedor").value.trim() || !$("#nDesc").value.trim() ? "" : sugeridosHTML(sugeridos($("#nTitulo").value, $("#nDesc").value, ed));
 }
 function sumarComoNota(id){
   const t = tickets.find(x=>x.id===id), txt = $("#nDesc").value.trim();
@@ -2961,7 +3600,7 @@ async function createTicket(otro){
   const t = {
     id:"TMP-"+Date.now()+"-"+Math.floor(Math.random()*1000), customer:name || "Sin nombre",
     email:$("#nEmail").value.trim(), phone:$("#nPhone").value.trim(),
-    location:armarLoc(edificio, $("#nUnit").value), category:$("#nCategory").value,
+    location:armarLoc(edificio, $("#nComun").checked ? COMUN : $("#nUnit").value), depto:$("#nComun").checked ? $("#nUnit").value.trim() : "", category:$("#nCategory").value,
     submitted:$("#nDate").value || todayISO(), status:"open",
     priority:$("#nPriority").value, assignee:$("#nAssignee").value.trim(),
     description:desc, titulo:($("#nTitulo").value.trim() || tituloAuto(desc)), notes:[],
@@ -2999,7 +3638,7 @@ function bindAlta(){
       /* vaciar un campo lo devuelve a la lectura automatica */
       if($(s).value) tocado[s] = 1; else delete tocado[s];
       delete $(s).dataset.auto; delete $(s).dataset.prev;
-      if(s==="#nBuilding" || s==="#nUnit") pintarYaEsta();
+      if(["#nBuilding","#nUnit","#nTitulo"].indexOf(s)>=0) pintarYaEsta();
       pintarResumen();
     }));
   });
@@ -3007,6 +3646,13 @@ function bindAlta(){
     const b = e.target.closest("[data-canal]"); if(!b) return;
     canalAlta = b.dataset.canal; tocado.canal = 1; pintarCanal();
   });
+  $("#nSug").addEventListener("click", function(e){
+    const b = e.target.closest("[data-sug]"); if(!b) return;
+    $("#nProveedor").value = b.dataset.sug; pintarYaEsta(); $("#nMas").open = true;
+    toast("Queda como proveedor. Para que le llegue, mandáselo desde el reclamo.", 4000);
+  });
+  $("#nComun").addEventListener("change", function(){ $("#nComunNota").hidden = !this.checked; pintarYaEsta(); });
+  $("#nProveedor").addEventListener("input", pintarYaEsta);
   $("#nYaEsta").addEventListener("click", function(e){
     const b = e.target.closest("[data-sumar]"); if(b) sumarComoNota(b.dataset.sumar);
   });
@@ -3025,9 +3671,10 @@ function download(name, text, type){
 }
 function exportCSV(){
   const cols=["Ticket","Edificio","Unidad","Título","Reclamante","Email","Teléfono","Categoría","Ingresado","Días abierto","Estado","Prioridad","A cargo de","Proveedor","Próxima acción","Cómo llegó","Reclamo","Notas"];
-  const q = v => '"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  /* un texto que empieza con = se abriria como formula; un telefono con + no molesta */
+  const q = v => { const s = String(v==null?"":v); return '"'+(/^\s*[=+\-@]/.test(s) && !/^[+\d ()-]+$/.test(s) ? "'" : "")+s.replace(/"/g,'""')+'"'; };
   const rows = visible().map(t=>[
-    t.id,buildingOf(t),unitOf(t),tituloDe(t),t.customer,t.email,t.phone,catLabel(t.category),t.submitted,
+    t.id,buildingOf(t),unitOf(t),tituloDe(t),t.customer+(t.depto?" ("+t.depto+")":""),t.email,t.phone,catLabel(t.category),t.submitted,
     t.status==="resolved"?"":ageDays(t.submitted),
     sta(t.status).label, pri(t.priority).label, t.assignee, t.proveedor, t.proxima_accion, t.canal, t.description,
     (t.notes||[]).map(n=>fmtDate(n.at)+": "+n.text).join(" | ")
@@ -3081,16 +3728,16 @@ function bind(){
   $("#q").addEventListener("input", function(){
     ui.q = this.value;
     /* searching is about finding a ticket, so leave the dashboard for the list */
-    if(ui.mode==="dashboard" && ui.q.trim()){ ui.mode="tickets"; refresh(); return; }
+    if(ui.mode!=="tickets" && ui.q.trim()){ ui.mode="tickets"; refresh(); return; }
     renderList();
   });
 
   $("#side").addEventListener("click", function(e){
     const b = e.target.closest("button");
     if(!b) return;
-    if(b.dataset.mode!==undefined) ui.mode = b.dataset.mode;
+    if(b.dataset.mode!==undefined){ ui.mode = b.dataset.mode; if(ui.mode==="dashboard") ui.view = "all"; }
     else if(b.dataset.view!==undefined){ ui.view = b.dataset.view; ui.mode = "tickets"; }
-    else if(b.dataset.cat!==undefined) ui.category = b.dataset.cat;
+    else if(b.dataset.cat!==undefined){ ui.category = b.dataset.cat; if(ui.mode==="calendar") ui.mode = "tickets"; }
     else return;
     closeSidebar();
     refresh();
@@ -3099,7 +3746,7 @@ function bind(){
   /* the building / handler dropdowns */
   $("#side").addEventListener("change", function(e){
     if(e.target.id === "bldSel") ui.building = e.target.value;
-    else if(e.target.id === "whoSel") ui.assignee = e.target.value;
+    else if(e.target.id === "whoSel"){ ui.assignee = e.target.value; if(ui.mode==="calendar") ui.mode = "tickets"; }
     else return;
     closeSidebar();
     refresh();
@@ -3117,24 +3764,17 @@ function bind(){
     refresh();
   });
 
-  /* every figure on the dashboard is also a filter */
-  $("#dashBody").addEventListener("click", function(e){
-    const go = e.target.closest("button[data-go]");
-    if(go){
-      ui.mode = "tickets";
-      applyMode(); renderSide(); renderList();
-      select(go.dataset.go);
-      return;
-    }
-    const el = e.target.closest("[data-kpi],[data-status],[data-pri],[data-cat],[data-who],[data-bld]");
-    if(!el) return;
-    const d = el.dataset;
-    if(d.kpi    !== undefined) return setFilter("view", d.kpi);
-    if(d.status !== undefined) return setFilter("view", d.status);
-    if(d.pri    !== undefined) return setFilter("priority", d.pri);
-    if(d.cat    !== undefined) return setFilter("category", d.cat);
-    if(d.who    !== undefined) return setFilter("assignee", d.who);
-    if(d.bld    !== undefined) return setFilter("building", d.bld);
+  $("#dashPeriodo").addEventListener("click", function(e){
+    const b = e.target.closest("[data-periodo]"); if(!b) return;
+    panel.periodo = b.dataset.periodo;
+    try{ localStorage.setItem(PER_KEY, panel.periodo); }catch(x){}
+    renderDash();
+  });
+  $("#dashBody").addEventListener("click", clicPanel);
+  ["mouseover","focusin"].forEach(ev=>$("#dashBody").addEventListener(ev, tipPanel));
+  ["mouseleave","focusout","scroll"].forEach(ev=>$("#dashBody").addEventListener(ev, function(){ $("#dxTip").hidden = true; }));
+  $("#listCount").addEventListener("click", function(e){
+    if(e.target.id==="quitarFiltros"){ DIMS.forEach(d=>{ ui[d] = "all"; }); refresh(); }
   });
 
   $("#sortSel").addEventListener("change", function(){ ui.sort=this.value; renderList(); });
@@ -3171,7 +3811,9 @@ function bind(){
     const b = e.target.closest(".notif-item[data-t]");
     if(!b) return;
     bell.classList.remove("on");
-    const id = b.dataset.t;
+    irA(b.dataset.t);
+  });
+  function irA(id){
     verTicket(id);
     if(tickets.some(t => t.id === id)){
       if(ui.mode !== "tickets"){ ui.mode = "tickets"; applyMode(); }
@@ -3180,7 +3822,13 @@ function bind(){
     }else{
       toast("Ese reclamo ya no est\u00e1 en tu lista");
     }
+  }
+  $("#calBody").addEventListener("click", function(e){
+    const r = calClic(e);
+    if(r===true) renderCal(); else if(r) irA(r);
   });
+  $("#calProv").addEventListener("change", function(){ calFiltro.prov = this.value; renderCal(); });
+  $("#calZona").addEventListener("change", function(){ calFiltro.zona = this.value; renderCal(); });
 
   const menu = $("#moreMenu");
   $("#moreBtn").addEventListener("click", function(e){ e.stopPropagation(); menu.classList.toggle("on"); });
@@ -3194,6 +3842,7 @@ function bind(){
     if(act==="backup") backup();
     if(act==="restore") $("#fileIn").click();
     if(act==="usuarios") abrirUsuarios();
+    if(act==="zonas") abrirZonas();
     if(act==="logout") doLogout();
     if(act==="reset"){
       if(!confirm("¿Reemplazar todo por los tickets de ejemplo originales? Se pierde lo que hayas cargado.")) return;
@@ -3214,9 +3863,9 @@ function bind(){
     if(typing) return;
     if(e.key==="/"){ e.preventDefault(); $("#q").focus(); return; }
     if(e.key==="n"||e.key==="N"){ e.preventDefault(); openModal(); return; }
-    if(e.key==="d"||e.key==="D"){ e.preventDefault(); ui.mode="dashboard"; refresh(); return; }
+    if(e.key==="d"||e.key==="D"){ e.preventDefault(); ui.mode="dashboard"; ui.view="all"; refresh(); return; }
     if(e.key==="ArrowDown"||e.key==="ArrowUp"){
-      if(ui.mode==="dashboard") return;
+      if(ui.mode!=="tickets") return;
       const list = visible();
       if(!list.length) return;
       e.preventDefault();
@@ -3249,6 +3898,7 @@ $("#gate").addEventListener("keydown", function(e){ if(e.key==="Enter") doLogin(
 async function arrancarApp(){
   $("#whoami").textContent = (me && me.nombre) || "";
   $("#menuUsuarios").hidden = !esAdmin();
+  $("#menuZonas").hidden = !esOficina();
   try{
     await pull();
   }catch(e){
@@ -3286,6 +3936,10 @@ async function arrancarApp(){
 })();
 
 })();
+</script>
+<script>
+/* para que se pueda instalar como app */
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 </body>
 </html>

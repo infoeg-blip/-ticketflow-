@@ -1,0 +1,29 @@
+{
+  "id": "./movil.html",
+  "name": "Mantenimiento — Estudio Giussani",
+  "short_name": "Mantenimiento",
+  "lang": "es-AR",
+  "start_url": "./movil.html",
+  "scope": "./movil.html",
+  "display": "standalone",
+  "background_color": "#f5f5f7",
+  "theme_color": "#4b6a8f",
+  "icons": [
+    {
+      "src": "icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

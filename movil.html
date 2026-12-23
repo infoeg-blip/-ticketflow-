@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4b6a8f">
+<link rel="manifest" href="app-encargados.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mantenimiento">
 <title>Mantenimiento — TicketFlow</title>
 <style>
 /* Hereda a proposito los tokens de index.html (la pantalla de oficina): es la misma app vista desde
@@ -386,6 +392,7 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
     <div class="fld">
       <label class="f" for="aUnit">Unidad</label>
       <input class="inp" id="aUnit" placeholder="ej. 3A" autocomplete="off">
+      <label style="display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px"><input type="checkbox" id="aComun" style="width:20px;height:20px;accent-color:var(--accent)">Es en un espacio com&uacute;n</label>
     </div>
     <div class="fld">
       <label class="f" for="aDesc">¿Qué pasó?</label>
@@ -429,6 +436,7 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
       <input class="inp" id="gPass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false">
     </div>
     <button class="btn primary wide" id="gBtn" style="width:100%">Ingresar</button>
+    <div id="instalar" hidden style="margin-top:14px;font-size:13px;line-height:1.5;color:var(--text-2)"></div>
     <p id="gMsg"></p>
   </div>
 </div>
@@ -463,13 +471,13 @@ const PRIORIDADES = [
   {id:"low",    label:"Baja",    days:21}
 ];
 const ESTADOS = [
-  {id:"open",     label:"Abierto"},
+  {id:"open",     label:"Pendiente"},
   {id:"progress", label:"En curso"},
   {id:"resolved", label:"Resuelto"}
 ];
 const VISTAS = [
-  {id:"pend",     label:"Pendientes", test:t=>t.status!=="resolved"},
-  {id:"open",     label:"Abiertos",   test:t=>t.status==="open"},
+  {id:"pend",     label:"Abiertos",   test:t=>t.status!=="resolved"},
+  {id:"open",     label:"Pendientes", test:t=>t.status==="open"},
   {id:"progress", label:"En curso",   test:t=>t.status==="progress"},
   {id:"resolved", label:"Resueltos",  test:t=>t.status==="resolved"},
   {id:"todos",    label:"Todos",      test:()=>true},
@@ -1054,7 +1062,7 @@ function abrirDetalle(id, silencioso){
      + '<div class="desc">'+esc(t.description||"Sin descripción.")+'</div>';
   if(t.customer || t.phone || t.email){
     h += '<div class="facts" style="margin-top:12px">'
-       + (t.customer?'<div class="fact"><div class="k">Reportó</div><div class="v">'+esc(t.customer)+'</div></div>':'')
+       + (t.customer?'<div class="fact"><div class="k">Reportó</div><div class="v">'+esc(t.customer+(t.depto?", "+t.depto:""))+'</div></div>':'')
        + '</div>';
   }
   if(t.phone || t.email){
@@ -1144,6 +1152,7 @@ function abrirAlta(){
   const ultimo = ultimoEdificio();
   if(ultimo && listaEdificios().indexOf(ultimo) >= 0) $("#aBld").value = ultimo;
   ["#aUnit","#aDesc","#aCust","#aPhone"].forEach(s=>{ $(s).value=""; });
+  $("#aComun").checked = false;
   refrescarHint();
   $("#alta").classList.add("on");
   setTimeout(()=>($("#aBld").value ? $("#aDesc") : $("#aBld")).focus(), 250);
@@ -1160,7 +1169,7 @@ function crear(){
   const desc = $("#aDesc").value.trim();
   if(!edif){ $("#aBld").focus(); aviso("Elegí el edificio"); return; }
   if(!desc){ $("#aDesc").focus(); aviso("Contá qué pasó"); return; }
-  const loc = armarLoc(edif, $("#aUnit").value);
+  const loc = armarLoc(edif, $("#aComun").checked ? "Espacio común" : $("#aUnit").value);   /* igual que COMUN en index.html */
 
   /* Id provisional: el definitivo lo asigna el servidor, asi dos personas
      cargando a la vez no terminan con el mismo numero. */
@@ -1168,7 +1177,7 @@ function crear(){
     id:"TMP-"+Date.now()+"-"+Math.floor(Math.random()*1000),
     customer:$("#aCust").value.trim() || (yo&&yo.nombre) || "",
     email:"", phone:$("#aPhone").value.trim(),
-    location:loc, category:CATEGORIA, submitted:hoyISO(),
+    location:loc, depto:$("#aComun").checked ? $("#aUnit").value.trim() : "", category:CATEGORIA, submitted:hoyISO(),
     status:"open", priority:$("#aPri").value,
     assignee:"", description:desc, titulo:tituloAuto(desc), notes:[], updated_at:"",
     canal:"Encargado", proveedor:"", proxima_accion:""
@@ -1344,6 +1353,25 @@ tema(temaGuardado);
   }
 })();
 
+})();
+</script>
+<script>
+/* para que se pueda instalar como app */
+(function(){
+  if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(function(){});
+  var caja = document.getElementById("instalar"), pedido = null;
+  if(window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) return;
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)){
+    caja.innerHTML = "<b>Tenela como app:</b> abrí esta página en Safari, tocá Compartir y después Agregar a inicio.";
+    caja.hidden = false;
+  }
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault(); pedido = e;
+    caja.innerHTML = '<button type="button" class="btn" style="width:100%">Instalar en este equipo</button>';
+    caja.firstChild.onclick = function(){ pedido.prompt(); };
+    caja.hidden = false;
+  });
+  window.addEventListener("appinstalled", function(){ caja.hidden = true; });
 })();
 </script>
 </body>

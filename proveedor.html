@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4b6a8f">
+<link rel="manifest" href="app-proveedores.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis trabajos">
 <title>Mis trabajos — Estudio Giussani</title>
 <style>
 /* Hereda a proposito los tokens de index.html (la pantalla de oficina): es la misma app vista desde
@@ -335,6 +341,42 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
 .msj.mio{margin-left:auto;background:var(--accent-soft);}
 .msj p{margin:0;font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere;}
 .msj time{font-size:11.5px;color:var(--text-2);}
+
+/* ---------- calendario ---------- */
+.cal-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.cal-nav h3{margin:0;font-size:16px;font-weight:650;min-width:150px;text-align:center;}
+.cal-nav h3::first-letter{text-transform:uppercase;}
+.cal-nav .btn{padding:0 12px;min-width:38px;flex:none;width:auto;} .cal-nav .btn:last-child{margin-left:auto;}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+.cal-d{font-size:11.5px;color:var(--text-2);text-align:center;padding-bottom:2px;}
+.cal-c{position:relative;min-height:92px;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--surface);
+  display:flex;flex-direction:column;gap:2px;align-items:stretch;justify-content:flex-start;text-align:left;overflow:hidden;color:inherit;}
+.cal-c b{font-size:12px;font-weight:600;color:var(--text-2);} .cal-c i{display:none;}
+.cal-c.hoy b{color:var(--accent);text-decoration:underline;text-underline-offset:3px;}
+.cal-c.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+.cal-e{font-size:11px;line-height:1.35;padding:1px 5px;border-radius:4px;background:var(--accent-soft);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cal-e.fue{opacity:.6;} .cal-e.confirmar,.cal-e.no{color:var(--alert);} .cal-mas{font-size:11px;color:var(--text-2);}
+.cal-l h4{margin:18px 0 7px;font-size:13px;font-weight:600;color:var(--text-2);} .cal-l h4::first-letter{text-transform:uppercase;}
+.cal-i{display:flex;gap:12px;align-items:baseline;width:100%;text-align:left;padding:11px 13px;margin-bottom:7px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r);color:inherit;}
+.cal-i b{flex:none;width:58px;font-size:14px;} .cal-i span{flex:1;min-width:0;font-size:13px;color:var(--text-2);}
+.cal-i strong{display:block;color:var(--text);font-size:14px;font-weight:600;} .cal-i em{font-style:normal;font-size:12px;flex:none;color:var(--text-2);}
+.cal-i em.confirmar,.cal-i em.no{color:var(--alert);} .cal-n{font-size:14px;color:var(--text-2);margin:18px 0;}
+@media (max-width:700px){
+  .cal-c{min-height:46px;align-items:center;} .cal-e,.cal-mas{display:none;}
+  .cal-c i{display:block;font-style:normal;font-size:11px;font-weight:650;min-width:18px;padding:0 5px;text-align:center;border-radius:9px;background:var(--accent);color:var(--surface);}
+}
+.vista{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;margin-bottom:10px;border-radius:var(--r);background:var(--surface-3);}
+.vista button{height:38px;border-radius:calc(var(--r) - 3px);font-size:14.5px;font-weight:600;color:var(--text-2);}
+.vista button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm);}
+.selects{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;} .selects .bld{appearance:auto;flex:1 1 104px;min-width:0;width:auto;margin:0;}
+.pres{border:1px solid var(--line-2);border-radius:var(--r-sm);padding:11px 13px;margin-bottom:10px;} .pres p{margin:6px 0 0;font-size:14px;color:var(--text-2);white-space:pre-wrap;overflow-wrap:anywhere;}
+.pres-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;} .pres-h b{font-size:18px;white-space:nowrap;} .pres-h span{text-align:right;} .pres-h span{font-size:13px;font-weight:600;color:var(--accent);}
+.pres-h .aprobado{color:var(--resolved);} .pres-h .rechazado{color:var(--alert);}
+.arch{display:block;min-height:44px;color:var(--accent);font-weight:600;font-size:14px;text-align:left;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;}
+.adj{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;font-size:14px;} .adj span{overflow-wrap:anywhere;min-width:0;} .adj button{color:var(--accent);font-weight:600;min-height:44px;padding:0 4px;}
+.tilde{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-size:15px;} .tilde input{width:20px;height:20px;accent-color:var(--accent);}
+.limpiar{font-size:13.5px;color:var(--accent);padding:0 4px;} #kpis[hidden],#chips[hidden]{display:none;}
 #ver{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;}
 #ver.on{display:flex;} #ver img{max-width:100%;max-height:100%;}
 </style>
@@ -368,7 +410,7 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
   </button>
 </div>
 
-<div class="list"><div id="kpis"></div><div class="chips" id="chips"></div><div id="cards"></div></div>
+<div class="list"><div id="filtros"></div><div id="kpis"></div><div class="chips" id="chips"></div><div id="cards"></div></div>
 
 <!-- ================= detalle ================= -->
 <div class="sheet" id="detalle">
@@ -417,6 +459,7 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
       <input class="inp" id="gPass" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false">
     </div>
     <button class="btn primary wide" id="gBtn" style="width:100%">Ingresar</button>
+    <div id="instalar" hidden style="margin-top:14px;font-size:13px;line-height:1.5;color:var(--text-2)"></div>
     <p id="gMsg"></p>
   </div>
 </div>
@@ -442,10 +485,12 @@ const $ = s => document.querySelector(s);
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
 let yo = null, tickets = [], notifs = [], stamp = "0", pollTimer = null, ocupado = false;
-let ui = {filtro:"activos", abierto:null};
+let ui = {filtro:"activos", abierto:null, edif:"", zona:"", est:"", cal:false};
 let borrador = {};          /* id -> mensaje a medio escribir */
 let borrVisita = {};         /* id -> {modo, dia, hora, motivo}: formulario de visita a medias */
 let cidDe = {};             /* id -> llave del mensaje, para que un reintento no lo duplique */
+let borrPres = {};           /* id -> presupuesto a medio cargar */
+let pideFin = "";            /* id del trabajo al que le falta la foto final */
 const fotoCache = {};       /* id de foto -> data url */
 
 /* text/plain a proposito: ver el comentario de api() en index.html */
@@ -465,7 +510,7 @@ async function api(action, payload){
   return d;
 }
 function olvidar(){ localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); }
-function fallo(e){ if(e.message!=="sesion") aviso(e.message); }
+function fallo(e){ if(e.message!=="sesion") aviso(e.message, 6000); }
 
 /* ================= fechas ================= */
 function hoyISO(){ const t=new Date(); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); }
@@ -505,19 +550,101 @@ function etiqueta(t){
   const e = ESTADOS.find(x=>x.id===t.estado);
   return '<span class="tag '+c+'">'+esc(e?e.corto:t.estado)+'</span>';
 }
+/* ================= calendario =================
+   Igual en index.html y proveedor.html. citas: {id, dia, hora, lugar, titulo, quien,
+   zona, como}, con como = agendada | confirmar | fue | no. */
+const CAL = {mes:"", dia:""};
+const CAL_COMO = {confirmar:"Sin confirmar", fue:"Fue", no:"No fue"};
+function calHoy(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function calHTML(citas){
+  const hoy = calHoy();
+  if(!CAL.mes) CAL.mes = hoy.slice(0,7);
+  const y = +CAL.mes.slice(0,4), m = +CAL.mes.slice(5)-1, total = new Date(y, m+1, 0).getDate();
+  const antes = (new Date(y, m, 1).getDay()+6)%7, iso = d => CAL.mes+"-"+String(d).padStart(2,"0");
+  citas = citas.slice().sort((a,b)=>(a.dia+(a.hora||"99"))<(b.dia+(b.hora||"99"))?-1:1);
+  let h = '<div class="cal-nav"><button class="btn" data-mes="-1" aria-label="Mes anterior">‹</button><h3>'
+    + new Date(y, m, 1).toLocaleDateString("es-AR",{month:"long", year:"numeric"})+'</h3><button class="btn" data-mes="1" aria-label="Mes siguiente">›</button>'
+    + '<button class="btn" data-mes="0">Hoy</button></div><div class="cal">'
+    + ["lun","mar","mié","jue","vie","sáb","dom"].map(d=>'<div class="cal-d">'+d+'</div>').join("");
+  for(let i=0;i<antes;i++) h += '<div></div>';
+  for(let d=1;d<=total;d++){
+    const c = citas.filter(x=>x.dia===iso(d));
+    h += '<button class="cal-c'+(iso(d)===hoy?" hoy":"")+(iso(d)===CAL.dia?" on":"")+(c.length?" con":"")+'" data-dia="'+iso(d)+'" aria-label="'+d+(c.length?", "+c.length+(c.length===1?" visita":" visitas"):"")+'"><b>'+d+'</b>'
+      + c.slice(0,3).map(x=>'<span class="cal-e '+x.como+'">'+esc((x.hora?x.hora+" ":"")+x.lugar)+'</span>').join("")
+      + (c.length>3?'<span class="cal-mas">y '+(c.length-3)+' más</span>':'')+(c.length?'<i>'+c.length+'</i>':'')+'</button>';
+  }
+  h += '</div>';
+  const lista = citas.filter(x=>CAL.dia ? x.dia===CAL.dia : x.dia.slice(0,7)===CAL.mes && (x.dia>=hoy || x.como==="confirmar" || CAL.mes!==hoy.slice(0,7)));
+  h += '<div class="cal-l">'; let dia = "";
+  lista.forEach(function(x){
+    if(x.dia!==dia){ dia = x.dia; h += '<h4>'+(dia===hoy?"Hoy, ":"")+new Date(dia+"T12:00:00").toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"})+'</h4>'; }
+    h += '<button class="cal-i" data-cita="'+esc(x.id)+'"><b>'+(x.hora||"Sin hora")+'</b><span><strong>'+esc(x.lugar)+'</strong>'
+      + esc([x.titulo, x.quien, x.zona].filter(Boolean).join(" · "))+'</span>'+(CAL_COMO[x.como]?'<em class="'+x.como+'">'+CAL_COMO[x.como]+'</em>':'')+'</button>';
+  });
+  if(!lista.length) h += '<p class="cal-n">'+(CAL.dia?"No hay visitas ese día.":"No hay visitas en lo que queda del mes.".replace("lo que queda del mes", CAL.mes===hoy.slice(0,7)?"lo que queda del mes":"este mes"))+'</p>';
+  return h+'</div>';
+}
+/* true si el clic era del calendario; devuelve el id si tocaron una visita */
+function calClic(e){
+  const b = e.target.closest("[data-mes],[data-dia],[data-cita]"); if(!b) return false;
+  if(b.dataset.cita) return b.dataset.cita;
+  if(b.dataset.dia) CAL.dia = CAL.dia===b.dataset.dia ? "" : b.dataset.dia;
+  else{
+    const n = +b.dataset.mes, d = n ? new Date(+CAL.mes.slice(0,4), +CAL.mes.slice(5)-1+n, 1) : new Date();
+    CAL.mes = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); CAL.dia = "";
+  }
+  return true;
+}
+/* las visitas de un reclamo: la vigente y las que ya pasaron (las reprogramadas no) */
+function calDe(visitas, visita, fue, pendiente){
+  const v = (visitas||[]).filter(x=>x.cuando && x.fue && !x.cambio && !(x.cuando===visita && !fue)).map(x=>({cuando:x.cuando, como:x.fue==="no"?"no":"fue"}));
+  const ya = d => v.some(x=>x.cuando===d);
+  if(visita && !ya(visita)){
+    if(fue) v.push({cuando:visita, como:fue==="no"?"no":"fue"});
+    else if(pendiente){
+      const d = new Date(), ahora = calHoy()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+      v.push({cuando:visita, como:visita<=ahora.slice(0,visita.length) && visita.length>10 || visita.slice(0,10)<calHoy() ? "confirmar" : "agendada"});
+    }
+  }
+  return v.map(x=>({dia:x.cuando.slice(0,10), hora:x.cuando.slice(11), como:x.como}));
+}
+/* ================= filtros ================= */
+const estadoDe = t => t.cerrado ? "cerrado" : (t.estado||"nuevo");
+const EST_FILTRO = [{id:"nuevo",corto:"Sin responder"}].concat(ESTADOS, [{id:"cerrado",corto:"Cerrado"}]);
+const pasaLugar = t => (!ui.edif || t.edificio===ui.edif) && (!ui.zona || t.zona===ui.zona);
+const pasa = t => pasaLugar(t) && (!ui.est || estadoDe(t)===ui.est);
+function renderFiltros(){
+  const unicos = f => tickets.map(f).filter((v,i,a)=>v && a.indexOf(v)===i).sort();
+  const edif = unicos(t=>t.edificio), zon = unicos(t=>t.zona||"");
+  if(edif.indexOf(ui.edif)<0) ui.edif = ""; if(zon.indexOf(ui.zona)<0) ui.zona = "";
+  const sel = (k,todos,ops)=>'<select class="bld'+(ui[k]?" on":"")+'" data-k="'+k+'" aria-label="'+todos+'"><option value="">'+todos+'</option>'
+    + ops.map(o=>'<option value="'+esc(o.id)+'"'+(ui[k]===o.id?" selected":"")+'>'+esc(o.corto)+'</option>').join("")+'</select>';
+  $("#filtros").innerHTML = tickets.length ? '<div class="vista" role="group" aria-label="Vista"><button data-cal="0" class="'+(ui.cal?"":"on")+'" aria-pressed="'+!ui.cal+'">Lista</button><button data-cal="1" class="'+(ui.cal?"on":"")+'" aria-pressed="'+ui.cal+'">Calendario</button></div>'
+    + '<div class="selects">'+sel("edif","Consorcio",edif.map(v=>({id:v,corto:v})))+sel("est","Estado",EST_FILTRO)+(zon.length?sel("zona","Zona",zon.map(v=>({id:v,corto:v}))):"")
+    + (ui.edif||ui.est||ui.zona?'<button class="limpiar" data-limpiar>Quitar filtros</button>':'')+'</div>' : "";
+}
+function citasMias(){
+  const out = [];
+  tickets.filter(pasa).forEach(t=>calDe(t.visitas, t.visita, t.fue, activo(t)).forEach(c=>out.push(Object.assign(c, {id:t.id, lugar:t.location, titulo:t.titulo, quien:"", zona:t.zona}))));
+  return out;
+}
 function render(){
+  renderFiltros();
+  $("#kpis").hidden = $("#chips").hidden = ui.cal;
+  const base = tickets.filter(pasaLugar);
   const n = notifs.filter(x=>!x.leida).length;
   $("#bellCount").textContent = n>99?"99+":String(n); $("#bellCount").hidden = !n;
   renderAvisos();
   $("#kpis").innerHTML = ["nuevos","sinfecha","visitas","pasadas"].map(function(id){
-    const f = filtro(id), c = tickets.filter(f.test).length;
+    const f = filtro(id), c = base.filter(f.test).length;
     return '<button class="kpi'+(ui.filtro===id?" on":"")+(c&&id!=="visitas"?" ojo":"")+'" data-f="'+id+'" aria-pressed="'+(ui.filtro===id)+'"><b>'+c+'</b><span>'+f.label+'</span></button>';
   }).join("");
   $("#chips").innerHTML = ["activos","terminados","cerrados","todos"].map(function(id){
     const f = filtro(id);
-    return '<button class="chip'+(ui.filtro===id?" on":"")+'" data-f="'+id+'">'+f.label+'<b>'+tickets.filter(f.test).length+'</b></button>';
+    return '<button class="chip'+(ui.filtro===id?" on":"")+'" data-f="'+id+'">'+f.label+'<b>'+base.filter(f.test).length+'</b></button>';
   }).join("");
-  const lista = tickets.filter(filtro(ui.filtro).test).sort(function(a,b){
+  if(ui.cal){ $("#cards").innerHTML = calHTML(citasMias()); return; }
+  const lista = tickets.filter(t=>pasa(t) && filtro(ui.filtro).test(t)).sort(function(a,b){
     if(ui.filtro==="visitas"||ui.filtro==="pasadas") return a.visita<b.visita?-1:1;
     return (RANGO[a.priority]??2)-(RANGO[b.priority]??2) || (a.enviado<b.enviado?1:-1);
   });
@@ -526,12 +653,123 @@ function render(){
     return '<button class="card" data-id="'+esc(t.id)+'"><div class="r1"><span class="loc">'+esc(t.location)+'</span>'
       + '<span class="age">'+fmtFecha(t.enviado)+'</span></div>'
       + '<div class="tit">'+esc(t.titulo)+'</div><div class="snip">'+esc(t.pedido)+'</div>'
-      + '<div class="r2">'+etiqueta(t)
+      + '<div class="r2">'+etiqueta(t)+(t.zona?'<span class="pr">'+esc(t.zona)+'</span>':'')
       + (t.priority==="urgent"||t.priority==="high" ? '<span class="pr '+t.priority+'">'+PRI[t.priority]+'</span>' : '')
       + (t.visita && !t.fue && !t.cerrado ? '<span class="pr'+(pasada(t)?' urgent':'')+'">'+(pasada(t)?'Confirmá si fuiste: ':'Visita: ')+esc(fmtVisita(t.visita))+'</span>' : '')
       + (nuevos ? '<span class="notecount punto">Novedad</span>' : '')
       + '</div></button>';
   }).join("") : '<div class="empty">'+(tickets.length ? 'No hay trabajos en esta vista.' : 'Todavía no tenés trabajos asignados. Cuando el estudio te mande uno, aparece acá.')+'</div>';
+}
+
+/* ================= presupuesto ================= */
+const pesos = n => "$ "+Number(n).toLocaleString("es-AR",{minimumFractionDigits:Number(n)%1?2:0, maximumFractionDigits:2});
+/* "150.000,50", "150000" o "150000.5" -> numero. NaN si no se entiende. */
+function leerPlata(s){
+  s = String(s||"").replace(/[\s$]/g,"");
+  if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s) || /^\d+,\d{1,2}$/.test(s)) s = s.replace(/\./g,"").replace(",",".");
+  return /^\d+(\.\d{1,2})?$/.test(s) ? Number(s) : NaN;
+}
+const esAdicional = p => p.tipo==="adicional";
+const PRES_MAX = 3;                       /* archivos por presupuesto */
+const PRES_MB = 10;                       /* entre todos */
+function bloquePresupuesto(t){
+  const l = t.presupuestos||[], b = borrPres[t.id], base = l.filter(p=>!esAdicional(p)), u = base[base.length-1];
+  if(t.cerrado && !l.length) return "";
+  const ok = l.filter(p=>p.estado==="aprobado"), suma = x => x.reduce((s,p)=>s+Number(p.monto||0),0), ad = ok.filter(esAdicional), pr = ok.filter(p=>!esAdicional(p));
+  let h = '<div class="block"><h3>'+(l.some(esAdicional)||(b&&b.tipo)?'Presupuesto y adicionales':'Presupuesto')+'</h3>';
+  if(ad.length) h += '<div class="pres"><div class="pres-h"><b>Total aprobado: '+pesos(suma(ok))+'</b></div>'+(pr.length?'<p>Presupuesto '+pesos(suma(pr))+' + adicionales '+pesos(suma(ad))+'</p>':'')+'</div>';
+  l.filter(p=>p.estado!=="reemplazado").forEach(function(p){
+    h += '<div class="pres"><div class="pres-h"><b>'+(esAdicional(p)?'Adicional: ':'')+pesos(p.monto)+'</b><span class="'+p.estado+'">'+{pendiente:"Esperando respuesta",aprobado:"Aprobado",rechazado:"No aprobado"}[p.estado]+'</span></div>'+(p.detalle?'<p>'+esc(p.detalle)+'</p>':'')
+      + (p.archivos||[]).map(a=>'<button class="arch" data-arch="'+esc(a.id)+'">'+esc(a.nombre)+'</button>').join("")
+      + (p.anticipo?'<p>Anticipo: <b>'+pesos(p.anticipo)+'</b>'+(p.pagado?', pagado el '+fmtFecha(p.pagado):(p.estado==="aprobado"?', todavía no figura pagado':''))+'</p>':'')
+      + (p.motivo?'<p>El estudio dice: '+esc(p.motivo)+'</p>':'')
+      + (esAdicional(p) && p.estado==="pendiente" && !t.cerrado && !b ? '<button class="btn" data-pres="corregir" data-cid="'+esc(p.cid)+'" style="width:100%;margin-top:10px">Cambiar este adicional</button>' : '')+'</div>';
+  });
+  if(t.cerrado || (!b && t.estado==="no_puede")) return h+'</div>';
+  if(b) return h+formPresupuesto(b)+'</div>';
+  /* con el presupuesto aprobado, lo que surja despues va como adicional */
+  if(!u || u.estado!=="aprobado") h += '<button class="btn'+(u?'':' primary')+'" data-pres="abrir" style="width:100%">'+(!u?"Cargar un presupuesto":(u.estado==="pendiente"?"Cambiar el presupuesto":"Mandar otro presupuesto"))+'</button>';
+  if((u && u.estado==="aprobado") || (!u && t.estado)) h += '<button class="btn" data-pres="adicional" style="width:100%;margin-top:10px">Proponer un adicional</button><div class="nada" style="margin-top:8px">Si surge algo que no estaba previsto, proponelo acá y esperá la aprobación antes de hacerlo.</div>';
+  return h+'</div>';
+}
+function formPresupuesto(b){
+  const ad = b.tipo==="adicional", n = b.conserva.length+b.archivos.length;
+  const arch = (a,i,k) => '<div class="adj"><span>'+esc(a.nombre)+'</span><button data-quitar="'+k+'" data-i="'+i+'" aria-label="Quitar '+esc(a.nombre)+'">Quitar</button></div>';
+  const detalle = '<label class="f" for="bDetalle" style="margin-top:12px">'+(ad?'Qué surgió y qué hay que hacer':'Qué incluye')+'</label><textarea class="inp" id="bDetalle" placeholder="'
+    + (ad?'ej. Al abrir la pared apareció otro caño roto. Hay que cambiar dos metros.':'ej. Materiales y mano de obra. Dos días de trabajo.')+'" style="min-height:80px">'+esc(b.detalle||"")+'</textarea>'
+    + (ad?'':'<div class="nada">Si adjuntás el presupuesto, esto es opcional.</div>');
+  return '<div class="pres">'+(ad?'<div class="pres-h" style="margin-bottom:10px"><b>'+(b.reemplaza?'Cambiar el adicional':'Adicional nuevo')+'</b></div>':'')
+    + '<label class="f" for="bMonto">'+(ad?'Cuánto se suma':'Monto total')+'</label><input class="inp" id="bMonto" inputmode="decimal" autocomplete="off" placeholder="ej. 150.000" value="'+esc(b.monto||"")+'"><div class="nada" id="bMontoEs"></div>'
+    + detalle
+    + '<div style="margin-top:12px">'+b.conserva.map((a,i)=>arch(a,i,"conserva")).join("")+b.archivos.map((a,i)=>arch(a,i,"archivos")).join("")
+    + (n<PRES_MAX?'<label class="btn subir">'+(ad?'Adjuntar foto o PDF':'Adjuntar el presupuesto')+'<input type="file" id="bArch" accept="application/pdf,image/*" multiple></label>':'')+'<div class="nada" id="bArchMsg" role="status">PDF o fotos, hasta '+PRES_MAX+'.</div></div>'
+    + '<label class="tilde"><input type="checkbox" id="bPide"'+(b.pide?" checked":"")+'><span>Necesito un anticipo</span></label>'
+    + (b.pide?'<label class="f" for="bAnticipo">De cuánto</label><input class="inp" id="bAnticipo" inputmode="decimal" autocomplete="off" placeholder="ej. 50.000" value="'+esc(b.anticipo||"")+'"><div class="nada" id="bAnticipoEs"></div>':'')
+    + '<div class="dos"><button class="btn" data-pres="volver">Volver</button><button class="btn primary" data-pres="mandar">'+(ad?'Pedir aprobación':'Mandar al estudio')+'</button></div></div>';
+}
+/* El PDF va como esta. La foto se achica, y asi tambien pierde la ubicacion. */
+function leerArchivo(file){
+  if(/^image\//.test(file.type) || /\.(jpe?g|png|heic|webp)$/i.test(file.name)) return achicar(file).then(d=>({nombre:file.name, datos:d}));
+  if(file.type!=="application/pdf" && !/\.pdf$/i.test(file.name)) return Promise.reject(new Error(file.name+" no es PDF ni foto. Si es Word o Excel, guardalo como PDF."));
+  if(file.size>PRES_MB*1024*1024) return Promise.reject(new Error(file.name+" pesa más de "+PRES_MB+" MB"));
+  return new Promise(function(ok, mal){
+    const r = new FileReader();
+    r.onload = ()=>ok({nombre:file.name, datos:String(r.result).split(",")[1]||""});
+    r.onerror = ()=>mal(new Error("No pude abrir "+file.name));
+    r.readAsDataURL(file);
+  });
+}
+async function adjuntar(id, files){
+  const b = borrPres[id]; let error = "";
+  $("#bArchMsg").textContent = "Preparando…";
+  b.leyendo = (b.leyendo||0)+1;
+  for(const f of files){
+    try{
+      const a = await leerArchivo(f);
+      if(b.conserva.length+b.archivos.length>=PRES_MAX) throw new Error("Se pueden adjuntar hasta "+PRES_MAX+" archivos");
+      if(b.archivos.concat(a).reduce((s,x)=>s+x.datos.length,0) > PRES_MB*1024*1024*4/3) throw new Error("Entre todos pesan más de "+PRES_MB+" MB");
+      a.clave = nuevoCid(); b.archivos.push(a);
+    }catch(e){ error = e.message; }
+  }
+  b.leyendo--;
+  if(borrPres[id]!==b) return;
+  if(ui.abierto===id) detalle(id, true);
+  if(error){ if($("#bArchMsg") && ui.abierto===id) $("#bArchMsg").textContent = error; aviso(error, 6000); }
+}
+async function bajarArchivo(id, archId){
+  const t = tickets.find(x=>x.id===id), a = [].concat.apply([],(t.presupuestos||[]).map(p=>p.archivos||[])).find(x=>x.id===archId); if(!a) return;
+  aviso("Buscando el archivo…");
+  try{
+    const d = await api("archivo_ver", {ticket_id:id, archivo_id:archId});
+    if(/^image\/(jpeg|png)$/.test(d.mime)){ $("#ver img").src = "data:"+d.mime+";base64,"+d.datos; $("#ver").classList.add("on"); return; }
+    if(d.mime!=="application/pdf") throw new Error("Ese archivo no se puede abrir");
+    const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(d.datos), c=>c.charCodeAt(0))], {type:d.mime})), l = document.createElement("a");
+    l.href = url; l.download = a.nombre; document.body.appendChild(l); l.click(); l.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 600000);
+  }catch(e){ fallo(e); }
+}
+function clicPres(id, que, cid){
+  if(que==="abrir" || que==="adicional" || que==="corregir"){
+    const l = (tickets.find(x=>x.id===id).presupuestos)||[], base = l.filter(p=>!esAdicional(p)), e = n => n ? pesos(n).slice(2) : "";
+    const u = que==="corregir" ? l.find(p=>p.cid===cid) : que==="abrir" ? base[base.length-1] : null;
+    borrPres[id] = Object.assign({tipo:que==="abrir"?"":"adicional", archivos:[], conserva:[]}, u && u.estado==="pendiente"
+      ? {monto:e(u.monto), detalle:u.detalle, pide:!!u.anticipo, anticipo:e(u.anticipo), reemplaza:u.cid, conserva:(u.archivos||[]).slice()} : {});
+    detalle(id, true); $("#bMonto").focus(); return;
+  }
+  if(que==="volver"){ delete borrPres[id]; detalle(id, true); return; }
+  const b = borrPres[id], monto = leerPlata(b.monto), ant = b.pide ? leerPlata(b.anticipo) : 0, det = (b.detalle||"").trim(), ad = b.tipo==="adicional";
+  if(b.leyendo){ aviso("Esperá, se está preparando el archivo"); return; }
+  if(!(monto>0)){ aviso("Revisá el monto, ej. 150.000"); $("#bMonto").focus(); return; }
+  if(!det && ad){ aviso("Contá qué surgió y qué hay que hacer"); $("#bDetalle").focus(); return; }
+  if(!det && !b.archivos.length && !b.conserva.length){ aviso("Contá qué incluye, o adjuntá el presupuesto"); $("#bDetalle").focus(); return; }
+  if(b.pide && !(ant>0)){ aviso("Poné de cuánto es el anticipo"); $("#bAnticipo").focus(); return; }
+  if(ant>monto){ aviso("El anticipo no puede ser mayor que el total"); $("#bAnticipo").focus(); return; }
+  const conserva = b.conserva.map(a=>a.id);
+  const firma = [monto, ant, det].concat(conserva, b.archivos.map(a=>a.clave)).join("|");
+  if(b.firma!==firma){ b.firma = firma; b.cid = nuevoCid(); }
+  if(b.archivos.length && !ocupado) $("#bArchMsg").textContent = "Subiendo, no cierres la página…";
+  mandar(id, {monto:monto, anticipo:ant, detalle:det, cid:b.cid, tipo:b.tipo, reemplaza:b.reemplaza||"", conserva:conserva,
+    archivos:b.archivos.map(a=>({nombre:a.nombre, datos:a.datos}))}, ad ? "Adicional enviado. Te avisamos cuando respondan." : "Presupuesto enviado", "pres_enviar");
 }
 
 /* ================= detalle ================= */
@@ -551,14 +789,18 @@ function detalle(id, silencioso){
       + (tel?'<div class="contacto"><a href="tel:'+esc(tel)+'">Llamar</a></div>':'');
   }
   h += '</div>';
+  if(t.acceso) h += '<div class="block"><h3>Para entrar al edificio</h3><div class="facts" style="grid-template-columns:1fr">'
+    + [["Encargado",t.acceso.encargado],["Horarios permitidos",t.acceso.horarios],["Llaves",t.acceso.llaves]].filter(x=>x[1]).map(x=>'<div class="fact"><div class="k">'+x[0]+'</div><div class="v">'+esc(x[1])+'</div></div>').join("")+'</div></div>';
   if(t.cerrado) h += '<div class="block"><div class="desc">Este trabajo ya está cerrado. Podés verlo, pero no cambiarlo.</div></div>';
   else{
     h += bloqueVisita(t)
       + '<div class="block"><h3>¿Cómo viene?</h3><div class="est">'
       + ESTADOS.map(e=>'<button class="state'+(t.estado===e.id?" on":"")+'" data-e="'+e.id+'" aria-pressed="'+(t.estado===e.id)+'">'+e.label+'</button>').join("")+'</div>'
       + ((borrVisita[id]||{}).modo==="no_puede" ? campoMotivo(id,"¿Por qué no podés tomarlo?","ej. No hago ese tipo de trabajo, no tengo lugar esta semana…")
-          + '<div class="dos"><button class="btn" id="vVolver">Volver</button><button class="btn primary" id="vNoPuede">Avisar al estudio</button></div>' : '')+'</div>';
+          + '<div class="dos"><button class="btn" id="vVolver">Volver</button><button class="btn primary" id="vNoPuede">Avisar al estudio</button></div>' : '')
+      + (pideFin===id && t.estado!=="terminado" ? '<div class="desc" style="margin-top:12px">Para terminarlo, subí una foto del trabajo hecho.</div><label class="btn primary subir">Elegir la foto<input type="file" id="fFin" accept="image/*"></label><div class="nada" id="finMsg" role="status"></div>' : '')+'</div>';
   }
+  h += bloquePresupuesto(t);
   h += '<div class="block"><h3>Fotos</h3><div class="fotos">'
     + t.fotos.map(f=>'<button class="foto" data-foto="'+esc(f.id)+'" title="'+esc(f.by)+', '+fmtFecha(f.at)+'">'
         + (fotoCache[f.id]?'<img alt="Foto de '+esc(f.by)+'" src="'+fotoCache[f.id]+'">':'<span>Cargando…</span>')+'</button>').join("")
@@ -580,6 +822,16 @@ function detalle(id, silencioso){
     const v = notifs.filter(n=>n.ticket_id===id && !n.leida).map(n=>n.id);
     if(v.length) leer(v);
   }
+}
+/* la foto final y el "terminado" van juntos: si el segundo paso falla, no hace falta subirla de nuevo */
+async function terminar(id, file){
+  if(ocupado) return;
+  const decir = s => { const m = $("#finMsg"); if(m && ui.abierto===id) m.textContent = s; };
+  ocupado = true; decir("Subiendo la foto…");
+  try{ const datos = await achicar(file); poner(await api("foto_subir", {id:id, datos:datos, cid:nuevoCid(), fin:true})); }
+  catch(e){ ocupado = false; if(e.message!=="sesion") decir("No se subió: "+e.message); return; }
+  ocupado = false;
+  if(await mandar(id, {estado:"terminado"}, "Avisamos al estudio que terminaste")){ pideFin = ""; if(ui.abierto===id) detalle(id, true); }
 }
 function campoMotivo(id, titulo, ayuda){
   return '<div class="fld" style="margin:12px 0 0"><label class="f" for="vMotivo">'+titulo+'</label><textarea class="inp" id="vMotivo" placeholder="'+ayuda+'" style="min-height:70px">'+esc((borrVisita[id]||{}).motivo||"")+'</textarea></div>';
@@ -667,15 +919,16 @@ function poner(d){
   const i = tickets.findIndex(x=>x.id===d.ticket.id);
   if(i>=0) tickets[i] = d.ticket;
 }
-async function mandar(id, cambio, listo){
+async function mandar(id, cambio, listo, accion){
   if(ocupado) return false;
   ocupado = true;
   document.querySelectorAll("#dBody button").forEach(b=>{ b.disabled = true; });
   let bien = false;
-  try{ poner(await api("prov_actualizar", Object.assign({id:id}, cambio))); bien = true; aviso(listo); }
+  try{ poner(await api(accion||"prov_actualizar", Object.assign({id:id}, cambio))); bien = true; aviso(listo); }
   catch(e){ fallo(e); }
   ocupado = false;
-  if(bien && !cambio.nota) delete borrVisita[id];
+  if(bien && accion) delete borrPres[id];
+  else if(bien && !cambio.nota) delete borrVisita[id];
   if(bien && cambio.nota){ delete borrador[id]; delete cidDe[id]; }
   render(); if(ui.abierto===id) detalle(id, true);
   return bien;
@@ -683,7 +936,7 @@ async function mandar(id, cambio, listo){
 
 /* ================= novedades ================= */
 const NOTIF = {prov_envio:"te mandó un trabajo", prov_nota:"te escribió", prov_visita:"cambió la visita",
-  prov_estado:"cambió el estado", prov_foto:"subió una foto", prov_cierre:"cerró el trabajo"};
+  prov_estado:"cambió el estado", prov_foto:"subió una foto", prov_cierre:"cerró el trabajo", prov_pres:"actualizó el presupuesto", prov_adic:"respondió por un adicional"};
 function renderAvisos(){
   $("#avBody").innerHTML = notifs.length ? notifs.map(function(n){
     const t = tickets.find(x=>x.id===n.ticket_id);
@@ -713,7 +966,7 @@ async function poll(){
   }catch(e){}
 }
 function mostrarGate(msg){
-  clearInterval(pollTimer); tickets = []; notifs = []; borrador = {}; borrVisita = {}; cerrar(); $("#avisos").classList.remove("on"); render();
+  clearInterval(pollTimer); tickets = []; notifs = []; borrador = {}; borrVisita = {}; borrPres = {}; pideFin = ""; cerrar(); $("#avisos").classList.remove("on"); render();
   $("#gate").classList.add("on"); $("#gMsg").textContent = msg||""; $("#gPass").value = "";
 }
 function aSuPantalla(u){
@@ -743,21 +996,43 @@ async function arrancar(){
   history.pushState(null,"");
 }
 let avisoTimer;
-function aviso(m){ const el=$("#toast"); el.textContent=m; el.classList.add("on"); clearTimeout(avisoTimer); avisoTimer=setTimeout(()=>el.classList.remove("on"),3000); }
+function aviso(m, ms){ const el=$("#toast"); el.textContent=m; el.classList.add("on"); clearTimeout(avisoTimer); avisoTimer=setTimeout(()=>el.classList.remove("on"),ms||3000); }
 function tema(m){ document.documentElement.setAttribute("data-theme", m || (window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")); }
 
 /* ================= eventos ================= */
 ["#kpis","#chips"].forEach(s=>$(s).addEventListener("click", function(e){
-  const b = e.target.closest("[data-f]"); if(b){ ui.filtro = b.dataset.f; render(); }
+  const b = e.target.closest("[data-f]"); if(b){ ui.filtro = b.dataset.f; ui.est = ""; render(); }
 }));
-$("#cards").addEventListener("click", e=>{ const b=e.target.closest("[data-id]"); if(b) detalle(b.dataset.id); });
+$("#filtros").addEventListener("change", function(e){
+  const k = e.target.dataset.k; if(!k) return;
+  ui[k] = e.target.value;
+  if(k==="est") ui.filtro = ui.est ? "todos" : "activos";     /* el estado manda sobre las solapas */
+  render();
+});
+$("#filtros").addEventListener("click", function(e){
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.cal) ui.cal = b.dataset.cal==="1";
+  else{ if(ui.est) ui.filtro = "activos"; ui.edif = ui.zona = ui.est = ""; }
+  render();
+});
+$("#cards").addEventListener("click", e=>{
+  const c = calClic(e); if(c===true){ render(); return; } if(c){ detalle(c); return; }
+  const b=e.target.closest("[data-id]"); if(b) detalle(b.dataset.id); });
 $("#dBack").addEventListener("click", cerrar);
 $("#dBody").addEventListener("input", function(e){
   if(e.target.id==="mTxt") borrador[ui.abierto] = e.target.value;
   const k = {vDia:"dia", vHora:"hora", vMotivo:"motivo"}[e.target.id];
   if(k) (borrVisita[ui.abierto] = borrVisita[ui.abierto]||{})[k] = e.target.value;
+  const q = {bMonto:"monto", bDetalle:"detalle", bAnticipo:"anticipo"}[e.target.id];
+  if(q && borrPres[ui.abierto]){
+    borrPres[ui.abierto][q] = e.target.value;
+    const v = $("#"+e.target.id+"Es"), n = leerPlata(e.target.value); if(v) v.textContent = n>0 ? pesos(n) : "";
+  }
 });
 $("#dBody").addEventListener("change", function(e){
+  if(e.target.id==="fFin" && e.target.files.length) terminar(ui.abierto, e.target.files[0]);
+  if(e.target.id==="bPide"){ borrPres[ui.abierto].pide = e.target.checked; detalle(ui.abierto, true); if(e.target.checked) $("#bAnticipo").focus(); }
+  if(e.target.id==="bArch" && e.target.files.length && borrPres[ui.abierto]) adjuntar(ui.abierto, Array.prototype.slice.call(e.target.files));
   if(e.target.id==="fFoto" && e.target.files.length) subirFotos(ui.abierto, Array.prototype.slice.call(e.target.files));
 });
 $("#dBody").addEventListener("click", function(e){
@@ -766,10 +1041,15 @@ $("#dBody").addEventListener("click", function(e){
   if(est){
     const t = tickets.find(x=>x.id===id), n = est.dataset.e;
     if(t.estado===n) return;
+    if(n==="terminado"){ pideFin = id; detalle(id, true); $("#fFin").focus(); return; }
+    pideFin = "";
     if(n==="no_puede"){ borrVisita[id] = {modo:n}; detalle(id, true); $("#vMotivo").focus(); return; }
-    mandar(id, {estado:n}, n==="terminado" ? "Avisamos al estudio que terminaste" : "Listo, le avisamos al estudio");
+    mandar(id, {estado:n}, "Listo, le avisamos al estudio");
     return;
   }
+  if(e.target.dataset.pres){ clicPres(id, e.target.dataset.pres, e.target.dataset.cid); return; }
+  if(e.target.dataset.arch){ bajarArchivo(id, e.target.dataset.arch); return; }
+  if(e.target.dataset.quitar){ borrPres[id][e.target.dataset.quitar].splice(+e.target.dataset.i, 1); detalle(id, true); return; }
   if(e.target.dataset.modo){ borrVisita[id] = {modo:e.target.dataset.modo}; detalle(id, true); return; }
   if(e.target.id==="vVolver"){ delete borrVisita[id]; detalle(id, true); return; }
   if(/^v(Guardar|Reprogramar|Fue|Si|NoPuede)$/.test(e.target.id)){
@@ -819,6 +1099,25 @@ document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) poll();
 let tm = null; try{ tm = localStorage.getItem(THEME_KEY); }catch(e){} tema(tm);
 let g = null; try{ g = JSON.parse(localStorage.getItem(USER_KEY)||"null"); }catch(e){}
 if(localStorage.getItem(TOKEN_KEY) && g){ yo = g; if(!aSuPantalla(g)) arrancar(); } else mostrarGate("");
+})();
+</script>
+<script>
+/* para que se pueda instalar como app */
+(function(){
+  if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(function(){});
+  var caja = document.getElementById("instalar"), pedido = null;
+  if(window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) return;
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)){
+    caja.innerHTML = "<b>Tenela como app:</b> abrí esta página en Safari, tocá Compartir y después Agregar a inicio.";
+    caja.hidden = false;
+  }
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault(); pedido = e;
+    caja.innerHTML = '<button type="button" class="btn" style="width:100%">Instalar en este equipo</button>';
+    caja.firstChild.onclick = function(){ pedido.prompt(); };
+    caja.hidden = false;
+  });
+  window.addEventListener("appinstalled", function(){ caja.hidden = true; });
 })();
 </script>
 </body>

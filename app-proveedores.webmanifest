@@ -1,0 +1,29 @@
+{
+  "id": "./proveedor.html",
+  "name": "Mis trabajos — Estudio Giussani",
+  "short_name": "Mis trabajos",
+  "lang": "es-AR",
+  "start_url": "./proveedor.html",
+  "scope": "./proveedor.html",
+  "display": "standalone",
+  "background_color": "#f5f5f7",
+  "theme_color": "#4b6a8f",
+  "icons": [
+    {
+      "src": "icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
