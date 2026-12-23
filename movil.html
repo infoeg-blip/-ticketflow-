@@ -286,6 +286,16 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
 .etapa:first-of-type{border-top:none;}
 .etapa b{display:block;font-size:14.5px;font-weight:600;} .etapa span{font-size:13px;color:var(--text-2);}
 
+/* ---- dictado ---- */
+.voz{display:flex;align-items:center;gap:10px;margin-top:7px;}
+.voz-btn{display:inline-flex;align-items:center;gap:6px;flex:none;height:44px;padding:0 13px 0 10px;border-radius:99px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font-size:15px;font-weight:600;cursor:pointer;}
+.voz-btn svg{width:18px;height:18px;}
+.voz-btn.on{background:#b23b2e;border-color:#b23b2e;color:#fff;}
+.voz-btn.on svg{animation:voz 1.2s ease-in-out infinite;}
+@keyframes voz{50%{opacity:.35;}}
+@media (prefers-reduced-motion:reduce){ .voz-btn.on svg{animation:none;} }
+.voz-msg{font-size:13px;line-height:1.4;color:var(--text-2);}
+
 /* ---------- login ---------- */
 #gate{
   position:fixed;inset:0;z-index:60;background:var(--bg);
@@ -397,6 +407,7 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
     <div class="fld">
       <label class="f" for="aDesc">¿Qué pasó?</label>
       <textarea class="inp" id="aDesc" placeholder="Describí el problema: qué falla, desde cuándo, dónde exactamente…"></textarea>
+      <div id="aVoz"></div>
     </div>
     <div class="hint" id="aHint">Título: <b>se arma solo con lo que escribas</b></div>
     <div class="fld">
@@ -657,7 +668,7 @@ async function traer(){
 
 function editando(){
   const a = document.activeElement;
-  return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  return dictando() || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
 }
 
 async function poll(){
@@ -1019,9 +1030,11 @@ function etapasDe(t){
   const num = x => parseInt(String(x.id).replace(/\D/g,""),10)||0;
   return todas.sort((a,b)=>num(a)-num(b));
 }
+let notaAMedias = {};                      /* lo escrito y todavia no agregado, por reclamo */
 function abrirDetalle(id, silencioso){
   const t = tickets.find(x=>x.id===id);
   if(!t){ cerrarDetalle(); return; }
+  if(ui.abierto!==id) soltarVoz();
   ui.abierto = id;
 
   const d = dias(t.submitted);
@@ -1085,8 +1098,8 @@ function abrirDetalle(id, silencioso){
         + '<p>'+resaltarMenciones(nn.text)+'</p></div>').join("")
     : '<div style="color:var(--text-3);font-size:14px">Todavía no hay notas.</div>';
   h += '<div style="margin-top:12px"><div class="arroba-wrap">'
-     + '<textarea class="inp" id="dNota" placeholder="Qu\u00e9 hiciste, a qui\u00e9n llamaste, qu\u00e9 falta\u2026 Escrib\u00ed @ para avisarle a alguien." style="min-height:88px"></textarea>'
-     + '<div class="arroba" id="dArroba"></div></div>'
+     + '<textarea class="inp" id="dNota" placeholder="Qu\u00e9 hiciste, a qui\u00e9n llamaste, qu\u00e9 falta\u2026 Escrib\u00ed @ para avisarle a alguien." style="min-height:88px">'+esc(notaAMedias[t.id]||"")+'</textarea>'
+     + '<div class="arroba" id="dArroba"></div></div>' + vozHTML("#dNota")
      + '<button class="btn wide" id="dAddNota" style="margin-top:10px;width:100%">Agregar nota</button>'
      + '</div></div>';
 
@@ -1095,6 +1108,7 @@ function abrirDetalle(id, silencioso){
   if(!silencioso) $("#dBody").scrollTop = 0;
 
   armarArroba($("#dNota"), $("#dArroba"));
+  $("#dNota").addEventListener("input", function(){ notaAMedias[t.id] = this.value; });
   const menOk = $("#dMenOk");
   if(menOk) menOk.addEventListener("click", function(){ descartarMencion(t.id); });
 
@@ -1121,10 +1135,12 @@ function abrirDetalle(id, silencioso){
     const caja = $("#dNota");
     const txt = caja.value.trim();
     if(!txt){ caja.focus(); return; }
+    soltarVoz();
     const a = tickets.find(x=>x.id===ui.abierto);
     if(!a) return;
     const nota = {at:new Date().toISOString(), text:txt, by:(yo&&yo.nombre)||""};
     a.notes = (a.notes||[]).concat([nota]);
+    delete notaAMedias[a.id];
     encolarCambio(a.id, null, nota);
     abrirDetalle(a.id, true);
     renderLista();
@@ -1136,6 +1152,7 @@ function abrirDetalle(id, silencioso){
   $("#detalle").classList.add("on");
 }
 function cerrarDetalle(){
+  soltarVoz();
   ui.abierto = null;
   $("#detalle").classList.remove("on");
 }
@@ -1153,6 +1170,7 @@ function abrirAlta(){
   if(ultimo && listaEdificios().indexOf(ultimo) >= 0) $("#aBld").value = ultimo;
   ["#aUnit","#aDesc","#aCust","#aPhone"].forEach(s=>{ $(s).value=""; });
   $("#aComun").checked = false;
+  delete vozAviso["#aDesc"]; pintarVoz("#aDesc");
   refrescarHint();
   $("#alta").classList.add("on");
   setTimeout(()=>($("#aBld").value ? $("#aDesc") : $("#aBld")).focus(), 250);
@@ -1160,7 +1178,7 @@ function abrirAlta(){
 const EDIF_KEY = "ticketflow.ultimoEdificio";
 function ultimoEdificio(){ try{ return localStorage.getItem(EDIF_KEY)||""; }catch(e){ return ""; } }
 function recordarEdificio(b){ try{ localStorage.setItem(EDIF_KEY, b); }catch(e){} }
-function cerrarAlta(){ $("#alta").classList.remove("on"); }
+function cerrarAlta(){ soltarVoz(); $("#alta").classList.remove("on"); }
 
 let creando = false;
 function crear(){
@@ -1232,7 +1250,7 @@ async function salir(){
   try{ await api("logout"); }catch(e){}
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
-  yo = null; tickets = []; ui.abierto = null;
+  yo = null; tickets = []; notaAMedias = {}; ui.abierto = null;
   cerrarDetalle(); cerrarAlta(); cerrarAvisos(); render();
   mostrarGate("");
 }
@@ -1253,6 +1271,154 @@ function tema(modo){
     ? '<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>'
     : '<path d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>';
 }
+
+/* ================= dictado por voz =================
+   Boton de microfono debajo de un cuadro de texto. Usa el reconocimiento de voz
+   del navegador, que puede mandar el audio a su propio servicio (Google, Apple o
+   Microsoft); aca queda solo el texto, y nunca se guarda solo.
+   OJO: este bloque esta repetido, identico, en index.html y movil.html.        */
+const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+const VOZ_SILENCIO = 45000;                 /* sin escuchar nada, se apaga */
+const VOZ_ANDROID = /android/i.test(navigator.userAgent);
+const VOZ_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints>1);
+let voz = null;                             /* el dictado en curso */
+const vozAviso = {};                        /* ultimo mensaje de cada cuadro */
+
+function dictando(){ return !!(voz && voz.activo); }
+function vozTexto(sel){
+  if(voz && voz.sel===sel && voz.activo) return voz.oyendo ? "Escuchando. Hablá normalmente." : "Esperando el micrófono. Si el navegador pide permiso, aceptalo.";
+  return vozAviso[sel] || "";
+}
+function vozHTML(sel){
+  const on = dictando() && voz.sel===sel;
+  return '<div class="voz" data-voz="'+sel+'"><button type="button" class="voz-btn'+(on?" on":"")+'" aria-pressed="'+on+'">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>'
+    + '<span>'+(on?"Cortar":"Dictar")+'</span></button><span class="voz-msg" role="status">'+vozTexto(sel)+'</span></div>';
+}
+function pintarVoz(sel){
+  const c = $('[data-voz="'+sel+'"]'); if(!c) return;
+  const on = dictando() && voz.sel===sel, b = c.querySelector(".voz-btn");
+  b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  b.querySelector("span").textContent = on ? "Cortar" : "Dictar";
+  const m = c.querySelector(".voz-msg"), txt = vozTexto(sel);
+  if(m.textContent!==txt) m.textContent = txt;
+}
+/* Descarta el dictado: lo que llegue despues ya no se escribe. */
+function soltarVoz(msg){
+  const v = voz; if(!v) return;
+  voz = null; clearTimeout(v.reloj);
+  try{ if(v.rec) v.rec.abort(); }catch(e){}
+  vozAviso[v.sel] = msg || "";
+  pintarVoz(v.sel);
+}
+/* Corta, pero espera las ultimas palabras que el navegador todavia esta pasando. */
+function cortarVoz(msg){
+  const v = voz; if(!v || !v.activo) return;
+  v.activo = false; clearTimeout(v.reloj);
+  vozAviso[v.sel] = msg || "";
+  pintarVoz(v.sel);
+  try{ v.rec.stop(); }catch(e){}
+  setTimeout(function(){ if(voz===v) soltarVoz(msg); }, 4000);
+}
+/* En Android cada resultado puede traer de nuevo el anterior, mas largo: en ese
+   caso reemplaza en lugar de sumarse. */
+function juntarVoz(resultados){
+  const partes = [], plano = s => s.toLowerCase().replace(/[.,;:¿?¡!]/g,"").replace(/\s+/g," ").trim();
+  for(let i=0;i<resultados.length;i++){
+    const s = String(resultados[i][0].transcript||"").trim(); if(!s) continue;
+    const ult = partes.length-1;
+    if(VOZ_ANDROID && ult>=0 && (plano(s)+" ").indexOf(plano(partes[ult])+" ")===0) partes[ult] = s;
+    else partes.push(s);
+  }
+  return partes.join(" ");
+}
+function escribirVoz(v, dicho){
+  const el = $(v.sel);
+  if(!el || v.clave()!==v.donde){ soltarVoz(); return; }
+  const junto = v.base && !/\s$/.test(v.base) ? v.base+" " : v.base;
+  const empieza = !v.base.trim() || /[.!?\n]\s*$/.test(v.base);
+  el.value = dicho ? junto + (empieza ? dicho.charAt(0).toUpperCase()+dicho.slice(1) : dicho) : v.base;
+  el.dataset.voz = "1";
+  v.escribiendo = true;
+  el.dispatchEvent(new Event("input", {bubbles:true}));
+  v.escribiendo = false;
+  el.scrollTop = el.scrollHeight;
+}
+function relojVoz(v){
+  clearTimeout(v.reloj);
+  v.reloj = setTimeout(function(){ if(voz===v) cortarVoz("Se apagó porque no se escuchó nada. Tocá Dictar para seguir."); }, VOZ_SILENCIO);
+}
+const VOZ_ERRORES = {
+  "not-allowed":"No hay permiso para usar el micrófono. Tocá el ícono a la izquierda de la dirección de la página, permitilo y probá de nuevo.",
+  "audio-capture":"No se encontró ningún micrófono en este equipo.",
+  "service-not-allowed":"Este navegador no deja dictar acá. ",
+  "language-not-supported":"Este navegador no puede dictar en español. ",
+  "network":"El dictado de este navegador no respondió. "
+};
+function vozAlternativa(){
+  return VOZ_IOS || VOZ_ANDROID ? "Tocá el cuadro y usá el micrófono del teclado." : "Abrí TicketFlow en Chrome, o tocá el cuadro y usá Windows + H.";
+}
+function errorVoz(cod){
+  if(cod==="network" && navigator.onLine===false) return "Sin internet no se puede dictar.";
+  const e = VOZ_ERRORES[cod] || "No se pudo dictar. ";
+  return /\s$/.test(e) ? e+vozAlternativa() : e;
+}
+function arrancarVoz(v){
+  const r = v.rec = new Reconocedor(), inicio = Date.now();
+  let hubo = false, error = "";
+  r.lang = v.idioma; r.interimResults = true; r.maxAlternatives = 1;
+  r.continuous = !VOZ_ANDROID;              /* en Android repite frases: va de a una y se vuelve a abrir */
+  const mio = () => voz===v && v.rec===r;
+  r.onstart = function(){ if(mio()){ v.oyendo = true; pintarVoz(v.sel); } };
+  r.onresult = function(e){
+    if(!mio()) return;
+    const dicho = juntarVoz(e.results); if(!dicho) return;
+    hubo = true; v.vacias = 0; if(v.activo) relojVoz(v);
+    escribirVoz(v, dicho);
+  };
+  r.onerror = function(e){ error = e.error; };
+  r.onend = function(){
+    if(!mio()) return;
+    if(!v.activo){ voz = null; clearTimeout(v.reloj); pintarVoz(v.sel); return; }
+    const el = $(v.sel);
+    if(!el || v.clave()!==v.donde){ soltarVoz(); return; }
+    if(error==="language-not-supported" && v.idioma!=="es-ES"){ v.idioma = "es-ES"; arrancarVoz(v); return; }
+    if(error && error!=="no-speech" && error!=="aborted"){ soltarVoz(errorVoz(error)); return; }
+    /* el navegador corta solo despues de una pausa: se sigue hasta que la persona corte */
+    v.base = el.value;
+    if(!hubo && Date.now()-inicio<1000 && ++v.vacias>=3){ soltarVoz(errorVoz("")); return; }
+    setTimeout(function(){ if(mio() && v.activo) arrancarVoz(v); }, 150);
+  };
+  try{ r.start(); }catch(e){ soltarVoz(errorVoz("")); }
+}
+/* `clave` dice a que reclamo pertenece el cuadro: si cambia, el dictado se corta. */
+function tocarVoz(sel, clave){
+  if(dictando() && voz.sel===sel){ cortarVoz(); return; }
+  soltarVoz();
+  const el = $(sel); if(!el) return;
+  delete vozAviso[sel];
+  /* en iPhone, con la app agregada a inicio, el navegador no da el dictado */
+  if(!Reconocedor || (VOZ_IOS && navigator.standalone===true)){
+    vozAviso[sel] = "Acá no se puede dictar con este botón. "+vozAlternativa();
+    pintarVoz(sel); el.focus(); return;
+  }
+  voz = {sel:sel, clave:clave, donde:clave(), base:el.value, idioma:"es-AR", activo:true, oyendo:false, vacias:0};
+  if(!window.matchMedia("(pointer:coarse)").matches) el.focus();   /* en el celular taparia todo el teclado */
+  relojVoz(voz); pintarVoz(sel); arrancarVoz(voz);
+}
+function enlazarVoz(clave){
+  document.addEventListener("click", function(e){
+    const b = e.target.closest(".voz-btn"); if(!b) return;
+    const sel = b.closest("[data-voz]").dataset.voz;
+    tocarVoz(sel, () => clave(sel));
+  });
+  /* si la persona corrige a mano, manda ella */
+  document.addEventListener("input", function(e){
+    if(voz && !voz.escribiendo && e.target===$(voz.sel)) soltarVoz();
+  });
+  document.addEventListener("visibilitychange", function(){ if(document.hidden) cortarVoz(); });
+}
+/* ================= fin del dictado ================= */
 
 /* ============================================================
    EVENTOS
@@ -1292,6 +1458,8 @@ $("#avBody").addEventListener("click", function(e){
   else aviso("Ese reclamo no est\u00e1 en tu lista");
 });
 
+$("#aVoz").innerHTML = vozHTML("#aDesc");
+enlazarVoz(sel => sel==="#dNota" ? ui.abierto : "alta");
 $("#newBtn").addEventListener("click", abrirAlta);
 $("#aBack").addEventListener("click", cerrarAlta);
 $("#aSave").addEventListener("click", crear);

@@ -544,6 +544,16 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
   opacity:0;pointer-events:none;transition:opacity .18s,transform .24s cubic-bezier(.32,.72,0,1);z-index:90;}
 .toast.on{opacity:1;transform:translate(-50%,0);}
 
+/* ---- dictado ---- */
+.voz{display:flex;align-items:center;gap:10px;margin-top:7px;}
+.voz-btn{display:inline-flex;align-items:center;gap:6px;flex:none;height:30px;padding:0 13px 0 10px;border-radius:99px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;}
+.voz-btn svg{width:15px;height:15px;}
+.voz-btn.on{background:#b23b2e;border-color:#b23b2e;color:#fff;}
+.voz-btn.on svg{animation:voz 1.2s ease-in-out infinite;}
+@keyframes voz{50%{opacity:.35;}}
+@media (prefers-reduced-motion:reduce){ .voz-btn.on svg{animation:none;} }
+.voz-msg{font-size:12px;line-height:1.4;color:var(--text-2);}
+
 /* ---- carga rapida ---- */
 .canales{display:flex;flex-wrap:wrap;gap:6px;}
 .canales button{height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);font-size:12.5px;cursor:pointer;}
@@ -796,10 +806,10 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
 <div class="modal" id="modal" aria-hidden="true">
   <div class="modal-head">
     <h2>Nuevo reclamo</h2>
-    <p>Peg&aacute; el mensaje o escribilo: el edificio, la unidad y el contacto se completan solos.</p>
+    <p>Peg&aacute; el mensaje, escribilo o dictalo: el edificio, la unidad y el contacto se completan solos.</p>
   </div>
   <div class="modal-body">
-    <div class="fld"><textarea class="inp" id="nDesc" aria-label="El reclamo" placeholder="Pegá el WhatsApp o el mail, o escribí lo que te contaron…"></textarea></div>
+    <div class="fld"><textarea class="inp" id="nDesc" aria-label="El reclamo" placeholder="Pegá el WhatsApp o el mail, o escribí lo que te contaron…"></textarea><div id="nVoz"></div></div>
     <div class="fld"><label>&iquest;C&oacute;mo lleg&oacute;?</label><div class="canales" id="nCanal" role="group" aria-label="Canal"></div></div>
     <div class="grid2">
       <div class="fld"><label for="nBuilding">Edificio</label><select class="inp" id="nBuilding"></select></div>
@@ -1185,7 +1195,7 @@ async function pull(){
 
 function editando(){
   const a = document.activeElement;
-  return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest("#detailInner, #modal, #usuarios, #etapa"));
+  return dictando() || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.closest("#detailInner, #modal, #usuarios, #etapa"));
 }
 
 
@@ -1205,6 +1215,7 @@ window.addEventListener("offline", function(){ setSync("off"); });
 
 /* ---- login ---- */
 function showGate(msg){
+  soltarVoz();
   clearTimeout(latidoTimer);
   otros = []; avisado = null;
   $("#gate").classList.add("on");
@@ -2063,7 +2074,7 @@ function renderDetail(){
     : '<div class="note-empty">Todavía no hay notas.</div>';
   h += '<div class="addnote"><div class="arroba-wrap">'
     + '<textarea class="inp" id="noteBox" placeholder="Qu\u00e9 pas\u00f3, con qui\u00e9n hablaste, qu\u00e9 sigue\u2026 Escrib\u00ed @ para avisarle a alguien." style="min-height:64px">'+esc(notaAMedias[t.id]||"")+'</textarea>'
-    + '<div class="arroba" id="arrobaMenu"></div></div>'
+    + '<div class="arroba" id="arrobaMenu"></div></div>' + vozHTML("#noteBox")
     + '<button class="btn" id="addNote" style="margin-top:8px">Agregar nota</button></div>';
   h += '</div>';
 
@@ -2154,6 +2165,7 @@ function wireDetail(t){
     const box = $("#noteBox");
     const txt = box.value.trim();
     if(!txt){ box.focus(); return; }
+    soltarVoz();
     t.notes = t.notes || [];
     t.notes.push({at:new Date().toISOString(), text:txt, by:(me&&me.nombre)||""});
     delete notaAMedias[t.id];
@@ -3312,6 +3324,7 @@ function refresh(){
 
 function select(id){
   const cambio = ui.selected !== id;
+  if(cambio && voz && voz.sel==="#noteBox") soltarVoz();
   ui.selected = id;
   renderList(); renderDetail();
   if(cambio){ otros = []; avisado = null; latido(); programarLatido(); }
@@ -3434,21 +3447,353 @@ function prioridadEn(texto){
   return "medium";
 }
 
-function leerMensaje(texto){
-  const s = String(texto||"");
+/* ---- lo hablado ----
+   El dictado llega distinto a lo escrito: "quinto a", "planta baja ce", "Urquiza
+   dieciséis sesenta y uno". Esto lo pasa a la forma escrita solo para leer los
+   campos; el texto del reclamo queda como se dijo.                            */
+const NUM_HABLADO = {cero:0,uno:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,
+  dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20,veintiuno:21,veintiun:21,veintidos:22,veintitres:23,veinticuatro:24,veinticinco:25,veintiseis:26,veintisiete:27,veintiocho:28,veintinueve:29,
+  treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,
+  cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900};
+const ORD_HABLADO = {primer:1,primero:1,segundo:2,tercer:3,tercero:3,cuarto:4,quinto:5,sexto:6,septimo:7,setimo:7,octavo:8,noveno:9,decimo:10,undecimo:11,duodecimo:12};
+const LETRA_HABLADA = {be:"B",ve:"B",ce:"C",efe:"F",ge:"G",hache:"H",ache:"H"};
+const TRAS_A = /^(la|las|lo|los|el|un|una|unos|unas|mi|mis|su|sus|tu|ver|veces|vez|partir|traves|causa|punto|todo|toda|todos|todas|cada|esta|este|esa|ese|eso|ella|ellos|nosotros|ustedes?|medi[oa]|mediodia|medianoche|primera|ultima|que|quien|donde|cargo|pesar|menos|tiempo|[a-z]{2,}[aei]r(?:l[aeo]s?|se|me)?)$/;
+const CUENTA = /^(veces|vez|dias?|horas?|hs|minutos|semanas?|mes|meses|anos?|personas|departamentos|unidades|vecinos|metros|litros|pesos|mil|de|y)$/;
+const PAL_DEP = /^(depto|dpto|dto|departamento|unidad|letra)$/;
+
+/* Como suena una palabra, para reconocer una calle aunque el dictado la escriba distinto. */
+function comoSuena(s){
+  return normTxt(s).replace(/[^a-z0-9]/g,"").replace(/ch/g,"#").replace(/h/g,"").replace(/#/g,"ch").replace(/qu/g,"k").replace(/c([ei])/g,"s$1").replace(/c(?!h)/g,"k")
+    .replace(/kua/g,"ka").replace(/ll/g,"y").replace(/v/g,"b").replace(/z/g,"s").replace(/n$/,"m").replace(/(.)\1/g,"$1").replace(/s$/,"");
+}
+function oidoAEscrito(texto){ return String(texto||"").split("\n").map(lineaOida).join("\n"); }
+function lineaOida(linea, sinLugar){
+  /* 1. palabras, con los numeros ya en cifras */
+  const pal = linea.trim().split(/\s+/).filter(Boolean).map(function(w){
+    const m = w.match(/^(.*?)([.,;:!?]*)$/);
+    return {t:m[1], n:normTxt(m[1]), p:m[2]};
+  });
+  const menosDeMil = function(i){            /* -> [valor, palabras usadas] */
+    if(!pal[i]) return null;
+    if(/^\d{1,3}$/.test(pal[i].n)) return pal[i+1] && pal[i+1].n==="mil" && !pal[i].p ? [+pal[i].n,1] : null;
+    let v = 0, u = 0;
+    const val = k => pal[k] && Object.prototype.hasOwnProperty.call(NUM_HABLADO, pal[k].n) && (k===i || !pal[k-1].p) ? NUM_HABLADO[pal[k].n] : null;
+    let x = val(i);
+    if(x!==null && x>=100){ v = x; u = 1; x = val(i+1); if(x!==null && (x>=100 || x===0)) x = null; }
+    if(x!==null){
+      v += x; u++;
+      const y = pal[i+u], z = val(i+u+1);
+      if(x>=20 && x<100 && x%10===0 && y && y.n==="y" && !y.p){
+        const uni = pal[i+u+1] && pal[i+u+1].n==="un" ? 1 : z;
+        if(uni!==null && uni>=1 && uni<=9){ v += uni; u += 2; }
+      }
+    }
+    return u ? [v,u] : null;
+  };
+  let T = [];
+  for(let i=0;i<pal.length;){
+    const w = pal[i];
+    let r = menosDeMil(i), usa = 0, valor = 0;
+    if(w.n==="mil"){ r = [1,0]; }
+    if(r){
+      valor = r[0]; usa = r[1];
+      const sig = pal[i+usa];
+      if(sig && sig.n==="mil" && (usa===0 || !pal[i+usa-1].p)){
+        usa++; valor *= 1000;
+        const resto = !sig.p && menosDeMil(i+usa);
+        const cifra = !sig.p && pal[i+usa] && /^\d{1,3}$/.test(pal[i+usa].n) ? [+pal[i+usa].n,1] : null;
+        if(resto || cifra){ valor += (resto||cifra)[0]; usa += (resto||cifra)[1]; }
+      }
+      T.push({t:String(valor), num:String(valor), n:"", p:pal[i+usa-1].p}); i += usa; continue;
+    }
+    const d = /^\d{1,2}\.\d{3}$/.test(w.n) ? w.n.replace(".","") : (/^\d+$/.test(w.n) ? w.n : "");
+    const o = w.n.match(/^(\d{1,2})(?:[°º]|er|ro|do|to|mo|vo|no)$/);
+    if(d) T.push({t:d, num:d, n:"", p:w.p});
+    else if(o) T.push({t:w.t, n:w.n, ord:+o[1], p:w.p});
+    else if(Object.prototype.hasOwnProperty.call(ORD_HABLADO, w.n)) T.push({t:w.t, n:w.n, ord:ORD_HABLADO[w.n], p:w.p});
+    else T.push(w);
+    i++;
+  }
+
+  /* una letra de unidad en la posicion i, o "" si parece otra palabra */
+  const letra = function(i){
+    const x = T[i], s = T[i+1]; if(!x || x.num || x.ord) return "";
+    const fin = !s || !!x.p;
+    if(/^[b-dfgh]$/.test(x.n)) return x.n.toUpperCase();
+    if(x.n==="a") return x.t==="A" || fin || (!s.num && !TRAS_A.test(s.n)) ? "A" : "";
+    if(x.n==="e") return x.t==="E" || fin || !/^h?i/.test(s.n) ? "E" : "";
+    if(x.n==="de" || x.n==="se") return fin ? (x.n==="de"?"D":"C") : "";
+    return LETRA_HABLADA[x.n] || "";
+  };
+  const numUnidad = i => T[i] && T[i].num && T[i].num.length<=3 && !(T[i+1] && !T[i].p && CUENTA.test(T[i+1].n)) ? T[i].num : "";
+  /* piso y unidad a partir de i -> {txt, hasta} */
+  const lugar = function(i){
+    const x = T[i]; if(!x) return null;
+    let j = i, piso = "", suelto = false;
+    if(x.n==="pb" || (x.n==="planta" && T[i+1] && T[i+1].n==="baja")){ piso = "pb"; j = i+(x.n==="pb"?1:2); }
+    else if(x.n==="piso" && T[i+1] && (T[i+1].ord || (T[i+1].num && T[i+1].num.length<=2))){ piso = String(T[i+1].ord || T[i+1].num); j = i+2; }
+    else if((x.ord || (x.num && x.num.length<=2)) && T[i+1] && T[i+1].n==="piso" && !x.p){ piso = String(x.ord || x.num); j = i+2; }
+    else if(x.ord){ piso = String(x.ord); j = i+1; suelto = true; }
+    else if(!PAL_DEP.test(x.n)) return null;
+    const dep = !!(T[j] && PAL_DEP.test(T[j].n)); if(dep) j++;
+    if(!dep && T[j-1].p && /[.;!?]/.test(T[j-1].p)) return piso && !suelto ? {txt:piso==="pb"?"pb":"piso "+piso, hasta:j} : null;
+    const l = letra(j);
+    if(l) return {txt:(piso==="pb"?"pb ":piso?"piso "+piso+" ":"")+"depto "+l, hasta:j+1, unidad:true};
+    const nu = numUnidad(j);
+    if(nu){
+      const l2 = !piso && !T[j].p ? letra(j+1) : "";
+      if(l2) return {txt:"depto "+nu+l2, hasta:j+2, unidad:true};
+      return {txt:(piso==="pb"?"pb ":piso?"piso "+piso+" ":"")+"depto "+nu, hasta:j+1, unidad:true};
+    }
+    return piso && !suelto && !dep ? {txt:piso==="pb"?"pb":"piso "+piso, hasta:j} : null;
+  };
+
+  /* 2. calles de los edificios, con la altura dicha de a pedazos */
+  const calles = {};
+  listaEdificios().forEach(function(b){
+    const m = normTxt(b).match(/^(.*?)\s+(\d+)$/), c = m ? m[1] : normTxt(b);
+    (calles[c] = calles[c] || []).push(m ? +m[2] : 0);
+  });
+  const sal = [];
+  const altura = function(c, i){             /* -> [altura, hasta] */
+    let k = i;
+    while(T[k] && /^(al|altura|numero|nro|n[°º]?)$/.test(T[k].n) && k<i+2) k++;
+    if(!T[k] || !T[k].num) return null;
+    const cerca = s => calles[c].some(a => a && Math.abs(+s-a)<=10);
+    let s = "", mejor = null;
+    for(let q=k; q<k+3 && T[q] && T[q].num; q++){
+      s += T[q].num;
+      if(s.length>5) break;
+      if(cerca(s)) mejor = [s, q+1];
+      if(T[q].p) break;
+    }
+    return mejor;
+  };
+  for(let i=0;i<T.length;){
+    let hallada = null;
+    if(!T[i].num) Object.keys(calles).forEach(function(c){
+      const ps = c.split(" "), formas = [ps.join("")];
+      if(ps.length>1 && ps[ps.length-1].length>=5) formas.push(ps[ps.length-1]);
+      if(!calles[c][0]) formas.push(ps.join("del"));
+      for(let k=1;k<=ps.length+1;k++){
+        const grupo = T.slice(i,i+k);
+        if(grupo.length<k || grupo.some((g,q)=>g.num || (g.p && q<k-1))) break;
+        const son = comoSuena(grupo.map(g=>g.n).join(""));
+        if(son.length>=4 && formas.some(f=>comoSuena(f)===son) && (!hallada || k>hallada.k)) hallada = {c:c, k:k};
+      }
+    });
+    if(hallada){
+      const c = hallada.c, j = i+hallada.k, alt = altura(c, j);
+      const antes = sal.length && /^(edificio|consorcio)$/.test(normTxt(sal[sal.length-1].t).replace(/[.,]/g,""));
+      if(!calles[c][0]){ sal.push({t:c, lug:1}); i = j; continue; }
+      if(alt){ sal.push({t:c+" "+alt[0], alt:1, lug:1, p:T[alt[1]-1].p}); i = alt[1]; continue; }
+      const lu = lugar(j), corto = T[j] && T[j].num && T[j].num.length<=2 && letra(j+1);
+      if((lu && lu.unidad) || corto){
+        sal.push({t:(antes?"":"edificio ")+c, lug:1});
+        if(corto && !(lu && lu.unidad)){ sal.push({t:"depto "+T[j].num+corto, lug:1}); i = j+2; } else i = j;
+        continue;
+      }
+      if(antes){ sal.push({t:c, lug:1}); i = j; continue; }
+    }
+    /* 3. telefono dicho de a pedazos */
+    if(T[i].num){
+      let fin = i; while(T[fin+1] && T[fin+1].num && !T[fin].p) fin++;
+      const todo = T.slice(i,fin+1).map(x=>x.num).join("");
+      if(fin>i && ((todo.length===10 && /^1[15]/.test(todo)) || (todo.length===8 && /^[4-7]/.test(todo)))){
+        sal.push({t:todo.length===10 ? todo.slice(0,2)+" "+todo.slice(2,6)+"-"+todo.slice(6) : todo.slice(0,4)+"-"+todo.slice(4), p:T[fin].p});
+        i = fin+1; continue;
+      }
+    }
+    /* 4. piso y unidad */
+    const lu = lugar(i);
+    if(lu){ sal.push({t:lu.txt, lug:lu.unidad, p:T[lu.hasta-1].p}); i = lu.hasta; continue; }
+    if(T[i].num && T[i].num.length<=2 && !T[i].p){
+      const l = letra(i+1), ant = sal[sal.length-1];
+      const previo = ant && (ant.alt || /^(el|del|al|en)$/.test(normTxt(ant.t)));
+      if(l && (previo || /^[b-dfgh]$/.test(T[i+1].n) || /^[AE]$/.test(T[i+1].t))){ sal.push({t:"depto "+T[i].num+l, lug:1, p:T[i+1].p}); i += 2; continue; }
+    }
+    sal.push({t:T[i].t, p:T[i].p}); i++;
+  }
+  return sal.filter(x=>!sinLugar || !x.lug).map(x=>x.t+(x.p||"")).join(" ");
+}
+/* "llamó María Fernández", "la señora Gómez" */
+function nombreOido(texto){
+  const N = "([A-ZÁÉÍÓÚÑ]["+LETRA+"]+(?:[ \\t]+(?:(?:de|del|la|las|los|da|di)[ \\t]+)*[A-ZÁÉÍÓÚÑ]["+LETRA+"]+){0,3})";
+  const m = texto.match(new RegExp("(?:^|\\s)(?:[Ss]eñora?|[Ss]ra?\\.?|[Vv]ecin[oa]|[Pp]ropietari[oa]|[Ii]nquilin[oa])[ \\t]+"+N))
+    || texto.match(new RegExp("(?:^|\\s)(?:[Ll]lam[oó]|[Aa]vis[oó]|[Rr]eclam[oó]|[Ee]scribi[oó]|[Hh]abl[oó]|[Hh]ablé con)[ \\t]+"+N));
+  return m && !NUESTRO.test(m[1]) && !/^(Edificio|Consorcio|Que|Por|El|La|Un|Una|Desde|Para)\b/.test(m[1]) ? m[1] : "";
+}
+/* Al hablar se arranca por la direccion: si el titulo sale de las primeras palabras, va sin ella. */
+function tituloOido(texto){
+  if(fallaEn(texto)) return tituloAuto(texto);
+  const resto = lineaOida(String(texto).replace(/\s+/g," "), true)
+    .replace(/^(?:(?:hola|buenas|buen dia|buenos dias|en|el|la|los|las|del?|al|edificio|consorcio|y|que)[\s,]+)+/i, "");
+  return tituloAuto(resto.trim() || texto);
+}
+
+function leerMensaje(texto, dictado){
+  const s = dictado ? oidoAEscrito(texto) : String(texto||"");
   /* la firma del estudio, en un mail citado, trae la direccion de Ayacucho */
   const limpio = s.split("\n").filter(l => !(NUESTRO.test(l) || /ayacucho 1466,? florida/i.test(l))).join("\n");
   const mails = (limpio.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g)||[]).filter(x => !NUESTRO.test(x));
   const ed = edificioEn(limpio);
   /* la altura de la calle no tiene que confundirse con la unidad */
-  const wa = RE_WA.test(s), tituloA = tituloAuto(s);
+  const wa = RE_WA.test(s), tituloA = tituloAuto(texto);
   return {
     edificio: ed, unidad: unidadEn(limpio), telefono: telefonoEn(limpio),
-    email: mails[0] || "", nombre: nombreEn(limpio),
+    email: mails[0] || "", nombre: nombreEn(limpio) || (dictado ? nombreOido(limpio) : ""),
     canal: wa ? "WhatsApp" : (RE_MAIL.test(s) || /^\s*Asunto:/im.test(s) ? "Mail" : ""),
-    prioridad: prioridadEn(s), categoria: CAT_POR_TITULO[tituloA] || CATEGORIES[0]
+    prioridad: prioridadEn(texto), categoria: CAT_POR_TITULO[tituloA] || CATEGORIES[0]
   };
 }
+
+/* ================= dictado por voz =================
+   Boton de microfono debajo de un cuadro de texto. Usa el reconocimiento de voz
+   del navegador, que puede mandar el audio a su propio servicio (Google, Apple o
+   Microsoft); aca queda solo el texto, y nunca se guarda solo.
+   OJO: este bloque esta repetido, identico, en index.html y movil.html.        */
+const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+const VOZ_SILENCIO = 45000;                 /* sin escuchar nada, se apaga */
+const VOZ_ANDROID = /android/i.test(navigator.userAgent);
+const VOZ_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints>1);
+let voz = null;                             /* el dictado en curso */
+const vozAviso = {};                        /* ultimo mensaje de cada cuadro */
+
+function dictando(){ return !!(voz && voz.activo); }
+function vozTexto(sel){
+  if(voz && voz.sel===sel && voz.activo) return voz.oyendo ? "Escuchando. Hablá normalmente." : "Esperando el micrófono. Si el navegador pide permiso, aceptalo.";
+  return vozAviso[sel] || "";
+}
+function vozHTML(sel){
+  const on = dictando() && voz.sel===sel;
+  return '<div class="voz" data-voz="'+sel+'"><button type="button" class="voz-btn'+(on?" on":"")+'" aria-pressed="'+on+'">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>'
+    + '<span>'+(on?"Cortar":"Dictar")+'</span></button><span class="voz-msg" role="status">'+vozTexto(sel)+'</span></div>';
+}
+function pintarVoz(sel){
+  const c = $('[data-voz="'+sel+'"]'); if(!c) return;
+  const on = dictando() && voz.sel===sel, b = c.querySelector(".voz-btn");
+  b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
+  b.querySelector("span").textContent = on ? "Cortar" : "Dictar";
+  const m = c.querySelector(".voz-msg"), txt = vozTexto(sel);
+  if(m.textContent!==txt) m.textContent = txt;
+}
+/* Descarta el dictado: lo que llegue despues ya no se escribe. */
+function soltarVoz(msg){
+  const v = voz; if(!v) return;
+  voz = null; clearTimeout(v.reloj);
+  try{ if(v.rec) v.rec.abort(); }catch(e){}
+  vozAviso[v.sel] = msg || "";
+  pintarVoz(v.sel);
+}
+/* Corta, pero espera las ultimas palabras que el navegador todavia esta pasando. */
+function cortarVoz(msg){
+  const v = voz; if(!v || !v.activo) return;
+  v.activo = false; clearTimeout(v.reloj);
+  vozAviso[v.sel] = msg || "";
+  pintarVoz(v.sel);
+  try{ v.rec.stop(); }catch(e){}
+  setTimeout(function(){ if(voz===v) soltarVoz(msg); }, 4000);
+}
+/* En Android cada resultado puede traer de nuevo el anterior, mas largo: en ese
+   caso reemplaza en lugar de sumarse. */
+function juntarVoz(resultados){
+  const partes = [], plano = s => s.toLowerCase().replace(/[.,;:¿?¡!]/g,"").replace(/\s+/g," ").trim();
+  for(let i=0;i<resultados.length;i++){
+    const s = String(resultados[i][0].transcript||"").trim(); if(!s) continue;
+    const ult = partes.length-1;
+    if(VOZ_ANDROID && ult>=0 && (plano(s)+" ").indexOf(plano(partes[ult])+" ")===0) partes[ult] = s;
+    else partes.push(s);
+  }
+  return partes.join(" ");
+}
+function escribirVoz(v, dicho){
+  const el = $(v.sel);
+  if(!el || v.clave()!==v.donde){ soltarVoz(); return; }
+  const junto = v.base && !/\s$/.test(v.base) ? v.base+" " : v.base;
+  const empieza = !v.base.trim() || /[.!?\n]\s*$/.test(v.base);
+  el.value = dicho ? junto + (empieza ? dicho.charAt(0).toUpperCase()+dicho.slice(1) : dicho) : v.base;
+  el.dataset.voz = "1";
+  v.escribiendo = true;
+  el.dispatchEvent(new Event("input", {bubbles:true}));
+  v.escribiendo = false;
+  el.scrollTop = el.scrollHeight;
+}
+function relojVoz(v){
+  clearTimeout(v.reloj);
+  v.reloj = setTimeout(function(){ if(voz===v) cortarVoz("Se apagó porque no se escuchó nada. Tocá Dictar para seguir."); }, VOZ_SILENCIO);
+}
+const VOZ_ERRORES = {
+  "not-allowed":"No hay permiso para usar el micrófono. Tocá el ícono a la izquierda de la dirección de la página, permitilo y probá de nuevo.",
+  "audio-capture":"No se encontró ningún micrófono en este equipo.",
+  "service-not-allowed":"Este navegador no deja dictar acá. ",
+  "language-not-supported":"Este navegador no puede dictar en español. ",
+  "network":"El dictado de este navegador no respondió. "
+};
+function vozAlternativa(){
+  return VOZ_IOS || VOZ_ANDROID ? "Tocá el cuadro y usá el micrófono del teclado." : "Abrí TicketFlow en Chrome, o tocá el cuadro y usá Windows + H.";
+}
+function errorVoz(cod){
+  if(cod==="network" && navigator.onLine===false) return "Sin internet no se puede dictar.";
+  const e = VOZ_ERRORES[cod] || "No se pudo dictar. ";
+  return /\s$/.test(e) ? e+vozAlternativa() : e;
+}
+function arrancarVoz(v){
+  const r = v.rec = new Reconocedor(), inicio = Date.now();
+  let hubo = false, error = "";
+  r.lang = v.idioma; r.interimResults = true; r.maxAlternatives = 1;
+  r.continuous = !VOZ_ANDROID;              /* en Android repite frases: va de a una y se vuelve a abrir */
+  const mio = () => voz===v && v.rec===r;
+  r.onstart = function(){ if(mio()){ v.oyendo = true; pintarVoz(v.sel); } };
+  r.onresult = function(e){
+    if(!mio()) return;
+    const dicho = juntarVoz(e.results); if(!dicho) return;
+    hubo = true; v.vacias = 0; if(v.activo) relojVoz(v);
+    escribirVoz(v, dicho);
+  };
+  r.onerror = function(e){ error = e.error; };
+  r.onend = function(){
+    if(!mio()) return;
+    if(!v.activo){ voz = null; clearTimeout(v.reloj); pintarVoz(v.sel); return; }
+    const el = $(v.sel);
+    if(!el || v.clave()!==v.donde){ soltarVoz(); return; }
+    if(error==="language-not-supported" && v.idioma!=="es-ES"){ v.idioma = "es-ES"; arrancarVoz(v); return; }
+    if(error && error!=="no-speech" && error!=="aborted"){ soltarVoz(errorVoz(error)); return; }
+    /* el navegador corta solo despues de una pausa: se sigue hasta que la persona corte */
+    v.base = el.value;
+    if(!hubo && Date.now()-inicio<1000 && ++v.vacias>=3){ soltarVoz(errorVoz("")); return; }
+    setTimeout(function(){ if(mio() && v.activo) arrancarVoz(v); }, 150);
+  };
+  try{ r.start(); }catch(e){ soltarVoz(errorVoz("")); }
+}
+/* `clave` dice a que reclamo pertenece el cuadro: si cambia, el dictado se corta. */
+function tocarVoz(sel, clave){
+  if(dictando() && voz.sel===sel){ cortarVoz(); return; }
+  soltarVoz();
+  const el = $(sel); if(!el) return;
+  delete vozAviso[sel];
+  /* en iPhone, con la app agregada a inicio, el navegador no da el dictado */
+  if(!Reconocedor || (VOZ_IOS && navigator.standalone===true)){
+    vozAviso[sel] = "Acá no se puede dictar con este botón. "+vozAlternativa();
+    pintarVoz(sel); el.focus(); return;
+  }
+  voz = {sel:sel, clave:clave, donde:clave(), base:el.value, idioma:"es-AR", activo:true, oyendo:false, vacias:0};
+  if(!window.matchMedia("(pointer:coarse)").matches) el.focus();   /* en el celular taparia todo el teclado */
+  relojVoz(voz); pintarVoz(sel); arrancarVoz(voz);
+}
+function enlazarVoz(clave){
+  document.addEventListener("click", function(e){
+    const b = e.target.closest(".voz-btn"); if(!b) return;
+    const sel = b.closest("[data-voz]").dataset.voz;
+    tocarVoz(sel, () => clave(sel));
+  });
+  /* si la persona corrige a mano, manda ella */
+  document.addEventListener("input", function(e){
+    if(voz && !voz.escribiendo && e.target===$(voz.sel)) soltarVoz();
+  });
+  document.addEventListener("visibilitychange", function(){ if(document.hidden) cortarVoz(); });
+}
+/* ================= fin del dictado ================= */
 
 /* ================= new ticket ================= */
 const CANAL_KEY = "ticketflow.canal";
@@ -3461,6 +3806,8 @@ const AUTO = { "#nBuilding":"edificio", "#nUnit":"unidad", "#nPhone":"telefono",
                "#nCustomer":"nombre", "#nCategory":"categoria", "#nPriority":"prioridad" };
 
 function limpiarAlta(conservarLugar){
+  if(voz && voz.sel==="#nDesc") soltarVoz();
+  delete vozAviso["#nDesc"]; pintarVoz("#nDesc"); delete $("#nDesc").dataset.voz;
   const ed = conservarLugar ? $("#nBuilding").value : "";
   const fecha = conservarLugar ? $("#nDate").value : "";
   $("#nCategory").innerHTML = CATEGORIES.map(c=>'<option value="'+esc(c)+'">'+esc(catLabel(c))+'</option>').join("");
@@ -3488,6 +3835,7 @@ function openModal(){
   setTimeout(()=>$("#nDesc").focus(),60);
 }
 function closeModal(){
+  if(voz && voz.sel==="#nDesc") soltarVoz();
   $("#modal").classList.remove("on"); $("#modal").setAttribute("aria-hidden","true");
   ["#usuarios","#etapa"].forEach(function(s){ $(s).classList.remove("on"); $(s).setAttribute("aria-hidden","true"); });
   $("#scrim").classList.remove("on");
@@ -3565,7 +3913,7 @@ function sumarComoNota(id){
 
 /* Completa los campos con lo que dice el texto, salvo los tocados a mano. */
 function sugerirDatos(){
-  const r = leerMensaje($("#nDesc").value);
+  const r = leerMensaje($("#nDesc").value, $("#nDesc").dataset.voz==="1");
   Object.keys(AUTO).forEach(function(s){
     if(tocado[s]) return;
     const v = r[AUTO[s]];
@@ -3574,7 +3922,7 @@ function sugerirDatos(){
     if(v){ $(s).dataset.auto = "1"; delete $(s).dataset.prev; } else delete $(s).dataset.auto;
   });
   if(!tocado.canal && r.canal && r.canal!==canalAlta){ canalAlta = r.canal; pintarCanal(); }
-  if(!tocado["#nTitulo"]) $("#nTitulo").value = $("#nDesc").value.trim() ? tituloAuto($("#nDesc").value) : "";
+  if(!tocado["#nTitulo"]) $("#nTitulo").value = !$("#nDesc").value.trim() ? "" : $("#nDesc").dataset.voz==="1" ? tituloOido($("#nDesc").value) : tituloAuto($("#nDesc").value);
   pintarYaEsta(); pintarResumen();
 }
 
@@ -3629,6 +3977,8 @@ async function createTicket(otro){
   }
 }
 function bindAlta(){
+  $("#nVoz").innerHTML = vozHTML("#nDesc");
+  enlazarVoz(sel => sel==="#noteBox" ? ui.selected : "alta");
   $("#mCancel").addEventListener("click", function(){ limpiarAlta(false); closeModal(); });
   $("#mSave").addEventListener("click", function(){ createTicket(false); });
   $("#mOtro").addEventListener("click", function(){ createTicket(true); });
