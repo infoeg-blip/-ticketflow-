@@ -354,6 +354,12 @@ a.btn{text-decoration:none;}
 .ufila .ur{margin-left:auto;flex:none;} .ufila.off{opacity:.55;}
 .uedif{max-height:170px;overflow-y:auto;border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;}
 .uedif label{display:flex;gap:8px;font-size:13px;padding:3px 0;text-transform:none;letter-spacing:0;font-weight:400;color:var(--text);margin:0;cursor:pointer;}
+.stars{display:inline-flex;gap:2px;flex:none;} .star{width:32px;height:32px;font-size:23px;line-height:1;color:var(--line-2);border-radius:7px;} .star.on{color:var(--open);} .star:hover{background:var(--hover);color:var(--open);} .star:focus-visible{outline:2px solid var(--accent);}
+.nota5{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;justify-content:space-between;} .nota5 .phint{margin:2px 0 0;}
+.leg-falta{color:var(--text-2);} .leg-vencido,.pres-h .leg-vencido,.ufila .leg-vencido{color:var(--alert);font-weight:600;} .leg-vence,.pres-h .leg-vence,.ufila .leg-vence{color:var(--open);font-weight:600;} .pres-h .leg-ok{color:var(--resolved);} .pres-h .leg-falta{color:var(--text-2);}
+.pres details{margin-top:10px;font-size:13px;} .pres summary{cursor:pointer;color:var(--accent);font-weight:600;} .leg-form{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:flex-end;margin-top:10px;} .leg-form .inp{width:auto;} #uBody .leg-form .fld{margin:0;} #uFoot{flex-wrap:wrap;}
+.dx-prov th,.dx-prov td{padding-left:7px;padding-right:7px;} .dx-prov th:first-child{padding-left:16px;} .dx-prov td:last-child,.dx-prov thead th:last-child{padding-right:16px;} .dx-prov td:last-child{white-space:normal;min-width:78px;} .dx-prov td:last-child button{text-align:right;}
+.menu-nota{padding:2px 12px 8px;font-size:11.5px;color:var(--text-3);}
 .uerr{color:var(--alert);font-size:12.5px;min-height:18px;margin:0 0 10px;}
 
 /* click-to-edit fields */
@@ -387,7 +393,7 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
 .banner{display:flex;gap:9px;align-items:flex-start;background:var(--alert-soft);color:var(--alert);
   border-radius:var(--r);padding:11px 13px;font-size:12.5px;margin-bottom:14px;line-height:1.45;}
 .banner svg{width:15px;height:15px;flex:none;margin-top:1px;}
-.hacer{margin:4px 0 0;padding-left:18px;}
+.hacer{margin:4px 0 0;padding-left:18px;} .hacer .lnk{text-align:left;} .fact .warn .lnk{color:inherit;} .pres:focus{outline:2px solid var(--accent);outline-offset:2px;}
 .banner.rep{background:var(--accent-soft);color:var(--text);}
 .banner.men{background:var(--accent-soft);color:var(--accent);align-items:center;}
 .banner.men button{flex:none;height:26px;padding:0 10px;border:1px solid currentColor;
@@ -403,6 +409,11 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
 .note .bd{min-width:0;flex:1;}
 .note time{display:block;font-size:11px;color:var(--text-3);margin-bottom:2px;}
 .note p{margin:0;line-height:1.5;white-space:pre-wrap;font-size:13px;}
+.note-h{display:flex;align-items:baseline;gap:10px;} .note-h time{flex:1;} .note-h .lnk{font-size:11.5px;}
+.pleg>summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;} .pleg>summary::-webkit-details-marker{display:none;}
+.pleg:not([open])>summary{border-bottom:none;} .pleg>summary:hover{background:var(--hover);}
+.pleg>summary::after{content:"";flex:none;width:7px;height:7px;margin:-3px 3px 0 0;border:solid var(--text-3);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);} .pleg[open]>summary::after{transform:rotate(225deg);margin-top:4px;}
+.pleg-r{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-2);} .pleg-r b{color:var(--alert);font-weight:600;}
 .note-empty{padding:14px 15px;color:var(--text-3);font-size:12.5px;font-style:italic;}
 .addnote{padding:12px 15px;border-top:1px solid var(--line);background:var(--surface-2);}
 
@@ -569,6 +580,27 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
 .masdatos summary b{color:var(--text);font-weight:600;}
 .accion{font-size:11.5px;color:var(--text-2);margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
+/* la lista: un renglon por reclamo; lo demas aparece al pasar el mouse */
+.list{container-type:inline-size;}
+.item-top{align-items:center;}
+.item-der{display:flex;align-items:center;gap:7px;flex:none;}
+.item-der .pri{min-width:54px;}
+.item .name{overflow:clip;min-width:0;}
+.item-der .tag{min-width:66px;padding:0 6px;justify-content:center;}
+@container (max-width:500px){
+  .item-der{gap:7px;} .item-der .pri{min-width:0;} .item-der .pri .plbl{display:none;}
+}
+@container (max-width:430px){
+  .item .name{overflow:hidden;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+}
+#tkTip{position:fixed;z-index:54;width:380px;max-width:calc(100vw - 16px);padding:13px 15px;border-radius:var(--r);
+  background:var(--surface-2);border:1px solid var(--line-2);box-shadow:var(--shadow-lg);pointer-events:none;font-size:12.5px;line-height:1.45;overflow-wrap:anywhere;}
+#tkTip[hidden]{display:none;}
+#tkTip b{display:block;font-size:13px;font-weight:600;}
+#tkTip .tk-d{margin-top:7px;white-space:pre-line;color:var(--text);display:-webkit-box;-webkit-line-clamp:14;-webkit-box-orient:vertical;overflow:hidden;}
+#tkTip .tk-a{margin-top:7px;color:var(--text-2);} #tkTip .tk-a i{font-style:normal;font-weight:600;color:var(--text);}
+#tkTip .tk-p{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);color:var(--text-2);font-size:11.5px;}
+
 /* ================= responsive ================= */
 #sideBtn,#backBtn{display:none;}
 .app.on-dash{grid-template-columns:214px 1fr;}
@@ -690,6 +722,7 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
 </style>
 </head>
 <body>
+<div id="tkTip" role="tooltip" hidden></div>
 
 <div class="topbar">
   <button class="btn icon ghost" id="sideBtn" title="Vistas">
@@ -742,8 +775,10 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
       <button data-act="csv">Exportar a planilla (CSV)</button>
       <button data-act="backup">Guardar una copia de seguridad</button>
       <button data-act="restore">Restaurar desde una copia…</button>
+      <div class="menu-nota" id="menuCopia" hidden></div>
       <hr>
       <button data-act="usuarios" id="menuUsuarios" hidden>Usuarios…</button>
+      <button data-act="legajos" id="menuLegajos" hidden>Papeles de proveedores…</button>
       <button data-act="zonas" id="menuZonas" hidden>Datos de los edificios…</button>
       <button data-act="logout">Cerrar sesi&oacute;n</button>
       <hr>
@@ -857,6 +892,7 @@ input.tituloEd{font-weight:600;font-size:14px;margin-bottom:2px;}
   <div class="modal-head"><h2 id="eTitulo">Cerrar etapa y abrir otra</h2><p id="eLead"></p></div>
   <div class="modal-body">
     <div class="fld"><label for="eResultado">C&oacute;mo termin&oacute; esta etapa</label><textarea class="inp" id="eResultado" placeholder="ej. Se destap&oacute; y se pas&oacute; una c&aacute;mara. El problema es de AySA."></textarea></div>
+    <div class="fld" id="eNotaCaja"><label id="eNotaDe"></label><div id="eNota"></div></div>
     <div class="fld"><label for="eNuevo">T&iacute;tulo de la etapa nueva</label><input class="inp" id="eNuevo" autocomplete="off"></div>
     <div class="grid2">
       <div class="fld"><label for="eQuien">Qui&eacute;n sigue</label><input class="inp" id="eQuien" list="provList" placeholder="ej. AySA" autocomplete="off"></div>
@@ -1036,6 +1072,12 @@ async function flush(){
         const q = qGet(); delete q[id]; qSet(q);
       }catch(e){
         if(e.message === "sesion") return;
+        if(e.message === "NO_EXISTE"){       /* lo eliminaron: si no se saca, traba todo lo que sigue */
+          const q1 = qGet(); delete q1[id]; qSet(q1);
+          tickets = tickets.filter(x=>x.id!==id); if(ui.selected===id) ui.selected = null;
+          refresh(); toast(id+" ya no existe: alguien lo eliminó. Ese cambio no se guardó.", 6000);
+          continue;
+        }
         setSync(e.message==="offline" ? "off" : "pending");
         setTimeout(flush, 10000);        /* reintento */
         return;
@@ -1188,6 +1230,8 @@ async function pull(){
   datosEdif = d.datosEdificios || {};
   inactivos = d.inactivos || [];
   plazos = d.plazos || {};
+  $("#menuCopia").hidden = !d.copia;
+  $("#menuCopia").textContent = d.copia ? "Copia automática de la planilla: "+fmtDate(d.copia) : "";
   notifOK = Object.prototype.hasOwnProperty.call(d, "notificaciones");
   notifs = d.notificaciones || [];
   tickets = (d.tickets||[]).map(migrate);
@@ -1441,8 +1485,8 @@ function ageDays(iso){
   const a=new Date(iso+"T12:00:00"); const b=new Date(); b.setHours(12,0,0,0);
   return Math.max(0, Math.round((b-a)/86400000));
 }
-function fmtDate(iso){ const d=new Date(iso.length>10?iso:iso+"T12:00:00"); return isNaN(d)?iso:d.toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"}); }
-function fmtShort(iso){ const d=new Date(iso.length>10?iso:iso+"T12:00:00"); return isNaN(d)?iso:d.toLocaleDateString("es-AR",{day:"numeric",month:"short"}); }
+function fmtDate(iso){ iso=String(iso==null?"":iso); const d=new Date(iso.length>10?iso:iso+"T12:00:00"); return isNaN(d)?iso.replace(/[<>&"']/g,""):d.toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"}); }
+function fmtShort(iso){ iso=String(iso==null?"":iso); const d=new Date(iso.length>10?iso:iso+"T12:00:00"); return isNaN(d)?iso.replace(/[<>&"']/g,""):d.toLocaleDateString("es-AR",{day:"numeric",month:"short"}); }
 function ageLabel(n){ return n===0?"Hoy":(n===1?"1 día":n+" días"); }
 function isOverdue(t){ return t.status!=="resolved" && ageDays(t.submitted) > pri(t.priority).days; }
 function daysBetween(fromISO, toISO){
@@ -1610,7 +1654,8 @@ const VIEWS = [
   {id:"highpri",  label:"Prioridad alta",     icon:"highpri",  test:t=>t.status!=="resolved" && (t.priority==="urgent"||t.priority==="high")},
   {id:"attn",     label:"Fuera de plazo",      icon:"attn",     test:t=>isOverdue(t), alert:true},
   {id:"menciones",label:"Me mencionaron",      icon:"mention",  test:t=>mencionPendiente(t)},
-  {id:"presup",   label:"Presupuestos", icon:"presup", test:t=>presPend(t).length>0 || presDeuda(t).length>0}
+  {id:"porAprobar", label:"Presup. por aprobar", icon:"presup", test:t=>presPend(t).length>0},
+  {id:"sinPagar", label:"Anticipos sin pagar", icon:"presup", test:t=>presDeuda(t).length>0}
 ];
 /* se llega tocando un numero del Panel, no aparecen en la barra lateral */
 const EXTRA_VIEWS = [
@@ -1624,8 +1669,7 @@ const EXTRA_VIEWS = [
   {id:"g_mover",    label:"Seguir al proveedor",      test:t=>enGrupo(t,"mover")},
   {id:"g_definir",  label:"Definir quién va",         test:t=>enGrupo(t,"definir")},
   {id:"g_anotada",  label:"Con próxima acción",       test:t=>enGrupo(t,"anotada")},
-  {id:"porAprobar", label:"Presupuestos y adicionales por aprobar", test:t=>presPend(t).length>0},
-  {id:"sinPagar",   label:"Anticipos sin pagar",      test:t=>presDeuda(t).length>0},
+  {id:"sinNota",    label:"Cerrados sin calificar",   test:t=>esOficina() && !abierto(t) && !cerradoPorBaja(t) && !!t.proveedor && !notaDe(t) && diaDe(t.resolvedAt)>=correr(calHoy(),-30)},
   {id:"p_resueltos",label:"Resueltos en el período",  test:t=>entre(cerroEl(t), periodo())}
 ];
 const ALL_VIEWS = VIEWS.concat(EXTRA_VIEWS);
@@ -1740,11 +1784,11 @@ function countBy(o){ const f = con(o); return tickets.filter(t=>pasa(t,f)).lengt
 function priHTML(id){
   const p=pri(id); let bars="";
   for(let i=1;i<=3;i++) bars += '<i class="'+(i<=p.bars?"f":"")+'"></i>';
-  return '<span class="pri '+p.id+'"><span class="bars">'+bars+'</span>'+p.label+'</span>';
+  return '<span class="pri '+p.id+'"><span class="bars">'+bars+'</span><span class="plbl">'+p.label+'</span></span>';
 }
 /* hasta que el servidor le pone el numero, no hay cual mostrar */
 const numero = t => /^TMP-/.test(t.id) ? "Nuevo" : t.id;
-const staHTML = id => '<span class="tag '+id+'">'+sta(id).label+'</span>';
+const staHTML = id => '<span class="tag '+sta(id).id+'">'+sta(id).label+'</span>';
 const LATE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16.2v.2"/></svg>';
 
 function renderList(){
@@ -1773,20 +1817,50 @@ function renderList(){
   $("#list").innerHTML = list.length ? list.map(function(t){
     const late = isOverdue(t);
     return '<button class="item'+(ui.selected===t.id?" on":"")+'" data-id="'+esc(t.id)+'">'
-      + '<div class="item-top"><span class="name" title="'+esc(numero(t)+" · "+(t.location||t.id)+" · "+tituloDe(t))+'"><span class="num">'+esc(numero(t))+'</span> <span class="ub">'+esc(t.location||t.id)+'</span> · <span class="tit">'+esc(tituloDe(t))+'</span></span>'
-      + '<span class="when">'+fmtShort(t.submitted)+'</span></div>'
-      + '<div class="snip">'+esc(t.description||"Sin descripción.")+'</div>'
-      + (t.vinculado ? '<div class="accion">Sigue de '+esc(t.vinculado)+'</div>' : '')
-      + (ui.view==="hacer" && ui.mode==="tickets" ? acciones(t).hacer.filter(a=>a!==t.proxima_accion).map(a=>'<div class="accion">'+esc(a)+'</div>').join("") : "")
-      + (ui.view!=="hacer" && t.prov_enviado && t.status!=="resolved" ? '<div class="accion">'+esc(t.proveedor)+': '+esc(provResumen(t))+'</div>' : '')
-      + (t.proxima_accion && t.status!=="resolved" ? '<div class="accion">Próxima acción: '+esc(t.proxima_accion)+'</div>' : '')
-      + '<div class="item-foot">'+staHTML(t.status)+priHTML(t.priority)
-      + (late?'<span class="late">'+LATE_SVG+ageLabel(ageDays(t.submitted))+'</span>':'')
-      + '<span class="cat">'+esc(catLabel(t.category))+'</span>'
-      + (t.customer?'<span class="who">'+esc(t.customer)+'</span>':'')
-      + (notasInternas(t).length?'<span class="dotnote" title="Tiene notas"></span>':'')
-      + '</div></button>';
+      + '<div class="item-top"><span class="name"><span class="num">'+esc(numero(t))+'</span> <span class="ub">'+esc(t.location||t.id)+'</span> · <span class="tit">'+esc(tituloDe(t))+'</span></span>'
+      + '<span class="item-der">'+(late?'<span class="late">'+ageLabel(ageDays(t.submitted))+'</span>':'')
+      + priHTML(t.priority)+staHTML(t.status)+'</span></div>'
+      + (ui.view==="hacer" && ui.mode==="tickets" ? acciones(t).hacer.map(a=>'<div class="accion">'+esc(a)+'</div>').join("") : "")
+      + '</button>';
   }).join("") : '<div class="empty-list">Ningún ticket coincide con esta vista.</div>';
+  if(tkTip.id && !$('#list .item[data-id="'+tkTip.id+'"]')) cerrarTip();
+}
+
+/* ================= el cuadro que aparece al pasar el mouse por la lista ================= */
+const tkTip = {id:null, timer:0, callado:null};   /* callado: al que se le hizo click, hasta salir de el */
+function cerrarTip(){ clearTimeout(tkTip.timer); tkTip.id = null; $("#tkTip").hidden = true; }
+function tipHTML(t){
+  const abierto = t.status!=="resolved", dato = (a,b)=>'<div class="tk-a"><i>'+a+':</i> '+esc(b)+'</div>';
+  const n = notasInternas(t).length;
+  return '<b>'+esc(numero(t)+" "+(t.location||"Sin unidad registrada")+" · "+tituloDe(t))+'</b>'
+    + '<div class="tk-d">'+esc(String(t.description||"").trim()||"Sin descripción.")+'</div>'
+    + (abierto && t.proxima_accion ? dato("Próxima acción", t.proxima_accion) : '')
+    + (abierto && t.prov_enviado ? dato(esc(t.proveedor||"Proveedor"), provResumen(t)) : '')
+    + (abierto && !t.prov_enviado && presPend(t).length ? dato("Por aprobar", presDice(t)) : '')
+    + '<div class="tk-p">'+[fmtDate(t.submitted), catLabel(t.category), t.customer, t.vinculado ? "sigue de "+t.vinculado : "", n ? n+(n===1?" nota":" notas") : ""].filter(Boolean).map(esc).join(" · ")+'</div>';
+}
+function abrirTip(id){
+  const fila = $('#list .item[data-id="'+id+'"]'), t = tickets.find(x=>x.id===id), tip = $("#tkTip");
+  if(!fila || !t || tkTip.id===null) return;
+  tip.innerHTML = tipHTML(t); tip.hidden = false;
+  const r = fila.getBoundingClientRect(), w = tip.offsetWidth, a = tip.offsetHeight, H = window.innerHeight, W = window.innerWidth;
+  if(r.right+w+16 <= W){          /* al costado, para no tapar los otros reclamos */
+    tip.style.left = (r.right+8)+"px";
+    tip.style.top = Math.max(8, Math.min(H-a-8, r.top))+"px";
+  }else{
+    tip.style.left = Math.max(8, Math.min(W-w-8, r.left+14))+"px";
+    tip.style.top = (r.bottom+a+12<=H ? r.bottom+4 : Math.max(8, r.top-a-4))+"px";
+  }
+}
+function sobreLista(e){
+  const fila = e.target.closest && e.target.closest(".item[data-id]"), id = fila ? fila.dataset.id : null;
+  if(id!==tkTip.callado) tkTip.callado = null;
+  if(id===tkTip.id || id===tkTip.callado) return;
+  const yaAbierto = !$("#tkTip").hidden;
+  cerrarTip();
+  if(!id) return;
+  tkTip.id = id;
+  tkTip.timer = setTimeout(function(){ abrirTip(id); }, yaAbierto ? 60 : 300);
 }
 
 
@@ -1806,7 +1880,11 @@ const NOTIF_LBL = {
   prov_pres:   "mand\u00f3 un presupuesto",
   prov_adic:   "propuso un adicional",
   alarma_quieto: "avisa: reclamo sin movimiento",
-  alarma_prov:   "avisa: proveedor sin respuesta"
+  alarma_prov:   "avisa: proveedor sin respuesta",
+  alarma_pres:   "avisa: presupuesto sin contestar",
+  legajo:        "carg\u00f3 sus papeles",
+  legajo_vence:  "avisa: papeles de un proveedor",
+  copia_falla:   "avisa: fall\u00f3 la copia de seguridad"
 };
 function yoHandle(){ return String((me && me.usuario) || "").trim().toLowerCase(); }
 function nombreDe(handle){
@@ -1860,7 +1938,7 @@ function renderNotifs(){
       + ' data-n="' + esc(n.id) + '" data-t="' + esc(n.ticket_id) + '">'
       + '<div class="ni-top"><span class="ni-quien">' + esc(n.autor) + ' ' + (NOTIF_LBL[n.tipo] || "actualiz\u00f3") + '</span>'
       + '<span class="ni-when">' + esc(fmtShort(String(n.fecha).slice(0, 10))) + '</span></div>'
-      + '<div class="ni-donde">' + esc(t ? (t.location || t.id) : n.ticket_id)
+      + '<div class="ni-donde">' + esc(t ? (t.location || t.id) : /^legajo/.test(n.tipo) ? "Papeles de proveedores" : n.tipo==="copia_falla" ? "Planilla de TicketFlow" : n.ticket_id)
       + (t ? ' \u00b7 ' + esc(tituloDe(t)) : '') + '</div>'
       + '<div class="ni-texto">' + resaltarMenciones(n.texto) + '</div>'
       + '</button>';
@@ -1959,6 +2037,50 @@ function armarArroba(caja, menu){
 }
 
 /* ================= render: detail ================= */
+/* Modulos desplegables del reclamo: arrancan cerrados en cada reclamo, con lo
+   principal a la vista en el titulo. */
+let pleg = {};
+function plegHTML(k, titulo, resumen, id){
+  return '<details class="panel pleg"'+(id?' id="'+id+'"':'')+' data-pleg="'+k+'"'+(pleg[k]?' open':'')+'><summary class="panel-h"><span>'+titulo+'</span><span class="pleg-r">'+resumen+'</span></summary>';
+}
+
+/* Modificar una nota: cada uno las suyas, y un administrador todas. Las que arma
+   la app (cierre de etapa, baja del consorcio) no se tocan. */
+let notaEdita = null;                       /* {id, clave, texto} */
+const claveNota = n => n.at+"|"+(n.by||"");
+const puedeNota = n => esOficina() && !n.prov && !n.etapa && !n.baja && (esAdmin() || (!!n.by && n.by===me.nombre));
+function notaHTML(t, n){
+  const edita = notaEdita && notaEdita.id===t.id && notaEdita.clave===claveNota(n);
+  return '<div class="note"><div class="rail"><i></i><u></u></div><div class="bd">'
+    + '<div class="note-h"><time>'+fmtDate(n.at)+(n.by?' · '+esc(n.by):'')+(n.editada?' · modificada el '+fmtShort(n.editada)+(n.editada_por && n.editada_por!==n.by?' por '+esc(n.editada_por):''):'')+'</time>'
+    + (puedeNota(n) && !edita ? '<button type="button" class="lnk" data-nota="'+esc(claveNota(n))+'">Modificar</button>' : '')+'</div>'
+    + (edita ? '<div class="arroba-wrap"><textarea class="inp" id="notaEd" aria-label="Modificar la nota" style="min-height:64px">'+esc(notaEdita.texto)+'</textarea><div class="arroba" id="notaEdMenu"></div></div>'+vozHTML("#notaEd")
+        + '<div class="pfila"><button type="button" class="btn primary" id="notaGuardar">Guardar</button><button type="button" class="btn" id="notaCancelar">Cancelar</button></div>'
+      : '<p>'+resaltarMenciones(n.text)+'</p>')
+    + '</div></div>';
+}
+function wireNotas(t){
+  $$("#detailInner [data-nota]").forEach(b=>b.addEventListener("click", function(){
+    const n = notasInternas(t).find(x=>claveNota(x)===b.dataset.nota); if(!n) return;
+    if(notaEdita && notaEdita.id===t.id && notaEdita.cambio && !confirm("Estabas modificando otra nota. ¿Descartar ese cambio?")) return;
+    soltarVoz();
+    notaEdita = {id:t.id, clave:b.dataset.nota, texto:n.text};
+    renderDetail();
+    const c = $("#notaEd"); c.focus(); c.setSelectionRange(c.value.length, c.value.length);
+  }));
+  const caja = $("#notaEd"); if(!caja) return;
+  armarArroba(caja, $("#notaEdMenu"));
+  caja.addEventListener("input", function(){ if(notaEdita){ notaEdita.texto = this.value; notaEdita.cambio = true; } });
+  $("#notaCancelar").addEventListener("click", function(){ soltarVoz(); notaEdita = null; renderDetail(); });
+  $("#notaGuardar").addEventListener("click", function(){
+    const txt = caja.value.trim(), n = notasInternas(t).find(x=>claveNota(x)===notaEdita.clave);
+    if(!txt){ caja.focus(); toast("La nota no puede quedar vacía"); return; }
+    soltarVoz(); notaEdita = null;
+    if(!n || n.text===txt){ renderDetail(); return; }
+    n.text = txt; n.editada = new Date().toISOString(); n.editada_por = (me&&me.nombre)||"";
+    pushTicket(t); renderList(); renderDetail(); toast("Nota modificada");
+  });
+}
 function renderDetail(){
   const box = $("#detailInner");
   const t = tickets.find(x=>x.id===ui.selected);
@@ -2012,26 +2134,18 @@ function renderDetail(){
     + '<div class="v'+(late?" warn":"")+'">'+(t.status==="resolved"?"Resuelto":ageLabel(a))+'</div></div>'
     + '<div class="fact"><div class="k">Última actualización</div><div class="v">'+fmtDate(lastUpdate(t))+'</div></div>'
     + '<div class="fact"><div class="k">Notas</div><div class="v">'+(notasInternas(t).length)+'</div></div>'
+    + factPresupuesto(t)
     + '</div></div></div>';
 
+  h += panelNota(t);
   h += panelAcciones(t);
   h += panelRepetidos(t);
-  h += panelRecorrido(t);
 
-  /* contact */
-  h += '<div class="panel"><div class="panel-h">Contacto del reclamante</div><div class="panel-b">'
-    + '<dl class="contact">'
-    + '<dt>Nombre</dt><dd><input class="ghost" data-f="customer" value="'+esc(t.customer)+'"></dd>'
-    + '<dt>Email</dt><dd><div class="linkrow"><input class="ghost" data-f="email" value="'+esc(t.email||"")+'" placeholder="Sin email registrado">'
-    + (t.email?'<a class="go" target="_blank" rel="noopener" href="'+esc(linkGmail(t.email))+'" title="Escribirle desde Gmail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></a>':'')
-    + '</div></dd>'
-    + '<dt>Teléfono</dt><dd><div class="linkrow"><input class="ghost" data-f="phone" value="'+esc(t.phone||"")+'" placeholder="Sin teléfono registrado">'
-    + (t.phone?'<a class="go" href="tel:'+esc(String(t.phone).replace(/[^+\d]/g,""))+'" title="Llamar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16.9v2.6a1.7 1.7 0 0 1-1.9 1.7 17 17 0 0 1-7.4-2.6 16.7 16.7 0 0 1-5.1-5.1A17 17 0 0 1 4 6.1 1.7 1.7 0 0 1 5.7 4.2h2.6a1.7 1.7 0 0 1 1.7 1.5c.1.8.3 1.6.6 2.4a1.7 1.7 0 0 1-.4 1.8l-1.1 1.1a13.6 13.6 0 0 0 5.1 5.1l1.1-1.1a1.7 1.7 0 0 1 1.8-.4c.8.3 1.6.5 2.4.6a1.7 1.7 0 0 1 1.5 1.7z"/></svg></a>':'')
-    + '</div></dd>'
-    + '<dt>Edificio</dt><dd><select class="ghost sel" data-loc="edificio">'+optsEdificio(partirLoc(t.location).edificio)+'</select></dd>'
-    + '<dt>Unidad</dt><dd><input class="ghost" data-loc="unidad" value="'+esc(deptoDe(t))+'" placeholder="Sin registrar"></dd>'
-    + '<dt></dt><dd><label class="pcheck" style="margin:2px 0 4px"><input type="checkbox" data-loc="comun"'+(esComun(t)?" checked":"")+'><span>El problema es en un espacio común</span></label></dd>'
-    + '</dl></div></div>';
+  /* description */
+  h += '<div class="panel"><div class="panel-h">El reclamo</div><div class="panel-b">'
+    + '<input class="ghost tituloEd" data-f="titulo" value="'+esc(tituloDe(t))+'" placeholder="Título del reclamo">'
+    + '<textarea class="ghost" data-f="description" placeholder="Describí el reclamo…">'+esc(t.description||"")+'</textarea>'
+    + '</div></div>';
 
   /* tracking */
   h += '<div class="panel"><div class="panel-h">Seguimiento</div><div class="panel-b"><div class="grid2">'
@@ -2056,27 +2170,37 @@ function renderDetail(){
     + (esOficina()?'<div class="pfila"><button class="btn" id="etapaBtn">'+(t.status==="resolved"?"Abrir una etapa nueva":"Cerrar etapa y abrir otra")+'</button></div>':'')
     + '</div></div>';
 
-  /* description */
-  h += '<div class="panel"><div class="panel-h">El reclamo</div><div class="panel-b">'
-    + '<input class="ghost tituloEd" data-f="titulo" value="'+esc(tituloDe(t))+'" placeholder="Título del reclamo">'
-    + '<textarea class="ghost" data-f="description" placeholder="Describí el reclamo…">'+esc(t.description||"")+'</textarea>'
-    + '</div></div>';
-
-  h += panelProveedor(t);
+  h += panelRecorrido(t);
 
   /* notes */
   const notes = notasInternas(t).sort((x,y)=> x.at<y.at?-1:1);
   h += '<div class="panel"><div class="panel-h">Notas de seguimiento</div>';
   h += notes.length
-    ? notes.map(n=>'<div class="note"><div class="rail"><i></i><u></u></div><div class="bd">'
-        + '<time>'+fmtDate(n.at)+(n.by?' \u00b7 '+esc(n.by):'')+'</time>'
-        + '<p>'+resaltarMenciones(n.text)+'</p></div></div>').join("")
+    ? notes.map(n=>notaHTML(t, n)).join("")
     : '<div class="note-empty">Todavía no hay notas.</div>';
   h += '<div class="addnote"><div class="arroba-wrap">'
     + '<textarea class="inp" id="noteBox" placeholder="Qu\u00e9 pas\u00f3, con qui\u00e9n hablaste, qu\u00e9 sigue\u2026 Escrib\u00ed @ para avisarle a alguien." style="min-height:64px">'+esc(notaAMedias[t.id]||"")+'</textarea>'
     + '<div class="arroba" id="arrobaMenu"></div></div>' + vozHTML("#noteBox")
     + '<button class="btn" id="addNote" style="margin-top:8px">Agregar nota</button></div>';
   h += '</div>';
+
+  /* contact */
+  h += plegHTML("contacto", "Contacto del reclamante", esc([t.customer, t.phone||t.email].filter(Boolean).join(" · ") || "Sin datos"))
+    + '<div class="panel-b">'
+    + '<dl class="contact">'
+    + '<dt>Nombre</dt><dd><input class="ghost" data-f="customer" value="'+esc(t.customer)+'"></dd>'
+    + '<dt>Email</dt><dd><div class="linkrow"><input class="ghost" data-f="email" value="'+esc(t.email||"")+'" placeholder="Sin email registrado">'
+    + (t.email?'<a class="go" target="_blank" rel="noopener" href="'+esc(linkGmail(t.email))+'" title="Escribirle desde Gmail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg></a>':'')
+    + '</div></dd>'
+    + '<dt>Teléfono</dt><dd><div class="linkrow"><input class="ghost" data-f="phone" value="'+esc(t.phone||"")+'" placeholder="Sin teléfono registrado">'
+    + (t.phone?'<a class="go" href="tel:'+esc(String(t.phone).replace(/[^+\d]/g,""))+'" title="Llamar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16.9v2.6a1.7 1.7 0 0 1-1.9 1.7 17 17 0 0 1-7.4-2.6 16.7 16.7 0 0 1-5.1-5.1A17 17 0 0 1 4 6.1 1.7 1.7 0 0 1 5.7 4.2h2.6a1.7 1.7 0 0 1 1.7 1.5c.1.8.3 1.6.6 2.4a1.7 1.7 0 0 1-.4 1.8l-1.1 1.1a13.6 13.6 0 0 0 5.1 5.1l1.1-1.1a1.7 1.7 0 0 1 1.8-.4c.8.3 1.6.5 2.4.6a1.7 1.7 0 0 1 1.5 1.7z"/></svg></a>':'')
+    + '</div></dd>'
+    + '<dt>Edificio</dt><dd><select class="ghost sel" data-loc="edificio">'+optsEdificio(partirLoc(t.location).edificio)+'</select></dd>'
+    + '<dt>Unidad</dt><dd><input class="ghost" data-loc="unidad" value="'+esc(deptoDe(t))+'" placeholder="Sin registrar"></dd>'
+    + '<dt></dt><dd><label class="pcheck" style="margin:2px 0 4px"><input type="checkbox" data-loc="comun"'+(esComun(t)?" checked":"")+'><span>El problema es en un espacio común</span></label></dd>'
+    + '</dl></div></details>';
+
+  h += panelProveedor(t);
 
   h += '</div></div>';
 
@@ -2137,7 +2261,7 @@ function wireDetail(t){
       if(el.dataset.s==="status" && el.value==="resolved" && etapasPend(t).length
          && !confirm("Falta: "+etapasPend(t).join(", ")+". Para seguir con eso usá Cerrar etapa y abrir otra. ¿Lo cerramos igual?")){ el.value = t.status; return; }
       if(el.dataset.s==="status" && el.value==="resolved" && presPend(t).length
-         && !confirm("Hay "+(presPend(t).every(esAdicional)?"un adicional":"un presupuesto")+" de "+t.proveedor+" sin responder. ¿Lo cerramos igual?")){ el.value = t.status; return; }
+         && !confirm("Hay "+presDice(t)+" sin responder. ¿Lo cerramos igual?")){ el.value = t.status; return; }
       t[el.dataset.s] = el.value;
       if(el.dataset.s === "status"){
         if(el.value === "resolved"){ if(!t.resolvedAt) t.resolvedAt = todayISO(); }
@@ -2148,8 +2272,19 @@ function wireDetail(t){
     });
   });
   armarArroba($("#noteBox"), $("#arrobaMenu"));
+  wireNotas(t);
+  $$("#detailInner [data-irpres]").forEach(b=>b.addEventListener("click", irAPresupuesto));
+  bindPresForm(t);
+  $$("#detailInner [data-pleg] > summary").forEach(x=>x.addEventListener("click", function(){
+    pleg[x.parentNode.dataset.pleg] = !x.parentNode.open;   /* el navegador lo abre despues del clic */
+  }));
   $("#noteBox").addEventListener("input", function(){ notaAMedias[t.id] = this.value; });
   bindProveedor(t);
+  $$("#notaPanel [data-estrella]").forEach(b=>b.addEventListener("click", function(){
+    const n = +b.dataset.estrella; if((notaDe(t)||{}).nota===n) return;
+    $$("#notaPanel .star").forEach((x,i)=>{ x.classList.toggle("on", i<n); x.disabled = true; });
+    accionProv(t, "prov_calificar", {nota:n}, ()=>toast("Nota guardada"));
+  }));
   if($("#etapaBtn")) $("#etapaBtn").addEventListener("click", ()=>abrirEtapa(t));
   $$("#detailInner [data-etapa]").forEach(b=>b.addEventListener("click", ()=>select(b.dataset.etapa)));
   const menOk = $("#menOk");
@@ -2216,7 +2351,7 @@ function panelRecorrido(t){
     + faltan.map((x,i)=>'<div class="ufila off" style="cursor:default"><div><b>'+(e.length+i+1)+'. '+esc(x)+'</b></div><span class="ur">Falta</span></div>').join("")+'</div></div>';
 }
 
-let etapaDe = null, etapaCid = "";
+let etapaDe = null, etapaCid = "", etapaNota = 0;
 function abrirEtapa(t){
   if(etapaDe!==t.id){
     /* si se cerro sin querer, al volver sigue lo escrito */
@@ -2227,9 +2362,12 @@ function abrirEtapa(t){
     $("#ePri").innerHTML = PRIORITIES.map(p=>'<option value="'+p.id+'"'+(t.priority===p.id?" selected":"")+'>'+p.label+'</option>').join("");
   }
   $("#eErr").textContent = "";
+  etapaNota = (notaDe(t)||{}).nota||0;
+  $("#eNotaCaja").hidden = !t.proveedor; $("#eNotaDe").textContent = "¿Cómo trabajó "+t.proveedor+"? Es opcional y lo ve solo la oficina";
+  $("#eNota").innerHTML = estrellasHTML(etapaNota);
   $("#eLead").textContent = t.id+" en "+(t.location||"sin unidad")+(t.status==="resolved"?" ya está cerrado.":" queda cerrado.")
     + " El nuevo se abre con el mismo edificio, contacto y relato."
-    + (presPend(t).length ? " Ojo: "+(presPend(t).every(esAdicional)?"un adicional":"un presupuesto")+" de "+t.proveedor+" va a quedar sin responder." : "");
+    + (presPend(t).length ? " Ojo: queda sin responder "+presDice(t)+"." : "");
   $("#etapa").classList.add("on"); $("#etapa").setAttribute("aria-hidden","false"); $("#scrim").classList.add("on");
   setTimeout(()=>$("#eResultado").focus(),60);
 }
@@ -2246,8 +2384,12 @@ async function guardarEtapa(){
       const i = tickets.findIndex(y=>y.id===x.id);
       if(i>=0) tickets[i] = migrate(x); else tickets.push(migrate(x));
     });
+    let sinNota = "";
+    if(etapaNota && etapaNota!==(notaDe(d.cerrado)||{}).nota){
+      try{ aplicarProv(await api("prov_calificar", {id:d.cerrado.id, nota:etapaNota})); }catch(e){ if(e.message==="sesion") throw e; sinNota = ". La nota no se guardó: ponela desde "+d.cerrado.id; }
+    }
     etapaDe = null; closeModal(); refreshAssigneeList(); renderSide(); select(d.nuevo.id);
-    toast("Se abrió "+d.nuevo.id+", vinculado a "+d.cerrado.id);
+    toast("Se abrió "+d.nuevo.id+", vinculado a "+d.cerrado.id+sinNota, sinNota?5000:0);
   }catch(e){
     if(e.message==="sesion"){ closeModal(); return; }
     $("#eErr").textContent = e.message==="offline" ? "Sin conexión: no se guardó. Probá de nuevo." : e.message;
@@ -2255,6 +2397,27 @@ async function guardarEtapa(){
 }
 $("#eCancelar").addEventListener("click", function(){ etapaDe = null; closeModal(); });
 $("#eOk").addEventListener("click", guardarEtapa);
+$("#eNota").addEventListener("click", function(e){
+  const b = e.target.closest("[data-estrella]"); if(!b) return;
+  etapaNota = +b.dataset.estrella; this.innerHTML = estrellasHTML(etapaNota); this.querySelector('[data-estrella="'+etapaNota+'"]').focus();
+});
+
+/* ================= calificacion del proveedor =================
+   De 1 a 5, con el reclamo cerrado. La ve solo la oficina.                     */
+const NOTAS = ["Muy mal","Mal","Regular","Bien","Muy bien"];
+const notaDe = t => (t.calificacion||[]).find(x=>x.prov===claveNombre(t.proveedor));
+const estrellasHTML = n => '<span class="stars" role="group" aria-label="Nota de 1 a 5">'+NOTAS.map((x,i)=>'<button type="button" class="star'+(i<n?" on":"")+'" data-estrella="'+(i+1)+'" aria-pressed="'+(i+1===n)+'" aria-label="'+(i+1)+', '+x+'" title="'+x+'">★</button>').join("")+'</span>';
+/* promedio de un proveedor en estos reclamos, o null */
+function notaMedia(l, clave){
+  const n = [].concat.apply([], l.map(t=>t.calificacion||[])).filter(x=>x.prov===clave).map(x=>x.nota);
+  return n.length ? {n:n.length, media:n.reduce((a,b)=>a+b,0)/n.length} : null;
+}
+function panelNota(t){
+  if(!esOficina() || !proveedores || t.status!=="resolved" || !t.proveedor || cerradoPorBaja(t)) return "";
+  const x = notaDe(t);
+  return '<div class="panel" id="notaPanel"><div class="panel-b nota5"><div><b>'+(x ? esc(t.proveedor)+": "+NOTAS[x.nota-1].toLowerCase() : "¿Cómo trabajó "+esc(t.proveedor)+"?")+'</b>'
+    + '<p class="phint">'+(x ? "La puso "+esc(x.by)+" el "+fmtShort(x.at)+". Tocá otra estrella para cambiarla." : "Tocá una estrella. Lo ve solo la oficina.")+'</p></div>'+estrellasHTML(x?x.nota:0)+'</div></div>';
+}
 
 /* ================= con el proveedor =================
    El proveedor entra por proveedor.html y ve solo lo que se le manda desde aca.
@@ -2324,7 +2487,11 @@ function panelProveedor(t){
   const cerrado = t.status==="resolved", puede = esOficina() && !cerrado;
   const enviado = !!t.prov_enviado, form = puede && proveedores && (!enviado || editaPedido===t.id);
   if(!form && !enviado && !chat.length && !fotos.length && !(t.presupuesto||[]).length) return "";
-  let h = '<div class="panel" id="provPanel"><div class="panel-h">Con el proveedor</div><div class="panel-b">';
+  const pend = presPend(t);
+  if(provError[t.id] || presForm[t.id] || editaPedido===t.id || pedidoAMedias[t.id]) pleg.proveedor = true;   /* nada a medio hacer queda escondido */
+  let h = plegHTML("proveedor", "Con el proveedor", (!enviado ? "Sin mandar"
+      : esc([t.proveedor, PROV_LBL[t.prov_estado]||"Sin respuesta", fmtVisita(t.prov_visita)].filter(Boolean).join(" · ")))
+        + (pend.length ? ' · <b>'+(pend.every(esAdicional)?"Adicional":"Presupuesto")+' por responder</b>' : ""), "provPanel") + '<div class="panel-b">';
 
   if(form && !proveedores.length){
     h += '<div class="phint" style="margin:0">Para mandarle este reclamo a un contratista, primero tiene que tener usuario.</div>'
@@ -2335,6 +2502,7 @@ function panelProveedor(t){
     h += '<div class="fld"><label for="pQuien">Proveedor</label><select class="inp" id="pQuien"><option value="">Elegí…</option>'
       + proveedores.map(p=>'<option'+(claveNombre(p.nombre)===claveNombre(b.proveedor)?" selected":"")+'>'+esc(p.nombre)+'</option>').join("")+'</select></div>'
       + (enviado && t.prov_estado!=="no_puede" ? "" : sugeridosHTML(sugeridos(t.titulo, t.description, buildingOf(t)).filter(s=>t.prov_estado!=="no_puede" || claveNombre(s.nombre)!==claveNombre(t.proveedor))))
+      + '<div id="pPapeles">'+avisoPapeles(proveedores.find(p=>claveNombre(p.nombre)===claveNombre(b.proveedor)))+'</div>'
       + '<div class="fld" style="margin-top:12px"><label for="pPedido">Qué tiene que hacer</label><textarea class="inp" id="pPedido" placeholder="ej. Revisar la pérdida del baño y pasar presupuesto.">'+esc(b.pedido)+'</textarea></div>'
       + (hayContacto?'<label class="pcheck"><input type="checkbox" id="pContacto"'+(b.contacto?" checked":"")+'><span>Mostrarle el contacto del reclamante: '+esc([t.customer,t.phone].filter(Boolean).join(", "))+'</span></label>':'')
       + '<p class="phint">Va a ver <b>'+esc(t.location||"Sin unidad")+'</b>, el título <b>'+esc(tituloDe(t))+'</b>, prioridad '+pri(t.priority).label.toLowerCase()
@@ -2361,6 +2529,7 @@ function panelProveedor(t){
   }
 
   h += panelPresupuestos(t);
+  if(puede) h += presForm[t.id] ? formPresupuesto(t) : '<div class="pfila"><button class="btn" data-pf="abrir">Cargar un presupuesto</button></div>';
   if(fotos.length) h += '<div class="pfotos">'+fotos.map(f=>'<button class="pfoto" data-foto="'+esc(f.id)+'" title="'+(f.fin?'Trabajo terminado. ':'')+esc(f.by)+', '+fmtDate(f.at)+'">'
       + (fotoCache[f.id]?'<img alt="Foto de '+esc(f.by)+'" src="'+fotoCache[f.id]+'">':'Cargando…')+'</button>').join("")+'</div>';
   if(chat.length) h += '<div class="pchat">'+chat.slice().sort((a,b)=>a.at<b.at?-1:1).map(n=>'<div class="pmsj'+(n.de==="prov"?"":" mio")+'"><p>'+esc(n.text)+'</p><time>'
@@ -2373,7 +2542,7 @@ function panelProveedor(t){
         : "Lo ve en la app. Para que también le llegue un mail, cargáselo en Usuarios.")+'</p>';
   }
   if(puede && provError[t.id]) h += '<p class="phint perror" role="alert"><b>No se mandó.</b> '+esc(provError[t.id])+'</p>';
-  return h + '</div></div>';
+  return h + '</div></details>';
 }
 
 function aplicarProv(d){
@@ -2383,7 +2552,7 @@ function aplicarProv(d){
   /* con un cambio propio todavia en la cola, se toma solo lo del proveedor */
   if(qGet()[d.ticket.id]){
     const l = tickets[i], s = d.ticket;
-    Object.keys(s).forEach(k=>{ if(/^prov_/.test(k) || k==="fotos" || k==="visitas" || k==="presupuesto") l[k] = s[k]; });
+    Object.keys(s).forEach(k=>{ if(/^prov_/.test(k) || k==="fotos" || k==="visitas" || k==="presupuesto" || k==="calificacion") l[k] = s[k]; });
     l.notes = notasInternas(l).concat((s.notes||[]).filter(n=>n.prov));
   }else tickets[i] = migrate(d.ticket);
 }
@@ -2410,9 +2579,9 @@ async function accionProv(t, accion, datos, listo){
   delete provError[t.id];
   try{
     /* un mensaje no toca lo que esta en la cola, asi que no la espera */
-    if(accion==="prov_enviar") await esperarCola();
+    if(accion==="prov_enviar" || accion==="prov_calificar") await esperarCola();
     d = await api(accion, Object.assign({id:t.id}, datos)); aplicarProv(d); bien = true;
-  }catch(e){ falloProv(e, t.id); }
+  }catch(e){ falloProv(e, accion==="prov_calificar" ? "" : t.id); }
   provOcupado = false;
   if(bien){ listo(d); }
   redibujarProv(t.id);
@@ -2457,7 +2626,8 @@ function bindProveedor(t){
   });
 
   const leer = () => ({proveedor:$("#pQuien").value, pedido:$("#pPedido").value, contacto:!!($("#pContacto")&&$("#pContacto").checked)});
-  const guardar = function(){ pedidoAMedias[t.id] = leer(); };
+  const guardar = function(){ pedidoAMedias[t.id] = leer(); $("#pPapeles").innerHTML = avisoPapeles(elegidoProv()); };
+  const elegidoProv = () => (proveedores||[]).find(p=>p.nombre===$("#pQuien").value);
   on("#pQuien","change",guardar); on("#pPedido","input",guardar); on("#pContacto","change",guardar);
   $$("#provPanel [data-sug]").forEach(b=>b.addEventListener("click", ()=>{ $("#pQuien").value = b.dataset.sug; guardar(); $("#pPedido").focus(); }));
   $$("#provPanel [data-pres]").forEach(b=>b.addEventListener("click", ()=>clicPresupuesto(t, b)));
@@ -2472,6 +2642,9 @@ function bindProveedor(t){
     if(!d.pedido){ toast("Escribí qué tiene que hacer"); $("#pPedido").focus(); return; }
     if(t.prov_enviado && claveNombre(d.proveedor)!==claveNombre(t.proveedor)
        && !confirm(t.proveedor+" va a dejar de ver este reclamo. ¿Seguimos?")) return;
+    const venc = vencidosDe(elegidoProv());
+    if(venc.length && !(t.prov_enviado && claveNombre(d.proveedor)===claveNombre(t.proveedor))
+       && !confirm(d.proveedor+" tiene papeles vencidos. "+venc.map(x=>x.label+": "+x.x.toLowerCase()).join(". ")+". ¿Se lo mandamos igual?")) return;
     guardar();
     accionProv(t, "prov_enviar", d, function(res){
       editaPedido = null; delete pedidoAMedias[t.id];
@@ -2702,9 +2875,11 @@ function sugeridos(titulo, texto, edificio){
     const rub = lista(p.rubros), zs = lista(p.zonas), i = quiere.findIndex(r=>rub.indexOf(r)>=0);
     const hizo = suyos.filter(t=>t.prov_estado==="terminado" && fallaDe(t)===falla).length;
     if(i<0 && (rub.length || !hizo)) return null;
+    const nota = notaMedia(tickets, claveNombre(p.nombre));
     const enZona = zona && zs.indexOf(zona)>=0, abiertos = suyos.filter(t=>t.status!=="resolved" && t.prov_estado!=="terminado" && t.prov_estado!=="no_puede").length;
     return {nombre:p.nombre, puntos:(i>=0?10-i:5)+(enZona?4:(zona && zs.length?-4:0))-abiertos*.1,
-      dice:[i>=0?quiere[i]:"ya hizo "+(hizo===1?"un trabajo así":hizo+" trabajos así"), enZona?zona:"", abiertos?abiertos+(abiertos===1?" trabajo abierto":" trabajos abiertos"):"sin trabajos abiertos"].filter(Boolean).join(", ")};
+      dice:[i>=0?quiere[i]:"ya hizo "+(hizo===1?"un trabajo así":hizo+" trabajos así"), enZona?zona:"", abiertos?abiertos+(abiertos===1?" trabajo abierto":" trabajos abiertos"):"sin trabajos abiertos",
+        nota?"nota "+unDec(nota.media):"", vencidosDe(p).length?"papeles vencidos":""].filter(Boolean).join(", ")};
   }).filter(Boolean).sort((a,b)=>b.puntos-a.puntos).slice(0,2);
 }
 function sugeridosHTML(s){
@@ -2744,7 +2919,8 @@ function accionesDe(t, c) {
   const pres = t.presupuesto || [], notas = t.notes || [], hacer = [];
   if (!cerrado && t.proxima_accion) hacer.push(t.proxima_accion);
   pres.forEach(p => {
-    if (!cerrado && p.estado === 'pendiente' && p.prov === c.clave) hacer.push('Responder el ' + (p.tipo === 'adicional' ? 'adicional' : 'presupuesto') + ' de ' + quien + ': ' + c.pesos(p.monto));
+    if (!cerrado && p.estado === 'pendiente' && (p.prov === c.clave || p.de === 'estudio')) hacer.push('Aprobar o rechazar el ' + (p.tipo === 'adicional' ? 'adicional' : 'presupuesto') + ' de ' + (p.nombre || quien) + ': ' + c.pesos(p.monto) +
+      (c.ahora - ms(p.at) >= 48 * 36e5 ? ', espera hace ' + Math.floor((c.ahora - ms(p.at)) / 864e5) + ' días' : ''));
     if (p.estado === 'aprobado' && p.anticipo && !p.pagado) hacer.push('Pagar el anticipo de ' + p.nombre + ', o anotarlo si ya se pagó: ' + c.pesos(p.anticipo));
   });
   if (cerrado) return { hacer: hacer, espera: '', quieto: 0 };
@@ -2753,7 +2929,7 @@ function accionesDe(t, c) {
     const chat = notas.filter(n => n.prov === c.clave), ult = chat[chat.length - 1];
     const suyo = x => x.prov === c.clave && ms(x.at) >= ms(t.prov_enviado);
     const paso = !!t.prov_visita && !t.prov_fue && t.prov_visita <= c.reloj.slice(0, t.prov_visita.length);
-    const dio = t.prov_estado || (t.visitas || []).some(suyo) || pres.some(suyo) || (t.fotos || []).concat(notas).some(x => x.de === 'prov' && suyo(x));
+    const dio = t.prov_estado || (t.visitas || []).some(suyo) || pres.some(p => p.de !== 'estudio' && suyo(p)) || (t.fotos || []).concat(notas).some(x => x.de === 'prov' && suyo(x));
     if (t.prov_estado === 'no_puede') hacer.push('Elegir otro proveedor: ' + quien + ' no puede');
     else if (t.prov_estado === 'terminado') hacer.push('Revisar el trabajo de ' + quien + ' y cerrar el reclamo');
     else {
@@ -2774,14 +2950,121 @@ function panelAcciones(t){
   if(!esOficina()) return "";
   const a = acciones(t), l = a.hacer;
   if(!l.length && !a.espera) return "";
-  return '<div class="banner rep hac"><div>'+(l.length ? '<b>Para hacer</b><ul class="hacer">'+l.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>' : 'Nada para hacer por ahora. En espera: '+esc(a.espera)+'.')+'</div></div>';
+  return '<div class="banner rep hac"><div>'+(l.length ? '<b>Para hacer</b><ul class="hacer">'+l.map(x=>(grupoDe(t,x)==="decidir" ? '<li><button type="button" class="lnk" data-irpres>'+esc(x)+'</button></li>' : '<li>'+esc(x)+'</li>')).join("")+'</ul>' : 'Nada para hacer por ahora. En espera: '+esc(a.espera)+'.')+'</div></div>';
 }
 
 /* ================= presupuestos ================= */
 const pesos = n => "$ "+Number(n).toLocaleString("es-AR",{minimumFractionDigits:Number(n)%1?2:0, maximumFractionDigits:2});
-const presPend = t => (t.presupuesto||[]).filter(p=>p.estado==="pendiente" && p.prov===claveNombre(t.proveedor) && t.status!=="resolved");
+const presPend = t => (t.presupuesto||[]).filter(p=>p.estado==="pendiente" && (p.prov===claveNombre(t.proveedor) || p.de==="estudio") && t.status!=="resolved");
+/* "un presupuesto de Ferro", para los avisos */
+const presDice = t => { const l = presPend(t); return (l.length>1 ? "presupuestos" : esAdicional(l[0]) ? "un adicional de "+l[0].nombre : "un presupuesto de "+l[0].nombre); };
 const presDeuda = t => (t.presupuesto||[]).filter(p=>p.estado==="aprobado" && p.anticipo && !p.pagado);
 const esAdicional = p => p.tipo==="adicional";
+/* En el encabezado del reclamo: que tiene presupuesto, como esta, y el link para ir */
+function factPresupuesto(t){
+  const l = (t.presupuesto||[]).filter(p=>p.estado!=="reemplazado");
+  if(!l.length) return esOficina() && t.status!=="resolved" ? '<div class="fact"><div class="k">Presupuesto</div><div class="v"><button type="button" class="lnk" data-pfabrir>Cargar</button></div></div>' : "";
+  const suma = x => pesos(x.reduce((s,p)=>s+Number(p.monto||0),0)), pend = presPend(t), ok = l.filter(p=>p.estado==="aprobado");
+  const txt = pend.length ? suma(pend)+(pend.every(esAdicional) ? " de adicional" : "")+", por aprobar"
+    : ok.length ? suma(ok)+", aprobado" : l.some(p=>p.estado==="pendiente") ? "Sin responder" : "Rechazado";
+  return '<div class="fact"><div class="k">Presupuesto</div><div class="v'+(pend.length?" warn":"")+'"><button type="button" class="lnk" data-irpres>'+txt+'</button></div></div>';
+}
+/* ---- cargar desde la oficina uno que llego por mail, WhatsApp o papel ---- */
+const presForm = {};                      /* id -> lo que esta a medio cargar */
+const PRES_MAX = 3, PRES_MB = 10;
+const nuevoCid = () => Date.now()+"-"+Math.floor(Math.random()*1e6);
+/* "150.000,50", "150000" o "150000.5" -> numero. NaN si no se entiende. Igual en proveedor.html. */
+function leerPlata(s){
+  s = String(s||"").replace(/[\s$]/g,"");
+  if(/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s) || /^\d+,\d{1,2}$/.test(s)) s = s.replace(/\./g,"").replace(",",".");
+  return /^\d+(\.\d{1,2})?$/.test(s) ? Number(s) : NaN;
+}
+function abrirFormPres(t, p){
+  const e = n => n ? pesos(n).slice(2) : "";
+  if(p) presForm[t.id] = {prov:p.nombre, monto:e(p.monto), detalle:p.detalle, pide:!!p.anticipo, anticipo:e(p.anticipo), adic:esAdicional(p), reemplaza:p.cid, conserva:(p.archivos||[]).slice(), archivos:[]};
+  else if(!presForm[t.id]) presForm[t.id] = {prov:t.proveedor||"", conserva:[], archivos:[]};
+  pleg.proveedor = true; renderDetail();
+  const c = $(presForm[t.id].prov ? "#pfMonto" : "#pfProv"); if(!c) return;
+  c.focus({preventScroll:true}); $("#presForm").scrollIntoView({block:"center", behavior:"smooth"});
+}
+function formPresupuesto(t){
+  const b = presForm[t.id], es = v => { const n = leerPlata(v); return n>0 ? pesos(n) : ""; };
+  const arch = (a,i,k) => '<div class="parch"><span>'+esc(a.nombre)+'</span><button type="button" class="lnk" data-pfquitar="'+k+'" data-i="'+i+'" aria-label="Quitar '+esc(a.nombre)+'">Quitar</button></div>';
+  return '<div class="pres" id="presForm"><div class="pres-h"><b>'+(b.reemplaza?"Modificar el presupuesto":"Cargar un presupuesto")+'</b></div>'
+    + '<div class="fld" style="margin-top:10px"><label for="pfProv">De qué proveedor</label><input class="inp" id="pfProv" data-pfc="prov" list="provList" autocomplete="off" value="'+esc(b.prov||"")+'"></div>'
+    + '<div class="fld" style="margin-top:10px"><label for="pfMonto">Monto total</label><input class="inp" id="pfMonto" data-pfc="monto" inputmode="decimal" autocomplete="off" placeholder="ej. 150.000" value="'+esc(b.monto||"")+'"><span class="phint" id="pfMontoEs" style="margin:4px 0 0">'+es(b.monto)+'</span></div>'
+    + '<div class="fld" style="margin-top:10px"><label for="pfDetalle">Qué incluye</label><textarea class="inp" id="pfDetalle" data-pfc="detalle" placeholder="Opcional si adjuntás el presupuesto" style="min-height:52px">'+esc(b.detalle||"")+'</textarea></div>'
+    + b.conserva.map((a,i)=>arch(a,i,"conserva")).join("")+b.archivos.map((a,i)=>arch(a,i,"archivos")).join("")
+    + (b.conserva.length+b.archivos.length<PRES_MAX ? '<div class="pfila"><label class="btn psubir">Adjuntar PDF o fotos<input type="file" id="pfArch" accept="application/pdf,image/*" multiple></label></div>' : '')
+    + '<p class="phint perror" id="pfMsg" role="status"></p>'
+    + '<label class="pcheck"><input type="checkbox" data-pfc="adic"'+(b.adic?" checked":"")+'><span>Es un adicional a un trabajo ya presupuestado</span></label>'
+    + '<label class="pcheck"><input type="checkbox" data-pfc="pide"'+(b.pide?" checked":"")+'><span>Pide un anticipo</span></label>'
+    + (b.pide ? '<div class="fld" style="margin-top:10px"><label for="pfAnticipo">De cuánto</label><input class="inp" id="pfAnticipo" data-pfc="anticipo" inputmode="decimal" autocomplete="off" placeholder="ej. 50.000" value="'+esc(b.anticipo||"")+'"><span class="phint" id="pfAnticipoEs" style="margin:4px 0 0">'+es(b.anticipo)+'</span></div>' : '')
+    + '<div class="pfila"><button type="button" class="btn primary" data-pf="guardar">Guardar</button><button type="button" class="btn" data-pf="volver">Cancelar</button></div>'
+    + '<p class="phint">Queda por aprobar. Si ese proveedor tiene el reclamo en la app, también lo ve.</p></div>';
+}
+/* El PDF va como esta; la foto se achica. */
+function leerArchivoPres(file){
+  if(/^image\//.test(file.type) || /\.(jpe?g|png|heic|webp)$/i.test(file.name)) return achicarFoto(file).then(d=>({nombre:file.name, datos:d}));
+  if(file.type!=="application/pdf" && !/\.pdf$/i.test(file.name)) return Promise.reject(new Error(file.name+" no es PDF ni foto. Si es Word o Excel, guardalo como PDF."));
+  if(file.size>PRES_MB*1024*1024) return Promise.reject(new Error(file.name+" pesa más de "+PRES_MB+" MB"));
+  return new Promise(function(ok, mal){
+    const r = new FileReader();
+    r.onload = ()=>ok({nombre:file.name, datos:String(r.result).split(",")[1]||""});
+    r.onerror = ()=>mal(new Error("No pude abrir "+file.name));
+    r.readAsDataURL(file);
+  });
+}
+async function adjuntarPres(t, files){
+  const b = presForm[t.id]; let error = "";
+  b.leyendo = (b.leyendo||0)+1; $("#pfMsg").textContent = "Preparando…";
+  for(const f of files){
+    try{
+      const a = await leerArchivoPres(f);
+      if(b.conserva.length+b.archivos.length>=PRES_MAX) throw new Error("Se pueden adjuntar hasta "+PRES_MAX+" archivos");
+      if(b.archivos.concat(a).reduce((s,x)=>s+x.datos.length,0) > PRES_MB*1024*1024*4/3) throw new Error("Entre todos pesan más de "+PRES_MB+" MB");
+      a.clave = nuevoCid(); b.archivos.push(a);
+    }catch(e){ error = e.message; }
+  }
+  b.leyendo--;
+  if(presForm[t.id]!==b || ui.selected!==t.id) return;
+  renderDetail(); if(error && $("#pfMsg")) $("#pfMsg").textContent = error;
+}
+function guardarPres(t){
+  const b = presForm[t.id], prov = (b.prov||"").trim(), monto = leerPlata(b.monto), ant = b.pide ? leerPlata(b.anticipo) : 0, det = (b.detalle||"").trim();
+  const falta = (m,s) => { $("#pfMsg").textContent = m; $(s).focus(); };
+  if(b.leyendo){ toast("Esperá, se está preparando el archivo"); return; }
+  if(!prov) return falta("Poné de qué proveedor es.", "#pfProv");
+  if(!(monto>0)) return falta("Revisá el monto, ej. 150.000.", "#pfMonto");
+  if(!det && (b.adic || !(b.archivos.length+b.conserva.length))) return falta(b.adic ? "Contá qué surgió." : "Contá qué incluye, o adjuntá el presupuesto.", "#pfDetalle");
+  if(b.pide && !(ant>0)) return falta("Poné de cuánto es el anticipo.", "#pfAnticipo");
+  if(ant>monto) return falta("El anticipo no puede ser mayor que el total.", "#pfAnticipo");
+  const conserva = b.conserva.map(a=>a.id), firma = [prov, monto, ant, det, !!b.adic].concat(conserva, b.archivos.map(a=>a.clave)).join("|");
+  if(b.firma!==firma){ b.firma = firma; b.cid = nuevoCid(); }
+  if(!provOcupado) $("#pfMsg").textContent = b.archivos.length ? "Subiendo…" : "Guardando…";
+  accionProv(t, "pres_cargar", {proveedor:prov, monto:monto, anticipo:ant, detalle:det, cid:b.cid, tipo:b.adic?"adicional":"", reemplaza:b.reemplaza||"", conserva:conserva,
+    archivos:b.archivos.map(a=>({nombre:a.nombre, datos:a.datos}))}, function(){ delete presForm[t.id]; pleg.proveedor = true; toast("Presupuesto cargado. Falta aprobarlo.", 3500); });
+}
+function bindPresForm(t){
+  $$("#detailInner [data-pfabrir], #provPanel [data-pf=abrir]").forEach(b=>b.addEventListener("click", ()=>abrirFormPres(t)));
+  $$("#provPanel [data-pfmod]").forEach(x=>x.addEventListener("click", ()=>abrirFormPres(t, (t.presupuesto||[]).find(p=>p.cid===x.dataset.pfmod))));
+  const caja = $("#presForm"), b = presForm[t.id]; if(!caja || !b) return;
+  caja.querySelectorAll("[data-pfc]").forEach(i=>i.addEventListener(i.type==="checkbox"?"change":"input", function(){
+    const k = i.dataset.pfc; b[k] = i.type==="checkbox" ? i.checked : i.value;
+    const v = $("#"+i.id+"Es"); if(i.id && v){ const n = leerPlata(i.value); v.textContent = n>0 ? pesos(n) : ""; }
+    if(k==="pide"){ renderDetail(); if(b.pide) $("#pfAnticipo").focus(); }
+  }));
+  caja.querySelectorAll("[data-pfquitar]").forEach(x=>x.addEventListener("click", ()=>{ b[x.dataset.pfquitar].splice(+x.dataset.i, 1); renderDetail(); }));
+  if($("#pfArch")) $("#pfArch").addEventListener("change", function(){ if(this.files.length) adjuntarPres(t, Array.prototype.slice.call(this.files)); });
+  caja.querySelector("[data-pf=guardar]").addEventListener("click", ()=>guardarPres(t));
+  caja.querySelector("[data-pf=volver]").addEventListener("click", ()=>{ delete presForm[t.id]; delete provError[t.id]; renderDetail(); });
+}
+function irAPresupuesto(){
+  const caja = $("#provPanel"); if(!caja) return;
+  pleg.proveedor = caja.open = true;
+  const marca = caja.querySelector(".pres-h .pendiente") || caja.querySelector(".pres-h"), c = marca ? marca.closest(".pres") : caja;
+  c.setAttribute("tabindex","-1"); c.focus({preventScroll:true}); c.scrollIntoView({block:"center", behavior:"smooth"});
+}
 let presMotivo = {};   /* cid -> motivo de rechazo a medio escribir */
 /* lo aprobado, por proveedor: el presupuesto mas los adicionales */
 function totalAprobado(l){
@@ -2795,14 +3078,16 @@ function totalAprobado(l){
 }
 /* El PDF se abre en otra pestaña. La pestaña se pide antes de ir a buscarlo, porque
    despues el navegador la toma por publicidad y la bloquea. */
-async function abrirArchivo(t, b){
-  const id = b.dataset.arch, bajar = !!b.dataset.bajar;
-  const a = [].concat.apply([],(t.presupuesto||[]).map(p=>p.archivos||[])).find(x=>x.id===id); if(!a) return;
+function abrirArchivo(t, b){
+  const a = [].concat.apply([],(t.presupuesto||[]).map(p=>p.archivos||[])).find(x=>x.id===b.dataset.arch);
+  return a && abrirDoc(a, !!b.dataset.bajar, "archivo_ver", {ticket_id:t.id, archivo_id:a.id});
+}
+async function abrirDoc(a, bajar, accion, datos){
   const pest = !bajar && /\.pdf$/.test(a.nombre) ? window.open("","_blank") : null;
   if(pest) pest.document.title = "Cargando…";
   toast("Buscando el archivo…");
   try{
-    const d = await api("archivo_ver", {ticket_id:t.id, archivo_id:id});
+    const d = await api(accion, datos);
     if(!/^(application\/pdf|image\/(jpeg|png))$/.test(d.mime)) throw new Error("Ese archivo no se puede abrir");
     if(!bajar && d.mime!=="application/pdf"){ $("#verFoto img").src = "data:"+d.mime+";base64,"+d.datos; $("#verFoto").classList.add("on"); return; }
     const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(d.datos), c=>c.charCodeAt(0))], {type:d.mime}));
@@ -2815,14 +3100,14 @@ function panelPresupuestos(t){
   const l = (t.presupuesto||[]).filter(p=>p.estado!=="reemplazado"); if(!l.length) return "";
   const EST = {pendiente:"Por aprobar", aprobado:"Aprobado", rechazado:"Rechazado"}, ofi = esOficina();
   return totalAprobado(l) + l.slice().reverse().map(function(p){
-    let h = '<div class="pres"><div class="pres-h"><b>'+(esAdicional(p)?'Adicional: ':'')+pesos(p.monto)+'</b><span class="'+p.estado+'">'+EST[p.estado]+'</span></div>'+(p.detalle?'<p>'+esc(p.detalle)+'</p>':'')
+    let h = '<div class="pres"><div class="pres-h"><b>'+(esAdicional(p)?'Adicional: ':'')+pesos(p.monto)+'</b><span class="'+esc(p.estado)+'">'+EST[p.estado]+'</span></div>'+(p.detalle?'<p>'+esc(p.detalle)+'</p>':'')
       + (p.archivos||[]).map(a=>'<div class="parch"><button class="lnk" data-arch="'+esc(a.id)+'">'+esc(a.nombre)+'</button><button class="lnk" data-arch="'+esc(a.id)+'" data-bajar="1" aria-label="Descargar '+esc(a.nombre)+'">Descargar</button></div>').join("")
-      + '<p class="phint">'+esc(p.nombre)+', '+fmtShort(p.at)+(p.resuelto?'. '+EST[p.estado]+' por '+esc(p.resuelto.by):'')+(p.motivo?'. '+esc(p.motivo):'')+'</p>'
+      + '<p class="phint">'+esc(p.nombre)+', '+fmtShort(p.at)+(p.de==="estudio"?'. Lo cargó '+esc(p.by):'')+(p.resuelto?'. '+EST[p.estado]+' por '+esc(p.resuelto.by):'')+(p.motivo?'. '+esc(p.motivo):'')+'</p>'
       + '<p class="phint">'+(p.anticipo ? 'Pide un anticipo de <b>'+pesos(p.anticipo)+'</b>'+(p.pagado?', pagado el '+fmtDate(p.pagado.fecha)+' (lo anotó '+esc(p.pagado.by)+')':(p.estado==="aprobado"?', sin pagar':''))+'.' : 'Sin anticipo.')+'</p>';
     if(ofi && p.estado==="pendiente" && t.status!=="resolved"){
-      h += presMotivo[p.cid]===undefined ? '<div class="pfila"><button class="btn primary" data-pres="si" data-cid="'+esc(p.cid)+'">Aprobar</button><button class="btn" data-pres="no" data-cid="'+esc(p.cid)+'">Rechazar</button></div>'
-        : '<textarea class="inp" data-motivo="'+esc(p.cid)+'" aria-label="Motivo" placeholder="Por qué. Lo ve el proveedor." style="min-height:52px;margin-top:8px">'+esc(presMotivo[p.cid])+'</textarea>'
-          + '<div class="pfila"><button class="btn primary" data-pres="mandar" data-cid="'+esc(p.cid)+'">Rechazar y avisarle</button><button class="btn" data-pres="volver" data-cid="'+esc(p.cid)+'">Volver</button></div>';
+      h += presMotivo[p.cid]===undefined ? '<div class="pfila"><button class="btn primary" data-pres="si" data-cid="'+esc(p.cid)+'">Aprobar</button><button class="btn" data-pres="no" data-cid="'+esc(p.cid)+'">Rechazar</button>'+(p.de==="estudio"?'<button class="btn" data-pfmod="'+esc(p.cid)+'">Modificar</button>':'')+'</div>'
+        : '<textarea class="inp" data-motivo="'+esc(p.cid)+'" aria-label="Motivo" placeholder="'+(p.de==="estudio"?"Por qué (opcional).":"Por qué. Lo ve el proveedor.")+'" style="min-height:52px;margin-top:8px">'+esc(presMotivo[p.cid])+'</textarea>'
+          + '<div class="pfila"><button class="btn primary" data-pres="mandar" data-cid="'+esc(p.cid)+'">'+(p.de==="estudio"?"Rechazar":"Rechazar y avisarle")+'</button><button class="btn" data-pres="volver" data-cid="'+esc(p.cid)+'">Volver</button></div>';
     }
     if(ofi && p.estado==="aprobado" && p.anticipo) h += p.pagado ? '<div class="pfila"><button class="btn" data-pres="deshacer" data-cid="'+esc(p.cid)+'">No se pagó, corregir</button></div>'
       : '<div class="pfila"><input class="inp" type="date" data-fecha="'+esc(p.cid)+'" aria-label="Fecha del pago" max="'+todayISO()+'" value="'+todayISO()+'" style="width:auto"><button class="btn" data-pres="pago" data-cid="'+esc(p.cid)+'">Anotar que se pagó</button></div>';
@@ -2833,14 +3118,124 @@ function clicPresupuesto(t, b){
   const cid = b.dataset.cid, que = b.dataset.pres, cual = (t.presupuesto||[]).some(p=>p.cid===cid && esAdicional(p)) ? "Adicional" : "Presupuesto";
   if(que==="no"){ presMotivo[cid] = ""; renderDetail(); $('[data-motivo="'+cid+'"]').focus(); return; }
   if(que==="volver"){ delete presMotivo[cid]; renderDetail(); return; }
-  const mail = r => ({enviado:" También le avisamos por mail.", sin_mail:" No tiene mail cargado: lo ve cuando entra.", fallo:" El mail no salió: lo ve cuando entra."}[r.mail]||"");
+  const mail = r => ({enviado:" También le avisamos por mail.", sin_mail:" No tiene mail cargado: lo ve cuando entra.", fallo:" El mail no salió: lo ve cuando entra.",
+    no_lo_ve:" Avisale vos: no tiene este reclamo en la app."}[r.mail]||"");
   if(que==="si") accionProv(t, "pres_resolver", {cid:cid, aprobar:true}, r=>toast(cual+" aprobado."+mail(r), 3500));
   if(que==="mandar"){
-    const m = (presMotivo[cid]||"").trim(); if(!m){ $('[data-motivo="'+cid+'"]').focus(); toast("Contale por qué"); return; }
+    const m = (presMotivo[cid]||"").trim(); if(!m && !(t.presupuesto||[]).some(p=>p.cid===cid && p.de==="estudio")){ $('[data-motivo="'+cid+'"]').focus(); toast("Contale por qué"); return; }
     accionProv(t, "pres_resolver", {cid:cid, aprobar:false, motivo:m}, r=>{ delete presMotivo[cid]; toast(cual+" rechazado."+mail(r), 3500); });
   }
   if(que==="pago") accionProv(t, "pres_pago", {cid:cid, pagado:true, fecha:$('[data-fecha="'+cid+'"]').value}, ()=>toast("Anticipo anotado como pagado"));
   if(que==="deshacer" && confirm("¿Sacar la anotación de que se pagó el anticipo? El proveedor lo ve.")) accionProv(t, "pres_pago", {cid:cid, pagado:false}, ()=>toast("Corregido"));
+}
+
+/* ================= papeles de los proveedores =================
+   Seguro, ART y patentes. Los carga el proveedor desde su pagina, o la oficina desde
+   aca. La app no los revisa: avisa segun la fecha que se escribio.              */
+const DOCS = [{id:"seguro", label:"Seguro"}, {id:"art", label:"ART"}];
+const LEG_AVISO = 30;
+/* igual en proveedor.html. e: falta | vencido | vence | ok */
+function papel(d){
+  if(!d || !d.vence) return {e:"falta", x:"Falta"};
+  const n = Math.round((Date.parse(d.vence)-Date.parse(calHoy()))/864e5), f = new Date(d.vence+"T12:00:00").toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"});
+  return n<0 ? {e:"vencido", x:"Venció el "+f} : n===0 ? {e:"vence", x:"Vence hoy"} : {e:n<=LEG_AVISO?"vence":"ok", x:"Vence el "+f};
+}
+const papelesDe = p => DOCS.map(k=>Object.assign({label:k.label}, papel(((p||{}).legajo||{})[k.id])));
+const vencidosDe = p => papelesDe(p).filter(x=>x.e==="vencido");
+function papelesResumen(p){
+  const l = papelesDe(p), de = e => l.filter(x=>x.e===e).map(x=>x.label).join(" y ");
+  return de("vencido") ? {e:"vencido", x:de("vencido")+(vencidosDe(p).length>1?" vencidos":(de("vencido")==="ART"?" vencida":" vencido"))}
+    : de("vence") ? {e:"vence", x:de("vence")+" por vencer"} : de("falta") ? {e:"falta", x:l.every(x=>x.e==="falta")?"Sin cargar":"Falta "+de("falta")} : {e:"ok", x:"Al día"};
+}
+function avisoPapeles(p){
+  const l = p && p.legajo ? papelesDe(p).filter(x=>x.e!=="ok") : [];
+  return l.length ? '<p class="phint">'+l.map(x=>'<span class="leg-'+x.e+'">'+x.label+': '+esc(x.x.toLowerCase())+'</span>').join(" · ")+'</p>' : "";
+}
+let legForm = {};                         /* doc -> {archivos, leyendo, firma, cid} */
+function abrirLegajos(usuario){
+  $("#usuarios").classList.add("on"); $("#usuarios").setAttribute("aria-hidden","false"); $("#scrim").classList.add("on");
+  if(usuario && (proveedores||[]).some(p=>p.usuario===usuario)) fichaLegajo(usuario); else listaLegajos();
+}
+function listaLegajos(){
+  const peso = {vencido:0, vence:1, falta:2, ok:3}, l = (proveedores||[]).map(p=>({p:p, r:papelesResumen(p)})).sort((a,b)=>peso[a.r.e]-peso[b.r.e] || a.p.nombre.localeCompare(b.p.nombre,"es"));
+  $("#uTitulo").textContent = "Papeles de proveedores"; $("#uLead").textContent = "Seguro, ART y patentes. Avisa a los 30 días, a los 7 y cuando vencen.";
+  $("#uBody").innerHTML = l.length ? l.map(x=>'<button class="ufila" data-leg="'+esc(x.p.usuario||"")+'"><div><b>'+esc(x.p.nombre)+'</b><span>'
+      + papelesDe(x.p).map(d=>d.label+": "+esc(d.x.toLowerCase())).join(" · ")+'</span></div><span class="ur leg-'+x.r.e+'">'+esc(x.r.x)+'</span></button>').join("")
+    : '<p class="phint">Todavía no hay proveedores con usuario. Se crean en Usuarios.</p>';
+  $("#uFoot").innerHTML = '<button class="btn" id="uCerrar">Cerrar</button>';
+  $("#uCerrar").addEventListener("click", closeModal);
+  $$("#uBody [data-leg]").forEach(b=>b.addEventListener("click", ()=>fichaLegajo(b.dataset.leg)));
+}
+function textoWaPapeles(p){
+  return "Hola "+p.nombre+", le escribimos del Estudio Giussani. Para seguir mandándole trabajos necesitamos sus papeles al día. "
+    + papelesDe(p).filter(x=>x.e!=="ok").map(x=>x.label+": "+x.x.toLowerCase()).join(". ")+". Puede cargarlos acá, en Mis papeles: "+linkProveedor();
+}
+function fichaLegajo(usuario){
+  const p = (proveedores||[]).find(x=>x.usuario===usuario); if(!p){ listaLegajos(); return; }
+  const leg = p.legajo||{}, wa = telWa(p.telefono), pedir = papelesDe(p).some(x=>x.e!=="ok");
+  const arch = a => '<div class="parch"><button class="lnk" data-larch="'+esc(a.id)+'">'+esc(a.nombre)+'</button><button class="lnk" data-larch="'+esc(a.id)+'" data-bajar="1" aria-label="Descargar '+esc(a.nombre)+'">Descargar</button></div>';
+  legForm = {};
+  $("#uTitulo").textContent = p.nombre; $("#uLead").textContent = "La app no revisa los papeles: avisa según la fecha cargada.";
+  $("#uBody").innerHTML = DOCS.map(function(k){
+    const d = leg[k.id], e = papel(d);
+    const form = '<div class="leg-form"><div class="fld"><label for="lgV'+k.id+'">Vence el</label><input class="inp" type="date" id="lgV'+k.id+'" value="'+esc(d?d.vence:"")+'"></div>'
+      + '<label class="btn psubir">Adjuntar PDF o foto<input type="file" data-lgarch="'+k.id+'" accept="application/pdf,image/*" multiple></label><button class="btn primary" data-lgok="'+k.id+'">Guardar</button></div>'
+      + '<p class="phint" id="lgM'+k.id+'" role="status">'+(d?"Para corregir solo la fecha, no adjuntes nada.":"")+'</p>';
+    return '<div class="pres"><div class="pres-h"><b>'+k.label+'</b><span class="leg-'+e.e+'">'+esc(e.x)+'</span></div>'
+      + (d ? (d.archivos||[]).map(arch).join("")+'<p class="phint">Lo cargó '+esc(d.by||"")+' el '+fmtDate(d.at)+'.</p>'
+          + ((d.anteriores||[]).length ? '<details><summary>Anteriores ('+d.anteriores.length+')</summary>'+d.anteriores.map(x=>'<p class="phint">Vencía el '+fmtDate(x.vence)+'</p>'+(x.archivos||[]).map(arch).join("")).join("")+'</details>' : "")
+          + '<details><summary>Renovar o corregir</summary>'+form+'</details>' : form)+'</div>';
+  }).join("")
+    + '<div class="pres"><div class="pres-h"><b>Patentes</b></div><div class="leg-form"><input class="inp" id="lgPat" maxlength="200" autocomplete="off" aria-label="Patentes" placeholder="ej. AB 123 CD" value="'+esc(leg.patentes||"")+'" style="flex:1;min-width:0"><button class="btn" id="lgPatOk">Guardar</button></div></div>'
+    + '<p class="uerr" id="uErr" role="alert" style="margin-top:10px"></p>';
+  $("#uFoot").innerHTML = '<button class="btn" id="uVolver">Volver</button><div style="flex:1"></div>'
+    + (pedir && wa ? '<a class="btn" target="_blank" rel="noopener" id="lgWa" href="https://wa.me/'+wa+'?text='+encodeURIComponent(textoWaPapeles(p))+'">Pedir por WhatsApp</a>' : "")
+    + (pedir && p.mail ? '<button class="btn" id="lgMail">Pedir por mail</button>' : "");
+  $("#uVolver").addEventListener("click", listaLegajos);
+  const err = e => { if(e.message==="sesion"){ closeModal(); return; } if($("#uErr")) $("#uErr").textContent = e.message==="offline" ? "Sin conexión: no se guardó." : e.message; };
+  const mandar = async function(b, datos){
+    b.disabled = true; $("#uErr").textContent = "";
+    try{
+      const d = await api("legajo_guardar", Object.assign({usuario:usuario}, datos));
+      proveedores = d.proveedores; if(!d.stampAntes || d.stampAntes===stamp) stamp = d.stamp || stamp;
+      toast("Guardado"); if(ui.mode==="dashboard") renderDash();
+      if($("#uBody").contains(b)) fichaLegajo(usuario);
+    }catch(e){ b.disabled = false; err(e); }
+  };
+  const todos = [].concat.apply([], DOCS.map(k=>leg[k.id]).filter(Boolean).map(d=>[d].concat(d.anteriores||[]))).map(d=>d.archivos||[]);
+  $$("#uBody [data-larch]").forEach(b=>b.addEventListener("click", function(){
+    const a = [].concat.apply([], todos).find(x=>x.id===b.dataset.larch); if(a) abrirDoc(a, !!b.dataset.bajar, "legajo_ver", {usuario:usuario, archivo_id:a.id});
+  }));
+  $$("#uBody [data-lgarch]").forEach(i=>i.addEventListener("change", async function(){
+    const k = i.dataset.lgarch, files = Array.prototype.slice.call(i.files), m = $("#lgM"+k); if(!files.length) return;
+    const f = legForm[k] = {archivos:[], leyendo:true}; m.textContent = "Preparando…";
+    try{
+      if(files.length>PRES_MAX) throw new Error("Se pueden adjuntar hasta "+PRES_MAX+" archivos");
+      for(const x of files) f.archivos.push(await leerArchivoPres(x));
+      if(f.archivos.reduce((s,x)=>s+x.datos.length,0) > PRES_MB*1024*1024*4/3) throw new Error("Entre todos pesan más de "+PRES_MB+" MB");
+      m.textContent = "Para guardar: "+f.archivos.map(x=>x.nombre).join(", ");
+    }catch(e){ f.archivos = []; m.textContent = e.message; }
+    f.leyendo = false;
+  }));
+  $$("#uBody [data-lgok]").forEach(b=>b.addEventListener("click", function(){
+    const k = b.dataset.lgok, f = legForm[k] = legForm[k]||{archivos:[]}, vence = $("#lgV"+k).value, m = $("#lgM"+k);
+    if(f.leyendo) return;
+    if(!vence){ m.textContent = "Poné la fecha de vencimiento."; $("#lgV"+k).focus(); return; }
+    if(!f.archivos.length && !leg[k]){ m.textContent = "Adjuntá el documento."; return; }
+    if(!f.archivos.length && leg[k].vence===vence){ m.textContent = "No cambiaste nada."; return; }
+    if(f.archivos.length && leg[k] && leg[k].vence===vence && !confirm("Dejaste el mismo vencimiento que tenía el anterior, "+fmtDate(vence)+". ¿Está bien?")){ $("#lgV"+k).focus(); return; }
+    if(f.firma!==vence){ f.firma = vence; f.cid = nuevoCid(); }
+    m.textContent = f.archivos.length ? "Subiendo…" : "Guardando…";
+    mandar(b, {doc:k, vence:vence, cid:f.cid, archivos:f.archivos}).then(()=>{ if($("#uErr") && $("#uErr").textContent && m.isConnected) m.textContent = ""; });
+  }));
+  $("#lgPatOk").addEventListener("click", function(){ mandar(this, {patentes:$("#lgPat").value.trim()}); });
+  if($("#lgMail")) $("#lgMail").addEventListener("click", async function(){
+    this.disabled = true; $("#uErr").textContent = "";
+    try{ const r = await api("legajo_pedir", {usuario:usuario});
+      toast({enviado:"Le mandamos el mail.", reciente:"Ya se lo pedimos hace menos de una hora.", sin_mail:"No tiene mail cargado.", apagado:"Los mails están apagados."}[r.mail]||"El mail no salió: probá por WhatsApp.", 4000);
+      if(r.mail==="fallo") this.disabled = false;
+    }catch(e){ this.disabled = false; err(e); }
+  });
 }
 
 /* ================= usuarios ================= */
@@ -2993,7 +3388,7 @@ const entre = (dia,p) => !!dia && dia>=p.desde && dia<=p.hasta;
 /* Los textos salen de accionesDe(), que es igual a la del mail diario y no se toca:
    aca solo se reparte cada uno en su grupo. */
 const GRUPOS = [
-  {id:"decidir", label:"Decidir y pagar",   re:/^(Responder el (presupuesto|adicional)|Pagar el anticipo)/},
+  {id:"decidir", label:"Decidir y pagar",   re:/^(Aprobar o rechazar el (presupuesto|adicional)|Pagar el anticipo)/},
   {id:"cerrar",  label:"Revisar y cerrar",  re:/^Revisar el trabajo/},
   {id:"mover",   label:"Seguir al proveedor",re:/^(Elegir otro proveedor|Contestarle a|Confirmar con|Pedirle|Insistirle)/},
   {id:"definir", label:"Definir quién va",  re:/^(Hablar con|Definir quién)/},
@@ -3169,22 +3564,30 @@ const aprobadoEn = (l,P,solo) => l.reduce((s,t)=>s+(t.presupuesto||[]).filter(p=
    demora sale del primer mensaje, foto, fecha o presupuesto suyo despues del pedido. */
 function cartaProveedores(){
   const todos = subset(["view","prov"]);
-  const filas = (proveedores||[]).map(function(p){
+  /* tambien los que no tienen usuario pero ya tienen una nota */
+  const conApp = {}, otros = {}; (proveedores||[]).forEach(p=>{ conApp[claveNombre(p.nombre)] = 1; });
+  todos.forEach(t=>(t.calificacion||[]).forEach(x=>{ if(!conApp[x.prov]) otros[x.prov] = {nombre:x.nombre||x.prov, sinApp:true}; }));
+  const filas = (proveedores||[]).concat(Object.keys(otros).map(k=>otros[k])).map(function(p){
     const k = claveNombre(p.nombre), suyos = todos.filter(t=>t.prov_enviado && claveNombre(t.proveedor)===k);
     const act = suyos.filter(t=>abierto(t) && t.prov_estado!=="terminado" && t.prov_estado!=="no_puede");
     let fue = 0, no = 0, cambio = 0; const horas = [];
     todos.forEach(t=>(t.visitas||[]).forEach(v=>{ if(v.prov!==k) return; if(v.cambio) cambio++; else if(v.fue==="no") no++; else if(v.fue) fue++; }));
     suyos.forEach(function(t){
-      const d = Date.parse(t.prov_enviado), r = (t.visitas||[]).concat(t.presupuesto||[]).filter(x=>x.prov===k)
+      const d = Date.parse(t.prov_enviado), r = (t.visitas||[]).concat(t.presupuesto||[]).filter(x=>x.prov===k && x.de!=="estudio")
         .concat((t.notes||[]).filter(x=>x.de==="prov"&&x.prov===k), (t.fotos||[]).filter(x=>x.de==="prov"&&(!x.prov||x.prov===k))).map(x=>Date.parse(x.at)).filter(x=>x>=d);
       if(String(t.prov_enviado).length>10 && r.length) horas.push((Math.min.apply(null,r)-d)/36e5);
     });
-    return {k:k, n:p.nombre, act:act.length, mudo:act.filter(t=>acciones(t).hacer.some(a=>/^Insistirle/.test(a))).length, h:mediana(horas), v:fue+no, fue:fue, cambio:cambio, hechos:suyos.filter(t=>t.prov_estado==="terminado").length};
-  }).filter(x=>x.act||x.v||x.hechos||x.cambio||x.k===ui.prov).sort((a,b)=>b.mudo-a.mudo || b.act-a.act || a.n.localeCompare(b.n,"es"));
+    return {k:k, n:p.nombre, p:p, nota:notaMedia(todos,k), pap:p.sinApp?null:papelesResumen(p), act:act.length, mudo:act.filter(t=>acciones(t).hacer.some(a=>/^Insistirle/.test(a))).length, h:mediana(horas), v:fue+no, fue:fue, cambio:cambio, hechos:suyos.filter(t=>t.prov_estado==="terminado").length};
+  }).filter(x=>x.act||x.v||x.hechos||x.cambio||x.nota||x.k===ui.prov||(x.pap&&x.pap.e==="vencido")).sort((a,b)=>b.mudo-a.mudo || b.act-a.act || a.n.localeCompare(b.n,"es"));
+  const sinNota = subset(["view"]).filter(viewOf("sinNota").test).length;
   const dura = h => h===null ? "—" : h<1 ? "menos de 1 h" : h<48 ? Math.round(h)+" h" : unDec(h/24)+" días";
-  return tarjeta("Proveedores", "Desde que usan la app. Lo ve solo la oficina", filas.length ? '<div class="dx-tabla"><table><thead><tr><th>Proveedor</th><th>Activos</th><th>Sin responder</th><th>Demora en responder</th><th>Visitas cumplidas</th><th>Cambios de fecha</th><th>Terminados</th></tr></thead><tbody>'
-    + filas.map(x=>'<tr class="'+elegido("prov",x.k)+'" data-prov="'+esc(x.k)+'"><th scope="row"><button data-prov="'+esc(x.k)+'"'+aria("prov",x.k)+'>'+esc(x.n)+'</button></th><td>'+(x.act||"—")+'</td><td'+(x.mudo?' class="mal"':'')+'>'+(x.mudo||"—")+'</td><td>'+dura(x.h)+'</td><td>'
-      + (x.v?x.fue+" de "+x.v:"—")+'</td><td>'+(x.cambio||"—")+'</td><td>'+(x.hechos||"—")+'</td></tr>').join("")+'</tbody></table></div>' : vacio("Todavía no hay trabajos mandados a proveedores."));
+  return tarjeta("Proveedores", "Desde que usan la app. Lo ve solo la oficina", (filas.length ? '<div class="dx-tabla dx-prov"><table><thead><tr><th>Proveedor</th><th>Activos</th><th>Sin responder</th><th>Demora en responder</th><th>Visitas cumplidas</th><th>Cambios de fecha</th><th>Terminados</th><th>Nota</th><th>Papeles</th></tr></thead><tbody>'
+    + filas.map(x=>(x.p.sinApp ? '<tr class="'+(ui.prov==="all"?"":" dim")+'"><th scope="row" title="No usa la app">'+esc(x.n)+'</th><td>'
+        : '<tr class="'+elegido("prov",x.k)+'" data-prov="'+esc(x.k)+'"><th scope="row"><button data-prov="'+esc(x.k)+'"'+aria("prov",x.k)+'>'+esc(x.n)+'</button></th><td>')+(x.act||"—")+'</td><td'+(x.mudo?' class="mal"':'')+'>'+(x.mudo||"—")+'</td><td>'+dura(x.h)+'</td><td>'
+      + (x.v?x.fue+" de "+x.v:"—")+'</td><td>'+(x.cambio||"—")+'</td><td>'+(x.hechos||"—")+'</td><td>'
+      + (x.nota?'<span title="'+plural(x.nota.n,"trabajo calificado","trabajos calificados")+'">'+unDec(x.nota.media)+' <span class="leg-falta">('+x.nota.n+')</span></span>':"—")+'</td><td>'
+      + (x.pap?'<button class="leg-'+x.pap.e+'" data-legajo="'+esc(x.p.usuario||"")+'">'+esc(x.pap.x)+'</button>':"—")+'</td></tr>').join("")+'</tbody></table></div>' : vacio("Todavía no hay trabajos mandados a proveedores."))
+      + (sinNota ? '<button class="dx-mas" data-ver="sinNota">'+plural(sinNota,"cerrado sin calificar","cerrados sin calificar")+' en el último mes'+FLECHA+'</button>' : ""));
 }
 
 function cartaPlata(list, P){
@@ -3270,9 +3673,10 @@ function verEnLista(d){
   refresh();
 }
 function clicPanel(e){
-  const el = e.target.closest("[data-go],[data-ver],[data-grupo],[data-orden],[data-todos],[data-calendario],[data-falla],[data-prov],[data-who],[data-bld]");
+  const el = e.target.closest("[data-legajo],[data-go],[data-ver],[data-grupo],[data-orden],[data-todos],[data-calendario],[data-falla],[data-prov],[data-who],[data-bld]");
   if(!el || el.disabled) return;
   const d = el.dataset;
+  if(d.legajo!==undefined) return abrirLegajos(d.legajo);
   if(d.go){ ui.view = "all"; ui.mode = "tickets"; applyMode(); renderSide(); renderList(); select(d.go); return; }
   if(d.ver) return verEnLista(d);
   if(d.calendario){ ui.mode = "calendar"; return refresh(); }
@@ -3322,9 +3726,14 @@ function refresh(){
   if(!visible().some(t=>t.id===ui.selected)) selectFirst(); else renderDetail();
 }
 
+let abreProv = null;
 function select(id){
   const cambio = ui.selected !== id;
-  if(cambio && voz && voz.sel==="#noteBox") soltarVoz();
+  if(cambio && voz && voz.sel!=="#nDesc") soltarVoz();
+  /* de Presupuestos o de un aviso del proveedor se llega para ver ese modulo */
+  if(cambio) pleg = {};
+  if(abreProv===id || (cambio && (ui.view==="sinPagar" || ui.view==="porAprobar"))) pleg.proveedor = true;
+  abreProv = null;
   ui.selected = id;
   renderList(); renderDetail();
   if(cambio){ otros = []; avisado = null; latido(); programarLatido(); }
@@ -3693,10 +4102,10 @@ function cortarVoz(msg){
   const v = voz; if(!v || !v.activo) return;
   v.activo = false; clearTimeout(v.reloj); clearTimeout(v.prueba);
   if(!msg && !v.texto && v.nota) msg = v.nota;
-  vozAviso[v.sel] = msg || "";
+  vozAviso[v.sel] = msg || "Esperando las últimas palabras…"; v.aviso = msg || "";
   pintarVoz(v.sel);
   try{ v.rec.stop(); }catch(e){}
-  setTimeout(function(){ if(voz===v) soltarVoz(msg); }, 4000);
+  setTimeout(function(){ if(voz===v) soltarVoz(msg); }, 10000);   /* el texto puede venir demorado */
 }
 /* En Android cada resultado puede traer de nuevo el anterior, mas largo: en ese
    caso reemplaza en lugar de sumarse. */
@@ -3745,8 +4154,15 @@ function errorVoz(cod){
    simple y, si tampoco, dice que esta fallando en vez de quedarse callado. */
 function sinTextoVoz(v){
   if(voz!==v || !v.activo || v.texto) return;
+  /* puede venir demorado: antes de reintentar, que perderia lo dicho, se espera bastante */
+  if(!v.simple && ++v.esperas<3){
+    v.nota = v.hablo ? "Te escucho, el texto viene demorado. Esperá antes de cortar." : "No te escucho. Hablá más cerca del micrófono.";
+    pintarVoz(v.sel);
+    v.prueba = setTimeout(function(){ v.prueba = 0; sinTextoVoz(v); }, VOZ_SIN_TEXTO);
+    return;
+  }
   if(!v.simple){
-    v.simple = true; v.idioma = "es-ES"; v.nota = v.hablo ? "Todavía no llega el texto. Pruebo de otra forma, seguí hablando." : "No te escucho. Hablá más cerca del micrófono.";
+    v.simple = true; v.idioma = "es-ES"; v.nota = v.hablo ? "No llegó el texto. Pruebo de otra forma: decilo de nuevo." : "No te escucho. Hablá más cerca del micrófono.";
     pintarVoz(v.sel);
     const r = v.rec; v.rec = null;
     try{ r.abort(); }catch(e){}
@@ -3778,7 +4194,7 @@ function arrancarVoz(v){
   r.onerror = function(e){ error = e.error; };
   r.onend = function(){
     if(!mio()) return;
-    if(!v.activo){ voz = null; clearTimeout(v.reloj); clearTimeout(v.prueba); pintarVoz(v.sel); return; }
+    if(!v.activo){ voz = null; clearTimeout(v.reloj); clearTimeout(v.prueba); vozAviso[v.sel] = v.aviso; pintarVoz(v.sel); return; }
     const el = $(v.sel);
     if(!el || v.clave()!==v.donde){ soltarVoz(); return; }
     if(error==="language-not-supported" && v.idioma!=="es-ES"){ v.idioma = "es-ES"; arrancarVoz(v); return; }
@@ -3801,7 +4217,7 @@ function tocarVoz(sel, clave){
     vozAviso[sel] = "Acá no se puede dictar con este botón. "+vozAlternativa();
     pintarVoz(sel); el.focus(); return;
   }
-  voz = {sel:sel, clave:clave, donde:clave(), base:el.value, idioma:"es-AR", activo:true, oyendo:false, vacias:0, nota:"", texto:false, hablo:false, simple:false, prueba:0};
+  voz = {sel:sel, clave:clave, donde:clave(), base:el.value, idioma:"es-AR", activo:true, oyendo:false, vacias:0, nota:"", texto:false, hablo:false, simple:false, prueba:0, esperas:0};
   if(!window.matchMedia("(pointer:coarse)").matches) el.focus();   /* en el celular taparia todo el teclado */
   relojVoz(voz); pintarVoz(sel); arrancarVoz(voz);
 }
@@ -4009,7 +4425,7 @@ async function createTicket(otro){
 }
 function bindAlta(){
   $("#nVoz").innerHTML = vozHTML("#nDesc");
-  enlazarVoz(sel => sel==="#noteBox" ? ui.selected : "alta");
+  enlazarVoz(sel => sel==="#nDesc" ? "alta" : ui.selected);
   $("#mCancel").addEventListener("click", function(){ limpiarAlta(false); closeModal(); });
   $("#mSave").addEventListener("click", function(){ createTicket(false); });
   $("#mOtro").addEventListener("click", function(){ createTicket(true); });
@@ -4160,8 +4576,12 @@ function bind(){
 
   $("#sortSel").addEventListener("change", function(){ ui.sort=this.value; renderList(); });
 
+  $("#list").addEventListener("mouseover", sobreLista);
+  $("#list").addEventListener("mouseleave", function(){ cerrarTip(); tkTip.callado = null; });
+  $("#list").addEventListener("scroll", cerrarTip);
   $("#list").addEventListener("click", function(e){
     const b = e.target.closest(".item[data-id]");
+    cerrarTip(); tkTip.callado = b && b.dataset.id;
     if(b) verTicket(b.dataset.id);
     if(b) select(b.dataset.id);
   });
@@ -4192,6 +4612,9 @@ function bind(){
     const b = e.target.closest(".notif-item[data-t]");
     if(!b) return;
     bell.classList.remove("on");
+    const nv = notifs.find(n => n.id===b.dataset.n);
+    if(nv && /^legajo|^copia/.test(nv.tipo)){ verTicket(nv.ticket_id); if(/^legajo/.test(nv.tipo) && esOficina()) abrirLegajos(nv.ticket_id.slice(7)); else toast(nv.texto, 6000); return; }
+    if(nv && /^prov|^alarma_pres$/.test(nv.tipo)) abreProv = b.dataset.t;
     irA(b.dataset.t);
   });
   function irA(id){
@@ -4223,6 +4646,7 @@ function bind(){
     if(act==="backup") backup();
     if(act==="restore") $("#fileIn").click();
     if(act==="usuarios") abrirUsuarios();
+    if(act==="legajos") abrirLegajos();
     if(act==="zonas") abrirZonas();
     if(act==="logout") doLogout();
     if(act==="reset"){
@@ -4239,6 +4663,7 @@ function bind(){
   });
 
   document.addEventListener("keydown", function(e){
+    cerrarTip();
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     if(e.key==="Escape"){ closeModal(); $("#side").classList.remove("on"); $("#scrim").classList.remove("on"); menu.classList.remove("on"); return; }
     if(typing) return;
@@ -4279,7 +4704,7 @@ $("#gate").addEventListener("keydown", function(e){ if(e.key==="Enter") doLogin(
 async function arrancarApp(){
   $("#whoami").textContent = (me && me.nombre) || "";
   $("#menuUsuarios").hidden = !esAdmin();
-  $("#menuZonas").hidden = !esOficina();
+  $("#menuZonas").hidden = $("#menuLegajos").hidden = !esOficina();
   try{
     await pull();
   }catch(e){

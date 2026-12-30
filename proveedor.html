@@ -333,6 +333,8 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;}
 .foto{aspect-ratio:1;border-radius:var(--r-sm);overflow:hidden;background:var(--surface-3);font-size:12px;color:var(--text-3);}
 .foto img{width:100%;height:100%;object-fit:cover;display:block;}
+.leg{font-size:13px;font-weight:600;color:var(--text-2);} .leg.vencido{color:var(--alert);} .leg.vence{color:var(--open);} .leg.ok{color:var(--resolved);}
+#papelesBtn .r2{gap:6px 14px;flex-wrap:wrap;} .leg-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;} .leg-h b{font-size:16px;}
 .nada{font-size:14px;color:var(--text-3);}
 .subir{display:flex;align-items:center;justify-content:center;margin-top:10px;cursor:pointer;position:relative;}
 .subir input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;}
@@ -369,7 +371,8 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
 .vista{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;margin-bottom:10px;border-radius:var(--r);background:var(--surface-3);}
 .vista button{height:38px;border-radius:calc(var(--r) - 3px);font-size:14.5px;font-weight:600;color:var(--text-2);}
 .vista button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm);}
-.selects{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;} .selects .bld{appearance:auto;flex:1 1 104px;min-width:0;width:auto;margin:0;}
+.selects{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;} .selects .bld{appearance:auto;flex:1 1 calc(50% - 8px);min-width:0;width:auto;margin:0;}
+@media(min-width:760px){.selects .bld{flex:1 1 104px;}}
 .pres{border:1px solid var(--line-2);border-radius:var(--r-sm);padding:11px 13px;margin-bottom:10px;} .pres p{margin:6px 0 0;font-size:14px;color:var(--text-2);white-space:pre-wrap;overflow-wrap:anywhere;}
 .pres-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;} .pres-h b{font-size:18px;white-space:nowrap;} .pres-h span{text-align:right;} .pres-h span{font-size:13px;font-weight:600;color:var(--accent);}
 .pres-h .aprobado{color:var(--resolved);} .pres-h .rechazado{color:var(--alert);}
@@ -410,7 +413,7 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
   </button>
 </div>
 
-<div class="list"><div id="filtros"></div><div id="kpis"></div><div class="chips" id="chips"></div><div id="cards"></div></div>
+<div class="list"><button class="card" id="papelesBtn" hidden></button><div id="filtros"></div><div id="kpis"></div><div class="chips" id="chips"></div><div id="cards"></div></div>
 
 <!-- ================= detalle ================= -->
 <div class="sheet" id="detalle">
@@ -436,6 +439,17 @@ select.inp{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:
     </button>
   </div>
   <div class="sheet-body" id="avBody" style="padding:0"></div>
+</div>
+
+<!-- ================= mis papeles ================= -->
+<div class="sheet" id="papeles">
+  <div class="sheet-top">
+    <button class="iconbtn" id="lgBack" aria-label="Volver">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>
+    </button>
+    <h2>Mis papeles</h2>
+  </div>
+  <div class="sheet-body" id="lgBody"></div>
 </div>
 
 <div id="ver"><img alt="Foto ampliada"></div>
@@ -484,8 +498,9 @@ const PRI = {urgent:"Urgente", high:"Alta", medium:"Media", low:"Baja"};
 const $ = s => document.querySelector(s);
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
+let legajo = null, legForm = {};      /* seguro, ART y patentes; null = servidor sin actualizar */
 let yo = null, tickets = [], notifs = [], stamp = "0", pollTimer = null, ocupado = false;
-let ui = {filtro:"activos", abierto:null, edif:"", zona:"", est:"", cal:false};
+let ui = {filtro:"activos", abierto:null, edif:"", zona:"", est:"", pres:"", cal:false};
 let borrador = {};          /* id -> mensaje a medio escribir */
 let borrVisita = {};         /* id -> {modo, dia, hora, motivo}: formulario de visita a medias */
 let cidDe = {};             /* id -> llave del mensaje, para que un reintento no lo duplique */
@@ -611,7 +626,10 @@ function calDe(visitas, visita, fue, pendiente){
 /* ================= filtros ================= */
 const estadoDe = t => t.cerrado ? "cerrado" : (t.estado||"nuevo");
 const EST_FILTRO = [{id:"nuevo",corto:"Sin responder"}].concat(ESTADOS, [{id:"cerrado",corto:"Cerrado"}]);
-const pasaLugar = t => (!ui.edif || t.edificio===ui.edif) && (!ui.zona || t.zona===ui.zona);
+/* cuenta tambien los adicionales; lo que quedo sin respuesta en un trabajo cerrado ya no espera nada */
+const PRES_FILTRO = [{id:"pendiente",corto:"Presup. pendientes"},{id:"aprobado",corto:"Presup. aprobados"}];
+const pasaPres = t => !ui.pres || (t.presupuestos||[]).some(p=>p.estado===ui.pres) && !(ui.pres==="pendiente" && t.cerrado);
+const pasaLugar = t => (!ui.edif || t.edificio===ui.edif) && (!ui.zona || t.zona===ui.zona) && pasaPres(t);
 const pasa = t => pasaLugar(t) && (!ui.est || estadoDe(t)===ui.est);
 function renderFiltros(){
   const unicos = f => tickets.map(f).filter((v,i,a)=>v && a.indexOf(v)===i).sort();
@@ -620,8 +638,8 @@ function renderFiltros(){
   const sel = (k,todos,ops)=>'<select class="bld'+(ui[k]?" on":"")+'" data-k="'+k+'" aria-label="'+todos+'"><option value="">'+todos+'</option>'
     + ops.map(o=>'<option value="'+esc(o.id)+'"'+(ui[k]===o.id?" selected":"")+'>'+esc(o.corto)+'</option>').join("")+'</select>';
   $("#filtros").innerHTML = tickets.length ? '<div class="vista" role="group" aria-label="Vista"><button data-cal="0" class="'+(ui.cal?"":"on")+'" aria-pressed="'+!ui.cal+'">Lista</button><button data-cal="1" class="'+(ui.cal?"on":"")+'" aria-pressed="'+ui.cal+'">Calendario</button></div>'
-    + '<div class="selects">'+sel("edif","Consorcio",edif.map(v=>({id:v,corto:v})))+sel("est","Estado",EST_FILTRO)+(zon.length?sel("zona","Zona",zon.map(v=>({id:v,corto:v}))):"")
-    + (ui.edif||ui.est||ui.zona?'<button class="limpiar" data-limpiar>Quitar filtros</button>':'')+'</div>' : "";
+    + '<div class="selects">'+sel("edif","Consorcio",edif.map(v=>({id:v,corto:v})))+sel("est","Estado",EST_FILTRO)+sel("pres","Presupuestos",PRES_FILTRO)+(zon.length?sel("zona","Zona",zon.map(v=>({id:v,corto:v}))):"")
+    + (ui.edif||ui.est||ui.zona||ui.pres?'<button class="limpiar" data-limpiar>Quitar filtros</button>':'')+'</div>' : "";
 }
 function citasMias(){
   const out = [];
@@ -634,7 +652,7 @@ function render(){
   const base = tickets.filter(pasaLugar);
   const n = notifs.filter(x=>!x.leida).length;
   $("#bellCount").textContent = n>99?"99+":String(n); $("#bellCount").hidden = !n;
-  renderAvisos();
+  renderAvisos(); renderPapeles();
   $("#kpis").innerHTML = ["nuevos","sinfecha","visitas","pasadas"].map(function(id){
     const f = filtro(id), c = base.filter(f.test).length;
     return '<button class="kpi'+(ui.filtro===id?" on":"")+(c&&id!=="visitas"?" ojo":"")+'" data-f="'+id+'" aria-pressed="'+(ui.filtro===id)+'"><b>'+c+'</b><span>'+f.label+'</span></button>';
@@ -737,10 +755,13 @@ async function adjuntar(id, files){
   if(error){ if($("#bArchMsg") && ui.abierto===id) $("#bArchMsg").textContent = error; aviso(error, 6000); }
 }
 async function bajarArchivo(id, archId){
-  const t = tickets.find(x=>x.id===id), a = [].concat.apply([],(t.presupuestos||[]).map(p=>p.archivos||[])).find(x=>x.id===archId); if(!a) return;
+  const t = tickets.find(x=>x.id===id), a = [].concat.apply([],(t.presupuestos||[]).map(p=>p.archivos||[])).find(x=>x.id===archId);
+  if(a) await bajarDoc(a, "archivo_ver", {ticket_id:id, archivo_id:archId});
+}
+async function bajarDoc(a, accion, datos){
   aviso("Buscando el archivo…");
   try{
-    const d = await api("archivo_ver", {ticket_id:id, archivo_id:archId});
+    const d = await api(accion, datos);
     if(/^image\/(jpeg|png)$/.test(d.mime)){ $("#ver img").src = "data:"+d.mime+";base64,"+d.datos; $("#ver").classList.add("on"); return; }
     if(d.mime!=="application/pdf") throw new Error("Ese archivo no se puede abrir");
     const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(d.datos), c=>c.charCodeAt(0))], {type:d.mime})), l = document.createElement("a");
@@ -934,15 +955,65 @@ async function mandar(id, cambio, listo, accion){
   return bien;
 }
 
+/* ================= mis papeles ================= */
+const DOCS = [{id:"seguro", label:"Seguro"}, {id:"art", label:"ART"}];
+const LEG_AVISO = 30;
+/* igual en index.html. e: falta | vencido | vence | ok */
+function papel(d){
+  if(!d || !d.vence) return {e:"falta", x:"Falta"};
+  const n = Math.round((Date.parse(d.vence)-Date.parse(calHoy()))/864e5), f = new Date(d.vence+"T12:00:00").toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"});
+  return n<0 ? {e:"vencido", x:"Venció el "+f} : n===0 ? {e:"vence", x:"Vence hoy"} : {e:n<=LEG_AVISO?"vence":"ok", x:"Vence el "+f};
+}
+function renderPapeles(){
+  const b = $("#papelesBtn"); b.hidden = !legajo; if(!legajo) return;
+  b.innerHTML = '<div class="r1"><span class="loc">Mis papeles</span></div><div class="r2">'
+    + DOCS.map(k=>{ const p = papel(legajo[k.id]); return '<span class="leg '+p.e+'">'+k.label+': '+esc(p.x.toLowerCase())+'</span>'; }).join("")+'</div>';
+}
+function abrirPapeles(){
+  if(!legajo) return;
+  $("#lgBody").innerHTML = '<div class="block"><div class="desc">El estudio los necesita al día para mandarte trabajos. Te avisamos acá antes de que venzan.</div></div>'
+    + DOCS.map(function(k){
+        const d = legajo[k.id], p = papel(d);
+        return '<div class="block"><div class="leg-h"><b>'+k.label+'</b><span class="leg '+p.e+'">'+esc(p.x)+'</span></div>'
+          + (d?(d.archivos||[]).map(a=>'<button class="arch" data-larch="'+esc(a.id)+'">'+esc(a.nombre)+'</button>').join(""):"")
+          + '<label class="f" for="lgV'+k.id+'">'+(d?"Para renovarlo: nuevo vencimiento":"Fecha de vencimiento")+'</label><input class="inp" type="date" id="lgV'+k.id+'" min="'+hoyISO()+'">'
+          + '<label class="btn subir">Adjuntar PDF o foto<input type="file" data-lgarch="'+k.id+'" accept="application/pdf,image/*" multiple></label>'
+          + '<div class="nada" id="lgM'+k.id+'" role="status"></div><button class="btn primary" data-lgok="'+k.id+'" style="width:100%;margin-top:10px">Guardar '+(k.id==="art"?"ART":"seguro")+'</button></div>';
+      }).join("")
+    + '<div class="block"><div class="leg-h"><b>Patentes</b></div><label class="f" for="lgPat">De los vehículos con los que entrás a los edificios</label>'
+    + '<input class="inp" id="lgPat" maxlength="200" autocomplete="off" autocapitalize="characters" placeholder="ej. AB 123 CD, AC 456 EF" value="'+esc(legajo.patentes||"")+'"><button class="btn" id="lgPatOk" style="width:100%;margin-top:10px">Guardar patentes</button></div>';
+  legForm = {};
+  $("#papeles").classList.add("on");
+  const v = notifs.filter(n=>/^legajo/.test(n.tipo) && !n.leida).map(n=>n.id); if(v.length) leer(v);
+}
+async function guardarPapel(datos, listo){
+  if(ocupado) return;
+  ocupado = true; $("#lgBody").querySelectorAll("button").forEach(b=>{ b.disabled = true; });
+  try{
+    const d = await api("legajo_guardar", datos); legajo = d.legajo; if(d.stampAntes===stamp) stamp = d.stamp;
+    /* lo que quedo a medio cargar en el otro papel no se pierde */
+    const otros = {}; DOCS.forEach(k=>{ if(k.id!==datos.doc) otros[k.id] = {f:legForm[k.id], v:$("#lgV"+k.id).value, m:$("#lgM"+k.id).textContent}; });
+    const pat = datos.patentes===undefined ? $("#lgPat").value : null, sc = $("#lgBody").scrollTop;
+    abrirPapeles(); $("#lgBody").scrollTop = sc; if(pat!==null) $("#lgPat").value = pat;
+    Object.keys(otros).forEach(k=>{ if(otros[k].f) legForm[k] = otros[k].f; $("#lgV"+k).value = otros[k].v; $("#lgM"+k).textContent = otros[k].m; });
+    aviso(listo);
+  }catch(e){
+    if(datos.doc && $("#lgM"+datos.doc)) $("#lgM"+datos.doc).textContent = e.message==="sesion" ? "" : "No se guardó. "+e.message;
+    fallo(e);
+  }
+  ocupado = false; $("#lgBody").querySelectorAll("button").forEach(b=>{ b.disabled = false; });
+  render();
+}
+
 /* ================= novedades ================= */
 const NOTIF = {prov_envio:"te mandó un trabajo", prov_nota:"te escribió", prov_visita:"cambió la visita",
-  prov_estado:"cambió el estado", prov_foto:"subió una foto", prov_cierre:"cerró el trabajo", prov_pres:"actualizó el presupuesto", prov_adic:"respondió por un adicional"};
+  prov_estado:"cambió el estado", prov_foto:"subió una foto", prov_cierre:"cerró el trabajo", prov_pres:"actualizó el presupuesto", prov_adic:"respondió por un adicional", legajo_vence:"avisa: tus papeles"};
 function renderAvisos(){
   $("#avBody").innerHTML = notifs.length ? notifs.map(function(n){
     const t = tickets.find(x=>x.id===n.ticket_id);
     return '<button class="aviso'+(n.leida?"":" nueva")+'" data-t="'+esc(n.ticket_id)+'"><div class="a1"><span class="quien">'
       + esc(n.autor)+' '+(NOTIF[n.tipo]||"actualizó")+'</span><span class="cuando">'+fmtFecha(n.fecha)+'</span></div>'
-      + '<div class="donde">'+esc(t?t.location+" · "+t.titulo:n.ticket_id)+'</div><div class="que">'+esc(n.texto)+'</div></button>';
+      + '<div class="donde">'+esc(t?t.location+" · "+t.titulo:/^legajo/.test(n.tipo)?"Mis papeles":n.ticket_id)+'</div><div class="que">'+esc(n.texto)+'</div></button>';
   }).join("") : '<div class="avisos-vacio">No hay novedades.<span>Acá te avisamos cuando el estudio te manda un trabajo o te escribe.</span></div>';
 }
 async function leer(ids){
@@ -954,7 +1025,7 @@ async function leer(ids){
 /* ================= sesion y arranque ================= */
 async function traer(){
   const d = await api("listar");
-  stamp = d.stamp; tickets = d.tickets||[]; notifs = d.notificaciones||[];
+  stamp = d.stamp; tickets = d.tickets||[]; notifs = d.notificaciones||[]; legajo = d.legajo||null;
 }
 async function poll(){
   if(document.hidden || ocupado || !localStorage.getItem(TOKEN_KEY)) return;
@@ -966,7 +1037,7 @@ async function poll(){
   }catch(e){}
 }
 function mostrarGate(msg){
-  clearInterval(pollTimer); tickets = []; notifs = []; borrador = {}; borrVisita = {}; borrPres = {}; pideFin = ""; cerrar(); $("#avisos").classList.remove("on"); render();
+  clearInterval(pollTimer); tickets = []; notifs = []; borrador = {}; borrVisita = {}; borrPres = {}; pideFin = ""; legajo = null; legForm = {}; $("#lgBody").innerHTML = ""; $("#papeles").classList.remove("on"); cerrar(); $("#avisos").classList.remove("on"); render();
   $("#gate").classList.add("on"); $("#gMsg").textContent = msg||""; $("#gPass").value = "";
 }
 function aSuPantalla(u){
@@ -1006,13 +1077,13 @@ function tema(m){ document.documentElement.setAttribute("data-theme", m || (wind
 $("#filtros").addEventListener("change", function(e){
   const k = e.target.dataset.k; if(!k) return;
   ui[k] = e.target.value;
-  if(k==="est") ui.filtro = ui.est ? "todos" : "activos";     /* el estado manda sobre las solapas */
+  if(k==="est" || k==="pres") ui.filtro = ui.est||ui.pres ? "todos" : "activos";     /* busca en todos; despues se puede acotar con las solapas */
   render();
 });
 $("#filtros").addEventListener("click", function(e){
   const b = e.target.closest("button"); if(!b) return;
   if(b.dataset.cal) ui.cal = b.dataset.cal==="1";
-  else{ if(ui.est) ui.filtro = "activos"; ui.edif = ui.zona = ui.est = ""; }
+  else{ if(ui.est||ui.pres) ui.filtro = "activos"; ui.edif = ui.zona = ui.est = ui.pres = ""; }
   render();
 });
 $("#cards").addEventListener("click", e=>{
@@ -1079,7 +1150,35 @@ $("#avBack").addEventListener("click", ()=>$("#avisos").classList.remove("on"));
 $("#avAll").addEventListener("click", ()=>leer(null));
 $("#avBody").addEventListener("click", function(e){
   const b = e.target.closest("[data-t]"); if(!b) return;
-  $("#avisos").classList.remove("on"); detalle(b.dataset.t);
+  $("#avisos").classList.remove("on"); if(/^legajo/.test(b.dataset.t)) abrirPapeles(); else detalle(b.dataset.t);
+});
+$("#papelesBtn").addEventListener("click", abrirPapeles);
+$("#lgBack").addEventListener("click", ()=>$("#papeles").classList.remove("on"));
+$("#lgBody").addEventListener("change", async function(e){
+  const k = e.target.dataset.lgarch; if(!k || !e.target.files.length) return;
+  const files = Array.prototype.slice.call(e.target.files), f = legForm[k] = {archivos:[], leyendo:true}, decir = s => { if($("#lgM"+k)) $("#lgM"+k).textContent = s; };
+  decir("Preparando…");
+  try{
+    if(files.length>PRES_MAX) throw new Error("Se pueden adjuntar hasta "+PRES_MAX+" archivos");
+    for(const x of files) f.archivos.push(await leerArchivo(x));
+    if(f.archivos.reduce((s,x)=>s+x.datos.length,0) > PRES_MB*1024*1024*4/3) throw new Error("Entre todos pesan más de "+PRES_MB+" MB");
+    decir("Para guardar: "+f.archivos.map(x=>x.nombre).join(", "));
+  }catch(x){ f.archivos = []; decir(x.message); }
+  f.leyendo = false;
+});
+$("#lgBody").addEventListener("click", function(e){
+  const d = e.target.dataset;
+  if(d.larch){ const a = [].concat.apply([], DOCS.map(k=>(legajo[k.id]||{}).archivos||[])).find(x=>x.id===d.larch); if(a) bajarDoc(a, "legajo_ver", {archivo_id:a.id}); return; }
+  if(e.target.id==="lgPatOk"){ guardarPapel({patentes:$("#lgPat").value.trim()}, "Patentes guardadas"); return; }
+  if(!d.lgok) return;
+  const k = d.lgok, f = legForm[k]||{archivos:[]}, vence = $("#lgV"+k).value, m = $("#lgM"+k);
+  if(f.leyendo) return;
+  if(!f.archivos.length){ m.textContent = "Adjuntá el documento."; return; }
+  if(!vence){ m.textContent = "Poné la fecha de vencimiento."; $("#lgV"+k).focus(); return; }
+  if(vence<hoyISO()){ m.textContent = "Con esa fecha ya está vencido. Subí el vigente."; return; }
+  if(f.firma!==vence){ f.firma = vence; f.cid = nuevoCid(); }
+  m.textContent = "Subiendo, no cierres la página…";
+  guardarPapel({doc:k, vence:vence, cid:f.cid, archivos:f.archivos}, "Guardado. Le avisamos al estudio.");
 });
 $("#outBtn").addEventListener("click", salir);
 $("#gBtn").addEventListener("click", entrar);
@@ -1090,6 +1189,7 @@ $("#themeBtn").addEventListener("click", function(){
 });
 window.addEventListener("popstate", function(){
   if($("#ver").classList.contains("on")) $("#ver").classList.remove("on");
+  else if($("#papeles").classList.contains("on")) $("#papeles").classList.remove("on");
   else if($("#avisos").classList.contains("on")) $("#avisos").classList.remove("on");
   else if(ui.abierto) cerrar(); else return;
   history.pushState(null,"");

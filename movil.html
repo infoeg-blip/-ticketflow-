@@ -634,6 +634,11 @@ async function vaciarCola(){
         const q = colaGet(); delete q[id]; colaSet(q);
       }catch(e){
         if(e.message === "sesion") return;
+        if(e.message === "NO_EXISTE"){       /* lo eliminaron: si no se saca, traba todo lo que sigue */
+          const q1 = colaGet(); delete q1[id]; colaSet(q1);
+          aviso("Ese reclamo ya no existe: lo eliminaron. El cambio no se guardó.");
+          continue;
+        }
         sync(e.message==="offline" ? "off" : "pending");
         setTimeout(vaciarCola, 10000);
         return;
@@ -701,7 +706,7 @@ function dias(iso){
 function etiquetaDias(n){ return n===0?"Hoy":(n===1?"1 día":n+" días"); }
 function fmtFecha(iso){
   const d = new Date(String(iso).length>10?iso:String(iso)+"T12:00:00");
-  return isNaN(d) ? String(iso) : d.toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"});
+  return isNaN(d) ? String(iso).replace(/[<>&"']/g,"") : d.toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"});
 }
 function atrasado(t){ return t.status!=="resolved" && dias(t.submitted) > pri(t.priority).days; }
 
@@ -998,8 +1003,8 @@ function renderLista(){
       + (t.customer?'<div class="nm">'+esc(t.customer)+'</div>':'')
       + '<div class="snip">'+esc(t.description||"Sin descripción.")+'</div>'
       + '<div class="r2">'
-      +   '<span class="tag '+t.status+'">'+est(t.status).label+'</span>'
-      +   '<span class="pr '+t.priority+'">'+pri(t.priority).label+'</span>'
+      +   '<span class="tag '+est(t.status).id+'">'+est(t.status).label+'</span>'
+      +   '<span class="pr '+pri(t.priority).id+'">'+pri(t.priority).label+'</span>'
       +   (n?'<span class="notecount">'+n+(n===1?" nota":" notas")+'</span>':'')
       + '</div></button>';
   }).join("") : '<div class="empty">No hay reclamos de mantenimiento en esta vista.</div>';
@@ -1318,10 +1323,10 @@ function cortarVoz(msg){
   const v = voz; if(!v || !v.activo) return;
   v.activo = false; clearTimeout(v.reloj); clearTimeout(v.prueba);
   if(!msg && !v.texto && v.nota) msg = v.nota;
-  vozAviso[v.sel] = msg || "";
+  vozAviso[v.sel] = msg || "Esperando las últimas palabras…"; v.aviso = msg || "";
   pintarVoz(v.sel);
   try{ v.rec.stop(); }catch(e){}
-  setTimeout(function(){ if(voz===v) soltarVoz(msg); }, 4000);
+  setTimeout(function(){ if(voz===v) soltarVoz(msg); }, 10000);   /* el texto puede venir demorado */
 }
 /* En Android cada resultado puede traer de nuevo el anterior, mas largo: en ese
    caso reemplaza en lugar de sumarse. */
@@ -1370,8 +1375,15 @@ function errorVoz(cod){
    simple y, si tampoco, dice que esta fallando en vez de quedarse callado. */
 function sinTextoVoz(v){
   if(voz!==v || !v.activo || v.texto) return;
+  /* puede venir demorado: antes de reintentar, que perderia lo dicho, se espera bastante */
+  if(!v.simple && ++v.esperas<3){
+    v.nota = v.hablo ? "Te escucho, el texto viene demorado. Esperá antes de cortar." : "No te escucho. Hablá más cerca del micrófono.";
+    pintarVoz(v.sel);
+    v.prueba = setTimeout(function(){ v.prueba = 0; sinTextoVoz(v); }, VOZ_SIN_TEXTO);
+    return;
+  }
   if(!v.simple){
-    v.simple = true; v.idioma = "es-ES"; v.nota = v.hablo ? "Todavía no llega el texto. Pruebo de otra forma, seguí hablando." : "No te escucho. Hablá más cerca del micrófono.";
+    v.simple = true; v.idioma = "es-ES"; v.nota = v.hablo ? "No llegó el texto. Pruebo de otra forma: decilo de nuevo." : "No te escucho. Hablá más cerca del micrófono.";
     pintarVoz(v.sel);
     const r = v.rec; v.rec = null;
     try{ r.abort(); }catch(e){}
@@ -1403,7 +1415,7 @@ function arrancarVoz(v){
   r.onerror = function(e){ error = e.error; };
   r.onend = function(){
     if(!mio()) return;
-    if(!v.activo){ voz = null; clearTimeout(v.reloj); clearTimeout(v.prueba); pintarVoz(v.sel); return; }
+    if(!v.activo){ voz = null; clearTimeout(v.reloj); clearTimeout(v.prueba); vozAviso[v.sel] = v.aviso; pintarVoz(v.sel); return; }
     const el = $(v.sel);
     if(!el || v.clave()!==v.donde){ soltarVoz(); return; }
     if(error==="language-not-supported" && v.idioma!=="es-ES"){ v.idioma = "es-ES"; arrancarVoz(v); return; }
@@ -1426,7 +1438,7 @@ function tocarVoz(sel, clave){
     vozAviso[sel] = "Acá no se puede dictar con este botón. "+vozAlternativa();
     pintarVoz(sel); el.focus(); return;
   }
-  voz = {sel:sel, clave:clave, donde:clave(), base:el.value, idioma:"es-AR", activo:true, oyendo:false, vacias:0, nota:"", texto:false, hablo:false, simple:false, prueba:0};
+  voz = {sel:sel, clave:clave, donde:clave(), base:el.value, idioma:"es-AR", activo:true, oyendo:false, vacias:0, nota:"", texto:false, hablo:false, simple:false, prueba:0, esperas:0};
   if(!window.matchMedia("(pointer:coarse)").matches) el.focus();   /* en el celular taparia todo el teclado */
   relojVoz(voz); pintarVoz(sel); arrancarVoz(voz);
 }
